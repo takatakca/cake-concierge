@@ -79,7 +79,7 @@ function ProductPage() {
           <div className="mt-7">
             <p className="text-sm font-semibold">Size</p>
             <div className="mt-2 grid grid-cols-3 gap-2">
-              {cake.sizes.map((s) => (
+              {cake.sizes.map((s: typeof cake.sizes[number]) => (
                 <button
                   key={s.label}
                   onClick={() => setSize(s)}
@@ -97,7 +97,7 @@ function ProductPage() {
           <div className="mt-6">
             <p className="text-sm font-semibold">Flavour</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {cake.flavours.map((f) => (
+              {cake.flavours.map((f: string) => (
                 <button key={f} onClick={() => setFlavour(f)} className={`rounded-full border px-3 py-1.5 text-sm ${flavour === f ? "border-primary bg-primary/5" : "border-border bg-card"}`}>{f}</button>
               ))}
             </div>
@@ -107,7 +107,7 @@ function ProductPage() {
           <div className="mt-6">
             <p className="text-sm font-semibold">Filling</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {cake.fillings.map((f) => (
+              {cake.fillings.map((f: string) => (
                 <button key={f} onClick={() => setFilling(f)} className={`rounded-full border px-3 py-1.5 text-sm ${filling === f ? "border-primary bg-primary/5" : "border-border bg-card"}`}>{f}</button>
               ))}
             </div>

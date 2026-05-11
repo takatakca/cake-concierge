@@ -63,7 +63,7 @@ function BakeryPage() {
       <div className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="font-display text-2xl">Cakes by {bakery.name}</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {cakes.map((c) => <CakeCard key={c.slug} cake={c} />)}
+          {cakes.map((c: import("@/data/mock").Cake) => <CakeCard key={c.slug} cake={c} />)}
         </div>
         {cakes.length === 0 && <p className="mt-10 text-sm text-muted-foreground">No cakes listed yet.</p>}
       </div>
