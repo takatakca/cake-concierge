@@ -1,0 +1,72 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { Star, Clock } from "lucide-react";
+import { cakesForBakery, getBakery } from "@/data/mock";
+import { CakeCard } from "@/components/site/CakeCard";
+
+export const Route = createFileRoute("/bakeries/$slug")({
+  loader: ({ params }) => {
+    const bakery = getBakery(params.slug);
+    if (!bakery) throw notFound();
+    return { bakery, cakes: cakesForBakery(params.slug) };
+  },
+  head: ({ loaderData }) => ({
+    meta: loaderData
+      ? [
+          { title: `${loaderData.bakery.name} — Crumb` },
+          { name: "description", content: loaderData.bakery.blurb },
+          { property: "og:title", content: `${loaderData.bakery.name} — Crumb` },
+          { property: "og:description", content: loaderData.bakery.blurb },
+          { property: "og:image", content: loaderData.bakery.cover },
+          { name: "twitter:image", content: loaderData.bakery.cover },
+        ]
+      : [],
+  }),
+  component: BakeryPage,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-md px-4 py-20 text-center">
+      <h1 className="font-display text-3xl">Bakery not found</h1>
+      <Link to="/bakeries" className="mt-6 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground">All bakeries</Link>
+    </div>
+  ),
+});
+
+function BakeryPage() {
+  const { bakery, cakes } = Route.useLoaderData();
+  return (
+    <>
+      <div className="relative h-64 w-full overflow-hidden md:h-80">
+        <img src={bakery.cover} alt={bakery.name} className="h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-cocoa/70 to-transparent" />
+      </div>
+
+      <div className="mx-auto -mt-16 max-w-6xl px-4">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="font-display text-4xl">{bakery.name}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{bakery.area}</p>
+            </div>
+            <div className="flex flex-wrap gap-3 text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5">
+                <Star className="h-3.5 w-3.5 fill-primary text-primary" /> {bakery.rating} · {bakery.reviews} reviews
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5">
+                <Clock className="h-3.5 w-3.5" /> {bakery.prepMins < 60 ? `${bakery.prepMins} min` : `${Math.round(bakery.prepMins / 60)}h`} prep
+              </span>
+              {bakery.sameDay && <span className="rounded-full bg-accent px-3 py-1.5 font-medium text-accent-foreground">Same-day delivery</span>}
+            </div>
+          </div>
+          <p className="mt-4 max-w-2xl text-sm text-muted-foreground">{bakery.blurb}</p>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <h2 className="font-display text-2xl">Cakes by {bakery.name}</h2>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {cakes.map((c: import("@/data/mock").Cake) => <CakeCard key={c.slug} cake={c} />)}
+        </div>
+        {cakes.length === 0 && <p className="mt-10 text-sm text-muted-foreground">No cakes listed yet.</p>}
+      </div>
+    </>
+  );
+}

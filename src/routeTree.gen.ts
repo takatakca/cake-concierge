@@ -9,38 +9,206 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as ForBakeriesRouteImport } from './routes/for-bakeries'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CartRouteImport } from './routes/cart'
+import { Route as CakesRouteImport } from './routes/cakes'
+import { Route as BakeriesRouteImport } from './routes/bakeries'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CakesSlugRouteImport } from './routes/cakes.$slug'
+import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
 
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForBakeriesRoute = ForBakeriesRouteImport.update({
+  id: '/for-bakeries',
+  path: '/for-bakeries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CakesRoute = CakesRouteImport.update({
+  id: '/cakes',
+  path: '/cakes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BakeriesRoute = BakeriesRouteImport.update({
+  id: '/bakeries',
+  path: '/bakeries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CakesSlugRoute = CakesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => CakesRoute,
+} as any)
+const BakeriesSlugRoute = BakeriesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BakeriesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bakeries': typeof BakeriesRouteWithChildren
+  '/cakes': typeof CakesRouteWithChildren
+  '/cart': typeof CartRoute
+  '/contact': typeof ContactRoute
+  '/for-bakeries': typeof ForBakeriesRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/bakeries/$slug': typeof BakeriesSlugRoute
+  '/cakes/$slug': typeof CakesSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bakeries': typeof BakeriesRouteWithChildren
+  '/cakes': typeof CakesRouteWithChildren
+  '/cart': typeof CartRoute
+  '/contact': typeof ContactRoute
+  '/for-bakeries': typeof ForBakeriesRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/bakeries/$slug': typeof BakeriesSlugRoute
+  '/cakes/$slug': typeof CakesSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/bakeries': typeof BakeriesRouteWithChildren
+  '/cakes': typeof CakesRouteWithChildren
+  '/cart': typeof CartRoute
+  '/contact': typeof ContactRoute
+  '/for-bakeries': typeof ForBakeriesRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/bakeries/$slug': typeof BakeriesSlugRoute
+  '/cakes/$slug': typeof CakesSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/bakeries'
+    | '/cakes'
+    | '/cart'
+    | '/contact'
+    | '/for-bakeries'
+    | '/how-it-works'
+    | '/bakeries/$slug'
+    | '/cakes/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/bakeries'
+    | '/cakes'
+    | '/cart'
+    | '/contact'
+    | '/for-bakeries'
+    | '/how-it-works'
+    | '/bakeries/$slug'
+    | '/cakes/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/bakeries'
+    | '/cakes'
+    | '/cart'
+    | '/contact'
+    | '/for-bakeries'
+    | '/how-it-works'
+    | '/bakeries/$slug'
+    | '/cakes/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  BakeriesRoute: typeof BakeriesRouteWithChildren
+  CakesRoute: typeof CakesRouteWithChildren
+  CartRoute: typeof CartRoute
+  ContactRoute: typeof ContactRoute
+  ForBakeriesRoute: typeof ForBakeriesRoute
+  HowItWorksRoute: typeof HowItWorksRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-bakeries': {
+      id: '/for-bakeries'
+      path: '/for-bakeries'
+      fullPath: '/for-bakeries'
+      preLoaderRoute: typeof ForBakeriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cakes': {
+      id: '/cakes'
+      path: '/cakes'
+      fullPath: '/cakes'
+      preLoaderRoute: typeof CakesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bakeries': {
+      id: '/bakeries'
+      path: '/bakeries'
+      fullPath: '/bakeries'
+      preLoaderRoute: typeof BakeriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +216,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cakes/$slug': {
+      id: '/cakes/$slug'
+      path: '/$slug'
+      fullPath: '/cakes/$slug'
+      preLoaderRoute: typeof CakesSlugRouteImport
+      parentRoute: typeof CakesRoute
+    }
+    '/bakeries/$slug': {
+      id: '/bakeries/$slug'
+      path: '/$slug'
+      fullPath: '/bakeries/$slug'
+      preLoaderRoute: typeof BakeriesSlugRouteImport
+      parentRoute: typeof BakeriesRoute
+    }
   }
 }
 
+interface BakeriesRouteChildren {
+  BakeriesSlugRoute: typeof BakeriesSlugRoute
+}
+
+const BakeriesRouteChildren: BakeriesRouteChildren = {
+  BakeriesSlugRoute: BakeriesSlugRoute,
+}
+
+const BakeriesRouteWithChildren = BakeriesRoute._addFileChildren(
+  BakeriesRouteChildren,
+)
+
+interface CakesRouteChildren {
+  CakesSlugRoute: typeof CakesSlugRoute
+}
+
+const CakesRouteChildren: CakesRouteChildren = {
+  CakesSlugRoute: CakesSlugRoute,
+}
+
+const CakesRouteWithChildren = CakesRoute._addFileChildren(CakesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  BakeriesRoute: BakeriesRouteWithChildren,
+  CakesRoute: CakesRouteWithChildren,
+  CartRoute: CartRoute,
+  ContactRoute: ContactRoute,
+  ForBakeriesRoute: ForBakeriesRoute,
+  HowItWorksRoute: HowItWorksRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
