@@ -9,8 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ZonesRouteImport } from './routes/zones'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ForBakeriesRouteImport } from './routes/for-bakeries'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as DevisRouteImport } from './routes/devis'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CakesRouteImport } from './routes/cakes'
@@ -20,6 +23,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CakesSlugRouteImport } from './routes/cakes.$slug'
 import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
 
+const ZonesRoute = ZonesRouteImport.update({
+  id: '/zones',
+  path: '/zones',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
@@ -28,6 +36,16 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
 const ForBakeriesRoute = ForBakeriesRouteImport.update({
   id: '/for-bakeries',
   path: '/for-bakeries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevisRoute = DevisRouteImport.update({
+  id: '/devis',
+  path: '/devis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -78,8 +96,11 @@ export interface FileRoutesByFullPath {
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
+  '/devis': typeof DevisRoute
+  '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/zones': typeof ZonesRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
 }
@@ -90,8 +111,11 @@ export interface FileRoutesByTo {
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
+  '/devis': typeof DevisRoute
+  '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/zones': typeof ZonesRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
 }
@@ -103,8 +127,11 @@ export interface FileRoutesById {
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
+  '/devis': typeof DevisRoute
+  '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/zones': typeof ZonesRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
 }
@@ -117,8 +144,11 @@ export interface FileRouteTypes {
     | '/cakes'
     | '/cart'
     | '/contact'
+    | '/devis'
+    | '/faq'
     | '/for-bakeries'
     | '/how-it-works'
+    | '/zones'
     | '/bakeries/$slug'
     | '/cakes/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -129,8 +159,11 @@ export interface FileRouteTypes {
     | '/cakes'
     | '/cart'
     | '/contact'
+    | '/devis'
+    | '/faq'
     | '/for-bakeries'
     | '/how-it-works'
+    | '/zones'
     | '/bakeries/$slug'
     | '/cakes/$slug'
   id:
@@ -141,8 +174,11 @@ export interface FileRouteTypes {
     | '/cakes'
     | '/cart'
     | '/contact'
+    | '/devis'
+    | '/faq'
     | '/for-bakeries'
     | '/how-it-works'
+    | '/zones'
     | '/bakeries/$slug'
     | '/cakes/$slug'
   fileRoutesById: FileRoutesById
@@ -154,12 +190,22 @@ export interface RootRouteChildren {
   CakesRoute: typeof CakesRouteWithChildren
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
+  DevisRoute: typeof DevisRoute
+  FaqRoute: typeof FaqRoute
   ForBakeriesRoute: typeof ForBakeriesRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  ZonesRoute: typeof ZonesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/zones': {
+      id: '/zones'
+      path: '/zones'
+      fullPath: '/zones'
+      preLoaderRoute: typeof ZonesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
@@ -172,6 +218,20 @@ declare module '@tanstack/react-router' {
       path: '/for-bakeries'
       fullPath: '/for-bakeries'
       preLoaderRoute: typeof ForBakeriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/devis': {
+      id: '/devis'
+      path: '/devis'
+      fullPath: '/devis'
+      preLoaderRoute: typeof DevisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -262,8 +322,11 @@ const rootRouteChildren: RootRouteChildren = {
   CakesRoute: CakesRouteWithChildren,
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
+  DevisRoute: DevisRoute,
+  FaqRoute: FaqRoute,
   ForBakeriesRoute: ForBakeriesRoute,
   HowItWorksRoute: HowItWorksRoute,
+  ZonesRoute: ZonesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

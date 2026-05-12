@@ -9,6 +9,26 @@ import vegan from "@/assets/cake-vegan.jpg";
 
 export const HERO_IMAGE = heroCake;
 
+// Inline SVG placeholder used when a product has no photo yet.
+export const PLACEHOLDER_IMAGE =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'>
+  <defs><linearGradient id='g' x1='0' x2='0' y1='0' y2='1'>
+    <stop offset='0' stop-color='%23F5D7B0'/><stop offset='1' stop-color='%23EFC58F'/>
+  </linearGradient></defs>
+  <rect width='400' height='400' fill='url(%23g)'/>
+  <g fill='%23ffffff' opacity='0.55'>
+    <rect x='110' y='220' width='180' height='110' rx='10'/>
+    <path d='M110 230 q90 -40 180 0 v10 h-180 z'/>
+    <rect x='190' y='150' width='6' height='70' rx='2'/>
+    <rect x='205' y='160' width='6' height='60' rx='2'/>
+    <rect x='220' y='150' width='6' height='70' rx='2'/>
+    <circle cx='193' cy='148' r='5' fill='%23FFC971'/>
+    <circle cx='208' cy='158' r='5' fill='%23FFC971'/>
+    <circle cx='223' cy='148' r='5' fill='%23FFC971'/>
+  </g>
+</svg>`);
+
 export type Category = {
   slug: string;
   name: string;
@@ -17,16 +37,22 @@ export type Category = {
 };
 
 export const categories: Category[] = [
-  { slug: "birthday", name: "Birthday", blurb: "Celebration cakes for every age", image: birthday },
-  { slug: "wedding", name: "Wedding", blurb: "Tiered showstoppers", image: wedding },
-  { slug: "custom", name: "Custom", blurb: "Designed for your moment", image: heroCake },
-  { slug: "cupcakes", name: "Cupcakes", blurb: "Boxes of little joys", image: cupcakes },
-  { slug: "cheesecakes", name: "Cheesecakes", blurb: "Rich and creamy classics", image: cheesecake },
-  { slug: "chocolate", name: "Chocolate", blurb: "For the true cocoa lovers", image: chocolate },
-  { slug: "fruit", name: "Fruit", blurb: "Fresh and seasonal", image: fruit },
-  { slug: "vegan", name: "Vegan", blurb: "Plant-based, no compromise", image: vegan },
-  { slug: "halal", name: "Halal", blurb: "Certified halal bakeries", image: birthday },
-  { slug: "last-minute", name: "Last-minute", blurb: "Ready in under 2 hours", image: cupcakes },
+  { slug: "gateaux-6", name: 'Gâteaux 6"', blurb: "Pour 6 à 8 personnes.", image: birthday },
+  { slug: "gateaux-8", name: 'Gâteaux 8"', blurb: "Pour 10 à 12 personnes.", image: chocolate },
+  { slug: "gateaux-10", name: 'Gâteaux 10"', blurb: "Pour 16 à 20 personnes.", image: heroCake },
+  { slug: "gateaux-fromage", name: "Gâteaux au fromage", blurb: "Crémeux, riches, classiques.", image: cheesecake },
+  { slug: "gateaux-fromage-10", name: 'Gâteaux au fromage 10"', blurb: "Format familial.", image: cheesecake },
+  { slug: "patisseries", name: "Pâtisseries", blurb: "Cannolis, lobster tails, et plus.", image: fruit },
+  { slug: "viennoiseries", name: "Viennoiseries", blurb: "Croissants et brioches du matin.", image: cupcakes },
+  { slug: "cupcakes", name: "Cupcakes", blurb: "Petites bouchées de bonheur.", image: cupcakes },
+  { slug: "biscuits-biscotti", name: "Biscuits & Biscotti", blurb: "Croquants à tremper dans le café.", image: vegan },
+  { slug: "pizza-froide", name: "Pizza Froide", blurb: "Style italien, prête à servir.", image: fruit },
+  { slug: "gateaux-fetes", name: "Gâteaux des fêtes", blurb: "Pour les grandes occasions.", image: wedding },
+  { slug: "fete-meres", name: "Fête des Mères 2026", blurb: "Catalogue spécial Fête des Mères.", image: heroCake },
+  { slug: "fete-peres", name: "Fête des Pères", blurb: "Pour gâter Papa.", image: chocolate },
+  { slug: "signature", name: "Signature Creations", blurb: "Nos créations exclusives.", image: wedding },
+  { slug: "pain", name: "Pain", blurb: "Pains artisanaux frais.", image: cupcakes },
+  { slug: "sauces", name: "Sauces & Marinades", blurb: "Maison, prêtes à emporter.", image: vegan },
 ];
 
 export type Bakery = {
@@ -42,184 +68,180 @@ export type Bakery = {
 };
 
 export const bakeries: Bakery[] = [
-  { slug: "sugar-bloom", name: "Sugar & Bloom", area: "Brooklyn, NY", rating: 4.9, reviews: 1284, prepMins: 90, sameDay: true, cover: heroCake, blurb: "Floral, romantic cakes baked fresh each morning." },
-  { slug: "cocoa-house", name: "Cocoa House", area: "Manhattan, NY", rating: 4.8, reviews: 2031, prepMins: 60, sameDay: true, cover: chocolate, blurb: "Single-origin chocolate cakes and ganache classics." },
-  { slug: "petal-tier", name: "Petal & Tier", area: "Queens, NY", rating: 5.0, reviews: 612, prepMins: 240, sameDay: false, cover: wedding, blurb: "Bespoke wedding tiers with hand-piped sugar flowers." },
-  { slug: "sprinkle-club", name: "Sprinkle Club", area: "Hoboken, NJ", rating: 4.7, reviews: 945, prepMins: 45, sameDay: true, cover: birthday, blurb: "Playful birthday cakes ready in under an hour." },
-  { slug: "cream-stone", name: "Cream & Stone", area: "Manhattan, NY", rating: 4.9, reviews: 1502, prepMins: 75, sameDay: true, cover: cheesecake, blurb: "Classic NY-style cheesecakes, baked daily." },
-  { slug: "verde-bakehouse", name: "Verde Bakehouse", area: "Brooklyn, NY", rating: 4.8, reviews: 488, prepMins: 90, sameDay: true, cover: vegan, blurb: "Fully vegan, organic, and beautiful." },
+  { slug: "atelier-sucre-lafrenaie", name: "Atelier Sucré — Lafrenaie", area: "Saint-Léonard, QC", rating: 4.9, reviews: 1284, prepMins: 90, sameDay: true, cover: heroCake, blurb: "Pâtisserie artisanale italienne — gâteaux, cheesecakes et viennoiseries." },
+  { slug: "atelier-sucre-rdp", name: "Atelier Sucré — RDP", area: "Rivière-des-Prairies, QC", rating: 4.8, reviews: 612, prepMins: 75, sameDay: true, cover: chocolate, blurb: "Notre succursale de l'est, spécialisée en gâteaux personnalisés." },
+  { slug: "atelier-sucre-laval", name: "Atelier Sucré — Laval", area: "Laval, QC", rating: 4.8, reviews: 488, prepMins: 90, sameDay: true, cover: cheesecake, blurb: "Pâtisseries fines et gâteaux d'événements." },
 ];
 
+// A product can have multiple sizes (variants). Each size is its own SKU/price.
+export type Variant = { size: string; price: number; categorySlug?: string };
 export type Cake = {
   slug: string;
   name: string;
   bakerySlug: string;
-  category: string;
-  priceFrom: number;
-  image: string;
+  // Categories this product appears in (besides any size-derived ones).
+  categories: string[];
+  image?: string; // optional; placeholder used if missing
   blurb: string;
   prepMins: number;
   sameDay: boolean;
-  sizes: { label: string; serves: string; price: number }[];
-  flavours: string[];
-  fillings: string[];
-  allergens: string[];
+  variants: Variant[]; // at least one
+  flavours?: string[];
+  fillings?: string[];
+  allergens?: string[];
 };
 
+const DEFAULT_BAKERY = "atelier-sucre-lafrenaie";
+
+// Helpers
+const mk = (
+  slug: string,
+  name: string,
+  variants: Variant[],
+  categories: string[],
+  opts: Partial<Cake> = {},
+): Cake => ({
+  slug,
+  name,
+  bakerySlug: DEFAULT_BAKERY,
+  categories,
+  variants,
+  blurb:
+    opts.blurb ??
+    "Préparé à la main par nos pâtissiers avec des ingrédients frais. Disponible pour livraison le jour même.",
+  prepMins: opts.prepMins ?? 90,
+  sameDay: opts.sameDay ?? true,
+  flavours: opts.flavours,
+  fillings: opts.fillings,
+  allergens: opts.allergens ?? ["Blé", "Produits laitiers", "Œufs"],
+  image: opts.image,
+});
+
+// Cake (gâteaux) products with size variants. They appear in their size categories.
+const cakeProducts: Cake[] = [
+  // Strong multi-size canonical products
+  mk("amaretto", "Amaretto", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"], { image: heroCake }),
+  mk("cannoli-misu", "Cannoli-misu", [{ size: '8"', price: 44 }, { size: '10"', price: 54 }], ["gateaux-8", "gateaux-10"]),
+  mk("cappuccino", "Cappuccino", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("carrot", "Carrot", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("chocolate-hazelnut-crunch", "Chocolate Hazelnut Crunch", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("death-by-chocolate", "Death by Chocolate", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"], { image: chocolate }),
+  mk("dulce-de-leche", "Dulce de Leche", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("explosion-chocolat-praline", "Explosion Chocolat Praline", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("fruiti-di-bosco", "Fruiti Di Bosco", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"], { image: fruit }),
+  mk("heavenly-berry", "Heavenly Berry", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"], { image: fruit }),
+  mk("hugs-kisses", "Hugs & Kisses", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("tiramisu", "Tiramisu", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("toblerone", "Toblerone", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"], { image: chocolate }),
+  mk("triple-chocolate", "Triple Chocolate", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"], { image: chocolate }),
+  mk("vanilla", "Vanilla", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("vanilla-crepe", "Vanilla Crepe", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("nutella-crepe", "Nutella Crepe", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("white-chocolate-brownie", "White Chocolate Brownie", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("red-velvet-mascarpone", "Red Velvet Mascarpone", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("red-velvet-cream-cheese", "Red Velvet Cream Cheese", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("strawberry-shortcake", "Strawberry Shortcake", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"], { image: fruit }),
+  mk("shortcake-citron-framboises", "Shortcake Citron Framboises", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("skor", "Skor", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("strawberry-mascarpone", "Strawberry Mascarpone", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("milky-way", "Milky Way", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("oreo", "Oreo", [{ size: '6"', price: 30 }, { size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-6", "gateaux-8", "gateaux-10"]),
+  mk("lemon", "Lemon", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("limoncello", "Limoncello", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("limoncello-fruiti-di-bosco", "Limoncello Fruiti Di Bosco", [{ size: '8"', price: 40 }, { size: '10"', price: 50 }], ["gateaux-8", "gateaux-10"]),
+  mk("chocolate-ricotta", "Chocolate Ricotta", [{ size: '10"', price: 50 }], ["gateaux-10"]),
+  mk("fruit-cake", "Fruit Cake", [{ size: '10"', price: 50 }], ["gateaux-10"], { image: fruit }),
+  mk("velour-rouge-fruits-champs", "Velour Rouge Fruits Des Champs", [{ size: '8"', price: 40 }], ["gateaux-8"]),
+
+  // 8" only / specialty
+  mk("8-hugs-kisses", '8" Hugs & Kisses', [{ size: '8"', price: 40 }], ["gateaux-8"]),
+  mk("gateau-carottes-caramel", "Gâteau aux carottes au caramel", [{ size: '8"', price: 40 }], ["gateaux-8", "gateaux-fetes"]),
+  mk("gateau-biscoff", "Gateau Biscoff", [{ size: '8"', price: 40 }], ["gateaux-8", "gateaux-fetes"]),
+  mk("gateau-boston", "Gateau Boston Cake", [{ size: '8"', price: 40 }], ["gateaux-8"]),
+  mk("gateau-chocolat-pistaches", "Gateau Chocolat et Pistaches", [{ size: '8"', price: 40 }], ["gateaux-8", "gateaux-fetes"]),
+
+  // 6" only
+  mk("6po-red-velvet-fromage", "6po Red Velvet Fromage Creme", [{ size: '6"', price: 30 }], ["gateaux-6"]),
+  mk("6po-crepe-vanille", "6po Crepe Vanille", [{ size: '6"', price: 30 }], ["gateaux-6"]),
+  mk("6po-gateau-fruits", "6po Gateau Fruits", [{ size: '6"', price: 30 }], ["gateaux-6"], { image: fruit }),
+  mk("gateau-fromage-6-fraises", "Gateau Fromage 6po Fraises", [{ size: '6"', price: 30 }], ["gateaux-6", "gateaux-fromage"]),
+
+  // Holiday/standalone
+  mk("gateau-citron-noix-coco", "Gâteau au citron et à la noix de coco", [{ size: '8"', price: 40 }], ["gateaux-fetes", "fete-meres"]),
+  mk("gateau-fromage-choco-blanc-framboise", "Gâteau au fromage au chocolat blanc et à la framboise", [{ size: '10"', price: 50 }], ["gateaux-fromage", "gateaux-fetes", "fete-meres"]),
+  mk("gateau-fromage-biscoff", "Gâteau au fromage Biscoff", [{ size: '10"', price: 50 }], ["gateaux-fromage", "gateaux-fetes", "fete-meres"]),
+  mk("gateau-diplomatico", "Gâteau Diplomatico", [{ size: '8"', price: 40 }], ["gateaux-fetes"]),
+  mk("gateau-poires-vanille", "Gâteau aux poires et à la vanille", [{ size: '8"', price: 45 }], ["gateaux-fetes", "fete-meres"]),
+  mk("tour-fraises-fete-meres", "Tour de fraises Fête des Mères", [{ size: "Spécial", price: 90 }], ["fete-meres", "signature"], { image: fruit }),
+  mk("cupcakes-limonade-framboises-6", "Cupcakes Limonade Framboises (6)", [{ size: "Boîte de 6", price: 21 }], ["cupcakes", "fete-meres"], { image: cupcakes }),
+];
+
+// Cheesecakes 10" — full catalogue
+const cheesecake10: Cake[] = [
+  ["10-turtles-fromage", '10" Turtles Fromage'],
+  ["amaretto-cheesecake", "Amaretto Cheesecake"],
+  ["apple-caramel-cheesecake", "Apple Caramel Cheesecake"],
+  ["baileys-cheesecake", "Baileys Cheesecake"],
+  ["brownie-cheesecake", "Brownie Cheesecake"],
+  ["chocolate-cheesecake", "Chocolate Cheesecake"],
+  ["chocolate-explosion-praline-fromage", "Chocolate Explosion Praline Fromage"],
+  ["cookie-dough-cheesecake", "Cookie Dough Cheesecake"],
+  ["dulce-de-leche-cheesecake", "Dulce de Leche cheesecake"],
+  ["key-lime-cheesecake", "Key Lime cheesecake"],
+  ["marble-cheesecake", "Marble cheesecake"],
+  ["oreo-cheesecake", "Oreo Cheesecake"],
+  ["strawberry-cheesecake-10", 'Strawberry Cheesecake 10"'],
+  ["white-chocolate-cheesecake", "White Chocolate cheesecake"],
+].map(([slug, name]) =>
+  mk(slug, name, [{ size: '10"', price: 50 }], ["gateaux-fromage-10", "gateaux-fromage"], { image: cheesecake }),
+);
+
+// Pâtisseries
+const patisseries: Cake[] = [
+  mk("6-nutella-horns", "6 Nutella horns", [{ size: "Boîte", price: 16 }], ["patisseries", "biscuits-biscotti"]),
+  mk("cannoli-ricotta-12", "Cannoli Ricotta (1dz)", [{ size: "12 unités", price: 50 }], ["patisseries"]),
+  mk("cannoli-ricotta-6", "Cannoli Ricotta (6)", [{ size: "6 unités", price: 28 }], ["patisseries"]),
+  mk("lobstertail-creme-chantilly-6", "Lobstertail Crème Chantilly (6)", [{ size: "6 unités", price: 36 }], ["patisseries"]),
+  mk("mini-cannoli-ricotta-6", "Mini Cannoli Ricotta (6)", [{ size: "6 unités", price: 14 }], ["patisseries"]),
+];
+
+// Viennoiseries
+const viennoiseries: Cake[] = [
+  mk("6-croissants-nature", "6 Croissants Nature", [{ size: "6 unités", price: 12 }], ["viennoiseries"]),
+];
+
+// Pizza Froide
+const pizza: Cake[] = [
+  mk("pizza-blanche-complet", "Pizza Blanche Complet", [{ size: "Complet", price: 22 }], ["pizza-froide"]),
+  mk("pizza-blanche-coupe-plateau", "Pizza Blanche Complet Coupé sur Plateau", [{ size: "Plateau", price: 30 }], ["pizza-froide"]),
+  mk("pizza-tomate-complet", "Pizza Tomate Complet", [{ size: "Complet", price: 22 }], ["pizza-froide"]),
+  mk("pizza-tomate-coupe-plateau", "Pizza Tomate Complet Coupé sur un plateau", [{ size: "Plateau", price: 30 }], ["pizza-froide"]),
+  mk("pizza-tomates-fromage-complet", "Pizza Tomates Fromage Complet", [{ size: "Complet", price: 26 }], ["pizza-froide"]),
+];
+
+// Biscuits & Biscotti
+const biscuits: Cake[] = [
+  mk("biscotti-chocolate-double-trempe", "Biscotti Chocolate Double Trempé", [{ size: "Sac", price: 12 }], ["biscuits-biscotti"]),
+  mk("biscotti-mini-amande", "Biscotti mini à l'amande", [{ size: "Sac", price: 9.5 }], ["biscuits-biscotti"]),
+  mk("biscotti-mini-chocolat", "Biscotti Mini Chocolat", [{ size: "Sac", price: 9.5 }], ["biscuits-biscotti"]),
+  mk("biscotti-mini-marbre", "Biscotti mini marbré", [{ size: "Sac", price: 9.5 }], ["biscuits-biscotti"]),
+  mk("biscotti-mini-pistache-citron", "Biscotti Mini Pistache Citron", [{ size: "Sac", price: 9.5 }], ["biscuits-biscotti"]),
+  mk("nutella-biscuits-304g", "Nutella Biscuits 304g", [{ size: "304g", price: 8.95 }], ["biscuits-biscotti"]),
+];
+
 export const cakes: Cake[] = [
-  {
-    slug: "raspberry-rose-layer",
-    name: "Raspberry Rose Layer",
-    bakerySlug: "sugar-bloom",
-    category: "birthday",
-    priceFrom: 48,
-    image: heroCake,
-    blurb: "Pillow-soft sponge with rose buttercream, fresh raspberries, and edible blossoms.",
-    prepMins: 90,
-    sameDay: true,
-    sizes: [
-      { label: "6\"", serves: "6–8", price: 48 },
-      { label: "8\"", serves: "10–12", price: 68 },
-      { label: "10\"", serves: "16–20", price: 92 },
-    ],
-    flavours: ["Vanilla bean", "Pistachio", "Almond"],
-    fillings: ["Rose buttercream", "Raspberry jam", "White chocolate ganache"],
-    allergens: ["Wheat", "Dairy", "Eggs"],
-  },
-  {
-    slug: "midnight-ganache",
-    name: "Midnight Ganache",
-    bakerySlug: "cocoa-house",
-    category: "chocolate",
-    priceFrom: 42,
-    image: chocolate,
-    blurb: "Single-origin 70% chocolate cake with glossy ganache drip and cocoa nib crunch.",
-    prepMins: 60,
-    sameDay: true,
-    sizes: [
-      { label: "6\"", serves: "6–8", price: 42 },
-      { label: "8\"", serves: "10–12", price: 62 },
-    ],
-    flavours: ["Dark chocolate", "Mocha", "Hazelnut"],
-    fillings: ["Whipped ganache", "Salted caramel", "Espresso cream"],
-    allergens: ["Wheat", "Dairy", "Eggs", "Soy"],
-  },
-  {
-    slug: "ivory-blossom-tier",
-    name: "Ivory Blossom Tier",
-    bakerySlug: "petal-tier",
-    category: "wedding",
-    priceFrom: 280,
-    image: wedding,
-    blurb: "Three-tier vanilla cake with hand-piped sugar blossoms and pearl detailing.",
-    prepMins: 1440,
-    sameDay: false,
-    sizes: [
-      { label: "2-tier (serves 30)", serves: "30", price: 280 },
-      { label: "3-tier (serves 60)", serves: "60", price: 460 },
-      { label: "4-tier (serves 100)", serves: "100", price: 720 },
-    ],
-    flavours: ["Vanilla bean", "Lemon", "Earl Grey"],
-    fillings: ["Vanilla buttercream", "Lemon curd", "Strawberry preserves"],
-    allergens: ["Wheat", "Dairy", "Eggs"],
-  },
-  {
-    slug: "confetti-classic",
-    name: "Confetti Classic",
-    bakerySlug: "sprinkle-club",
-    category: "birthday",
-    priceFrom: 36,
-    image: birthday,
-    blurb: "Rainbow-sprinkled vanilla layers with fluffy buttercream and candles included.",
-    prepMins: 45,
-    sameDay: true,
-    sizes: [
-      { label: "6\"", serves: "6–8", price: 36 },
-      { label: "8\"", serves: "10–12", price: 52 },
-    ],
-    flavours: ["Vanilla", "Funfetti", "Strawberry"],
-    fillings: ["Vanilla buttercream", "Cream cheese", "Strawberry"],
-    allergens: ["Wheat", "Dairy", "Eggs"],
-  },
-  {
-    slug: "ny-cheesecake-strawberry",
-    name: "NY Cheesecake, Strawberry",
-    bakerySlug: "cream-stone",
-    category: "cheesecakes",
-    priceFrom: 38,
-    image: cheesecake,
-    blurb: "Dense, creamy New York cheesecake topped with fresh strawberry compote.",
-    prepMins: 75,
-    sameDay: true,
-    sizes: [
-      { label: "7\"", serves: "8", price: 38 },
-      { label: "9\"", serves: "12", price: 56 },
-    ],
-    flavours: ["Classic vanilla", "Lemon", "Biscoff"],
-    fillings: ["Strawberry", "Blueberry", "Salted caramel"],
-    allergens: ["Wheat", "Dairy", "Eggs"],
-  },
-  {
-    slug: "pastel-cupcake-dozen",
-    name: "Pastel Cupcake Dozen",
-    bakerySlug: "sprinkle-club",
-    category: "cupcakes",
-    priceFrom: 42,
-    image: cupcakes,
-    blurb: "A box of 12 cupcakes in mixed flavours with pastel buttercream swirls.",
-    prepMins: 45,
-    sameDay: true,
-    sizes: [
-      { label: "Box of 6", serves: "6", price: 24 },
-      { label: "Box of 12", serves: "12", price: 42 },
-      { label: "Box of 24", serves: "24", price: 78 },
-    ],
-    flavours: ["Vanilla", "Chocolate", "Red velvet", "Lemon"],
-    fillings: ["Vanilla", "Chocolate", "Cream cheese"],
-    allergens: ["Wheat", "Dairy", "Eggs"],
-  },
-  {
-    slug: "summer-fruit-tart",
-    name: "Summer Fruit Tart",
-    bakerySlug: "verde-bakehouse",
-    category: "fruit",
-    priceFrom: 34,
-    image: fruit,
-    blurb: "Buttery shortcrust with vanilla custard and a jewel-box of seasonal fruit.",
-    prepMins: 90,
-    sameDay: true,
-    sizes: [
-      { label: "8\"", serves: "8", price: 34 },
-      { label: "10\"", serves: "12", price: 48 },
-    ],
-    flavours: ["Vanilla custard", "Almond cream"],
-    fillings: ["Strawberry", "Kiwi", "Blueberry"],
-    allergens: ["Wheat", "Dairy", "Eggs"],
-  },
-  {
-    slug: "vegan-raspberry-truffle",
-    name: "Vegan Raspberry Truffle",
-    bakerySlug: "verde-bakehouse",
-    category: "vegan",
-    priceFrom: 46,
-    image: vegan,
-    blurb: "Fully plant-based: dark chocolate truffle layers, raspberry, pistachio crunch.",
-    prepMins: 90,
-    sameDay: true,
-    sizes: [
-      { label: "6\"", serves: "6–8", price: 46 },
-      { label: "8\"", serves: "10–12", price: 66 },
-    ],
-    flavours: ["Dark chocolate", "Hazelnut", "Coffee"],
-    fillings: ["Raspberry", "Coconut whip", "Date caramel"],
-    allergens: ["Wheat", "Soy", "Tree nuts"],
-  },
+  ...cakeProducts,
+  ...cheesecake10,
+  ...patisseries,
+  ...viennoiseries,
+  ...pizza,
+  ...biscuits,
 ];
 
 export const reviews = [
-  { name: "Amelia R.", text: "Cake arrived in under two hours and looked exactly like the photo. Saved my mum's birthday!", rating: 5 },
-  { name: "Jordan T.", text: "The Uber courier kept it perfectly upright. Tracked the whole way. Will use again.", rating: 5 },
-  { name: "Priya K.", text: "Beautiful packaging, gorgeous cake, no fuss. The bakery messaged me back instantly.", rating: 5 },
+  { name: "Amélie R.", text: "Le gâteau est arrivé en moins de deux heures et était identique à la photo. Sauvé l'anniversaire de maman !", rating: 5 },
+  { name: "Jordan T.", text: "Le livreur Uber a gardé la boîte droite tout le long. Suivi en direct du début à la fin.", rating: 5 },
+  { name: "Priya K.", text: "Emballage soigné, gâteau magnifique, zéro stress. La pâtisserie a répondu rapidement.", rating: 5 },
 ];
 
 export function getCake(slug: string) {
@@ -232,5 +254,22 @@ export function cakesForBakery(slug: string) {
   return cakes.filter((c) => c.bakerySlug === slug);
 }
 export function cakesInCategory(slug: string) {
-  return cakes.filter((c) => c.category === slug);
+  return cakes.filter((c) => c.categories.includes(slug));
+}
+export function cakeImage(c: Cake) {
+  return c.image ?? PLACEHOLDER_IMAGE;
+}
+export function cakePriceFor(c: Cake, categorySlug?: string) {
+  // If browsing inside a size category, prefer that size's price.
+  if (categorySlug) {
+    const sizeMatch = c.variants.find((v) => {
+      if (categorySlug === "gateaux-6") return v.size.includes('6"');
+      if (categorySlug === "gateaux-8") return v.size.includes('8"');
+      if (categorySlug === "gateaux-10" || categorySlug === "gateaux-fromage-10") return v.size.includes('10"');
+      return false;
+    });
+    if (sizeMatch) return { price: sizeMatch.price, size: sizeMatch.size };
+  }
+  const min = c.variants.reduce((a, b) => (a.price <= b.price ? a : b));
+  return { price: min.price, size: min.size };
 }

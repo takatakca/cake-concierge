@@ -5,8 +5,8 @@ import { cartTotal, useCart } from "@/store/cart";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Your cart — Crumb" },
-      { name: "description", content: "Review your cake order before checkout." },
+      { title: "Mon panier — Sucré" },
+      { name: "description", content: "Vérifiez votre commande avant le paiement." },
     ],
   }),
   component: CartPage,
@@ -15,17 +15,20 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const { lines, remove, setQty } = useCart();
   const subtotal = cartTotal(lines);
+  const taxes = subtotal * 0.14975; // QST+GST
   const deliveryEstimate = lines.length ? 8.5 : 0;
+  const serviceFee = lines.length ? 1.5 : 0;
+  const total = subtotal + taxes + deliveryEstimate + serviceFee;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="font-display text-4xl">Your cart</h1>
+      <h1 className="font-display text-4xl">Mon panier</h1>
 
       {lines.length === 0 ? (
         <div className="mt-12 rounded-3xl border border-border bg-card p-10 text-center shadow-card">
-          <p className="font-display text-2xl">Your cart is empty</p>
-          <p className="mt-2 text-sm text-muted-foreground">Find a cake you love and we'll get it to you same day.</p>
-          <Link to="/cakes" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Browse cakes</Link>
+          <p className="font-display text-2xl">Votre panier est vide</p>
+          <p className="mt-2 text-sm text-muted-foreground">Trouvez un gâteau qui vous fait envie — livré le jour même.</p>
+          <Link to="/cakes" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Commander en ligne</Link>
         </div>
       ) : (
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -38,9 +41,9 @@ function CartPage() {
                     <div>
                       <p className="font-semibold">{l.name}</p>
                       <p className="text-xs text-muted-foreground">{l.size}</p>
-                      {l.message && <p className="mt-1 text-xs italic text-muted-foreground">"{l.message}"</p>}
+                      {l.message && <p className="mt-1 text-xs italic text-muted-foreground">« {l.message} »</p>}
                     </div>
-                    <button onClick={() => remove(l.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => remove(l.id)} className="text-muted-foreground hover:text-destructive" aria-label="Retirer"><Trash2 className="h-4 w-4" /></button>
                   </div>
                   <div className="mt-3 flex items-center justify-between">
                     <div className="inline-flex items-center rounded-full border border-border">
@@ -48,7 +51,7 @@ function CartPage() {
                       <span className="w-6 text-center text-sm">{l.qty}</span>
                       <button onClick={() => setQty(l.id, l.qty + 1)} className="px-2.5 py-1">+</button>
                     </div>
-                    <p className="font-semibold">${(l.price * l.qty).toFixed(2)}</p>
+                    <p className="font-semibold">{(l.price * l.qty).toFixed(2)} $</p>
                   </div>
                 </div>
               </li>
@@ -56,19 +59,20 @@ function CartPage() {
           </ul>
 
           <aside className="h-fit rounded-2xl border border-border bg-card p-6 shadow-card">
-            <h2 className="font-display text-2xl">Order summary</h2>
+            <h2 className="font-display text-2xl">Récapitulatif</h2>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>${subtotal.toFixed(2)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Delivery (Uber Direct est.)</dt><dd>${deliveryEstimate.toFixed(2)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Service fee</dt><dd>$1.50</dd></div>
-              <div className="mt-3 flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total</dt><dd>${(subtotal + deliveryEstimate + 1.5).toFixed(2)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">Sous-total</dt><dd>{subtotal.toFixed(2)} $</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">Taxes (TPS + TVQ)</dt><dd>{taxes.toFixed(2)} $</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">Livraison Uber Direct (est.)</dt><dd>{deliveryEstimate.toFixed(2)} $</dd></div>
+              <div className="flex justify-between"><dt className="text-muted-foreground">Frais de service</dt><dd>{serviceFee.toFixed(2)} $</dd></div>
+              <div className="mt-3 flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total</dt><dd>{total.toFixed(2)} $</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-muted-foreground">Delivery cost is finalised at checkout once we have a live Uber Direct quote for your address.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Le coût exact de la livraison est confirmé à la caisse via un devis Uber Direct en direct.</p>
             <button
-              onClick={() => alert("Checkout coming in Phase 4 (Stripe + Uber Direct quote integration).")}
+              onClick={() => alert("Le paiement Stripe + devis Uber Direct seront branchés à la phase 4.")}
               className="mt-5 w-full rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
-              Continue to checkout
+              Passer à la caisse
             </button>
           </aside>
         </div>

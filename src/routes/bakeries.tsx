@@ -5,10 +5,10 @@ import { bakeries } from "@/data/mock";
 export const Route = createFileRoute("/bakeries")({
   head: () => ({
     meta: [
-      { title: "Bakeries — Crumb" },
-      { name: "description", content: "Independent local bakeries delivering same day with Crumb." },
-      { property: "og:title", content: "Bakeries — Crumb" },
-      { property: "og:description", content: "Discover the best local bakeries on Crumb." },
+      { title: "Succursales — Sucré" },
+      { name: "description", content: "Nos succursales partenaires dans le Grand Montréal." },
+      { property: "og:title", content: "Succursales — Sucré" },
+      { property: "og:description", content: "Trouvez la pâtisserie la plus proche." },
     ],
   }),
   component: BakeriesPage,
@@ -16,11 +16,11 @@ export const Route = createFileRoute("/bakeries")({
 
 function BakeriesPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <p className="text-sm text-muted-foreground">Bakeries</p>
-      <h1 className="mt-1 font-display text-4xl">Independent bakers, hand-picked.</h1>
+    <div className="mx-auto max-w-7xl px-4 py-10">
+      <p className="text-sm text-muted-foreground">Succursales</p>
+      <h1 className="mt-1 font-display text-4xl">Nos pâtissiers, près de chez vous.</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Every bakery on Crumb is vetted for quality, hygiene, and reliable same-day prep.
+        Chaque succursale sur Sucré est sélectionnée pour la qualité, l'hygiène et la fiabilité de la préparation jour-même.
       </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -42,9 +42,9 @@ function BakeriesPage() {
               <p className="mt-1 text-sm text-muted-foreground">{b.area}</p>
               <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{b.blurb}</p>
               <div className="mt-3 flex items-center gap-2 text-xs">
-                {b.sameDay && <span className="rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">Same-day</span>}
+                {b.sameDay && <span className="rounded-full bg-accent px-2 py-0.5 font-medium text-accent-foreground">Jour même</span>}
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <Clock className="h-3 w-3" /> {b.prepMins < 60 ? `${b.prepMins}m` : `${Math.round(b.prepMins / 60)}h`} prep
+                  <Clock className="h-3 w-3" /> {b.prepMins < 60 ? `${b.prepMins} min` : `${Math.round(b.prepMins / 60)} h`} préparation
                 </span>
               </div>
             </div>
