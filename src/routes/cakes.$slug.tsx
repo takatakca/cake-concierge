@@ -95,7 +95,7 @@ function ProductPage() {
             <div className="mt-7">
               <p className="text-sm font-semibold">Format</p>
               <div className="mt-2 grid grid-cols-3 gap-2">
-                {cake.variants.map((v) => (
+                {cake.variants.map((v: import("@/data/mock").Variant) => (
                   <button
                     key={v.size}
                     onClick={() => setVariant(v)}
