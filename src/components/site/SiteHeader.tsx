@@ -4,11 +4,13 @@ import { useState } from "react";
 import { useCart } from "@/store/cart";
 
 const nav = [
-  { to: "/cakes", label: "Cakes" },
-  { to: "/bakeries", label: "Bakeries" },
-  { to: "/how-it-works", label: "How it works" },
-  { to: "/for-bakeries", label: "For bakeries" },
-];
+  { to: "/", label: "Accueil" },
+  { to: "/cakes", label: "Commander" },
+  { to: "/bakeries", label: "Succursales" },
+  { to: "/devis", label: "Obtenir un devis" },
+  { to: "/zones", label: "Zones de livraison" },
+  { to: "/faq", label: "FAQ" },
+] as const;
 
 export function SiteHeader() {
   const lines = useCart((s) => s.lines);
@@ -18,13 +20,13 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
         <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">c</span>
-          <span className="font-display text-xl tracking-tight">crumb<span className="text-primary">.</span></span>
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">S</span>
+          <span className="font-display text-xl tracking-tight">Sucré<span className="text-primary">.</span></span>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {nav.map((n) => (
             <Link
               key={n.to}
@@ -38,21 +40,26 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/cakes"
+            className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:inline-flex"
+          >
+            Commander en ligne
+          </Link>
           <button
             onClick={() => setOpen(true)}
             className="relative inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium transition hover:shadow-card"
-            aria-label="Open cart"
+            aria-label="Ouvrir le panier"
           >
             <ShoppingBag className="h-4 w-4" />
-            <span className="hidden sm:inline">Cart</span>
             {count > 0 && (
-              <span className="ml-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
                 {count}
               </span>
             )}
           </button>
           <button
-            className="rounded-full border border-border bg-card p-2 md:hidden"
+            className="rounded-full border border-border bg-card p-2 lg:hidden"
             onClick={() => setMobile((v) => !v)}
             aria-label="Menu"
           >
@@ -62,8 +69,8 @@ export function SiteHeader() {
       </div>
 
       {mobile && (
-        <div className="border-t border-border/60 bg-background md:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col p-4">
+        <div className="border-t border-border/60 bg-background lg:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-col p-4">
             {nav.map((n) => (
               <Link
                 key={n.to}
@@ -74,6 +81,13 @@ export function SiteHeader() {
                 {n.label}
               </Link>
             ))}
+            <Link
+              to="/contact"
+              onClick={() => setMobile(false)}
+              className="rounded-lg px-3 py-3 text-sm hover:bg-muted"
+            >
+              Contact
+            </Link>
           </nav>
         </div>
       )}

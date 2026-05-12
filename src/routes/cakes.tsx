@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CakeCard } from "@/components/site/CakeCard";
-import { cakes, categories } from "@/data/mock";
+import { cakes, categories, cakesInCategory } from "@/data/mock";
 import { z } from "zod";
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 
 const search = z.object({ category: z.string().optional() });
 
@@ -9,10 +11,10 @@ export const Route = createFileRoute("/cakes")({
   validateSearch: search,
   head: () => ({
     meta: [
-      { title: "Browse cakes — Crumb" },
-      { name: "description", content: "Browse same-day cakes from local bakeries by category, dietary needs, and occasion." },
-      { property: "og:title", content: "Browse cakes — Crumb" },
-      { property: "og:description", content: "Same-day cakes from local bakeries." },
+      { title: "Commander en ligne — Sucré" },
+      { name: "description", content: "Parcourez nos gâteaux, pâtisseries et desserts. Livraison le jour même par Uber Direct." },
+      { property: "og:title", content: "Commander en ligne — Sucré" },
+      { property: "og:description", content: "Gâteaux artisanaux livrés le jour même." },
     ],
   }),
   component: CakesPage,
@@ -20,17 +22,33 @@ export const Route = createFileRoute("/cakes")({
 
 function CakesPage() {
   const { category } = Route.useSearch();
-  const filtered = category ? cakes.filter((c) => c.category === category) : cakes;
+  const [q, setQ] = useState("");
+
+  const list = category ? cakesInCategory(category) : cakes;
   const active = categories.find((c) => c.slug === category);
+  const filtered = useMemo(
+    () => (q ? list.filter((c) => c.name.toLowerCase().includes(q.toLowerCase())) : list),
+    [list, q],
+  );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-10">
       <div>
-        <p className="text-sm text-muted-foreground">Cakes</p>
-        <h1 className="mt-1 font-display text-4xl">{active ? active.name : "All cakes"}</h1>
+        <p className="text-sm text-muted-foreground">Commander</p>
+        <h1 className="mt-1 font-display text-4xl">{active ? active.name : "Tous les produits"}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {active ? active.blurb : "Same-day cakes from independent bakeries near you."}
+          {active ? active.blurb : "Tous nos gâteaux et pâtisseries disponibles à la livraison ou en cueillette."}
         </p>
+      </div>
+
+      <div className="mt-6 flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 shadow-card max-w-md">
+        <Search className="h-4 w-4 text-muted-foreground" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Rechercher votre gâteau"
+          className="w-full bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
+        />
       </div>
 
       <div className="mt-6 -mx-4 overflow-x-auto px-4">
@@ -39,7 +57,7 @@ function CakesPage() {
             to="/cakes"
             className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${!category ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}
           >
-            All
+            Tout
           </Link>
           {categories.map((c) => (
             <Link
@@ -54,12 +72,12 @@ function CakesPage() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((c) => <CakeCard key={c.slug} cake={c} />)}
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {filtered.map((c) => <CakeCard key={c.slug} cake={c} categorySlug={category} />)}
       </div>
 
       {filtered.length === 0 && (
-        <p className="mt-12 text-center text-sm text-muted-foreground">No cakes in this category yet.</p>
+        <p className="mt-12 text-center text-sm text-muted-foreground">Aucun produit pour cette recherche.</p>
       )}
     </div>
   );

@@ -3,24 +3,24 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Crumb" },
-      { name: "description", content: "Get in touch with Crumb. Customer support, partnerships, press." },
-      { property: "og:title", content: "Contact Crumb" },
-      { property: "og:description", content: "Get in touch with the Crumb team." },
+      { title: "Contact — Sucré" },
+      { name: "description", content: "Contactez l'équipe Sucré : support client, partenariats, presse." },
+      { property: "og:title", content: "Contact — Sucré" },
+      { property: "og:description", content: "Joignez l'équipe Sucré." },
     ],
   }),
   component: () => (
     <div className="mx-auto max-w-2xl px-4 py-14">
       <h1 className="font-display text-4xl">Contact</h1>
-      <p className="mt-3 text-muted-foreground">We usually reply within a few hours during business days.</p>
+      <p className="mt-3 text-muted-foreground">Nous répondons généralement en quelques heures pendant les jours ouvrables.</p>
       <form
-        onSubmit={(e) => { e.preventDefault(); alert("Thanks for reaching out!"); }}
+        onSubmit={(e) => { e.preventDefault(); alert("Merci ! Nous vous répondrons rapidement."); }}
         className="mt-8 grid gap-4 rounded-2xl border border-border bg-card p-6 shadow-card"
       >
-        <input required placeholder="Your name" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
-        <input required type="email" placeholder="Email" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
-        <textarea required rows={5} placeholder="How can we help?" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
-        <button className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Send message</button>
+        <input required placeholder="Votre nom" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
+        <input required type="email" placeholder="Courriel" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
+        <textarea required rows={5} placeholder="Comment pouvons-nous vous aider ?" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
+        <button className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Envoyer le message</button>
       </form>
     </div>
   ),

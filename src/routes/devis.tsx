@@ -1,0 +1,113 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { bakeries } from "@/data/mock";
+
+export const Route = createFileRoute("/devis")({
+  head: () => ({
+    meta: [
+      { title: "Obtenir un devis — Gâteaux personnalisés Sucré" },
+      { name: "description", content: "Demandez un devis pour un gâteau personnalisé : anniversaire, mariage, baptême, événement d'entreprise." },
+      { property: "og:title", content: "Obtenir un devis — Gâteaux personnalisés" },
+      { property: "og:description", content: "Devis pour gâteaux sur mesure en quelques minutes." },
+    ],
+  }),
+  component: QuotePage,
+});
+
+function QuotePage() {
+  const [sent, setSent] = useState(false);
+  const [mode, setMode] = useState<"pickup" | "delivery">("delivery");
+
+  if (sent) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <h1 className="font-display text-4xl">Demande envoyée !</h1>
+        <p className="mt-3 text-muted-foreground">Notre équipe vous reviendra par courriel sous 24 heures avec un devis personnalisé.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-14">
+      <p className="text-sm text-primary">Gâteau personnalisé</p>
+      <h1 className="mt-2 font-display text-4xl">Obtenir un devis</h1>
+      <p className="mt-3 text-muted-foreground">
+        Décrivez votre événement et nos pâtissiers vous proposeront un gâteau sur mesure.
+      </p>
+
+      <form
+        onSubmit={(e) => { e.preventDefault(); setSent(true); }}
+        className="mt-8 grid gap-4 rounded-3xl border border-border bg-card p-6 shadow-card md:grid-cols-2"
+      >
+        <Field label="Nom complet" name="name" required />
+        <Field label="Téléphone" name="phone" type="tel" required />
+        <Field label="Courriel" name="email" type="email" required className="md:col-span-2" />
+        <Field label="Date de l'événement" name="date" type="date" required />
+        <div>
+          <Label>Mode</Label>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {(["delivery", "pickup"] as const).map((m) => (
+              <button
+                type="button"
+                key={m}
+                onClick={() => setMode(m)}
+                className={`rounded-xl border p-2.5 text-sm transition ${mode === m ? "border-primary bg-primary/5 font-medium" : "border-border bg-background"}`}
+              >
+                {m === "delivery" ? "Livraison" : "Cueillette"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {mode === "delivery" && (
+          <Field label="Adresse de livraison" name="address" required className="md:col-span-2" />
+        )}
+        <Field label="Nombre d'invités" name="guests" type="number" required />
+        <div>
+          <Label>Format souhaité</Label>
+          <select name="size" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary">
+            <option>6"</option><option>8"</option><option>10"</option><option>2 étages</option><option>3 étages</option><option>Autre</option>
+          </select>
+        </div>
+        <Field label="Saveur" name="flavour" placeholder="Vanille, chocolat, fruit..." />
+        <Field label="Thème" name="theme" placeholder="Princesse, sport, élégant..." />
+        <div className="md:col-span-2">
+          <Label>Photo d'inspiration (optionnel)</Label>
+          <input type="file" accept="image/*" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2 text-sm" />
+        </div>
+        <Field label="Budget approximatif" name="budget" placeholder="ex: 100 $" />
+        <div>
+          <Label>Succursale préférée</Label>
+          <select name="bakery" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary">
+            <option value="">Peu importe</option>
+            {bakeries.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
+          </select>
+        </div>
+        <div className="md:col-span-2">
+          <Label>Détails / message</Label>
+          <textarea name="details" rows={4} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" placeholder="Décrivez votre vision du gâteau..." />
+        </div>
+        <button className="mt-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground md:col-span-2">
+          Envoyer ma demande
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  return <label className="text-sm font-semibold">{children}</label>;
+}
+function Field({ label, name, type = "text", required, placeholder, className }: { label: string; name: string; type?: string; required?: boolean; placeholder?: string; className?: string }) {
+  return (
+    <div className={className}>
+      <Label>{label}{required && <span className="text-primary"> *</span>}</Label>
+      <input
+        name={name}
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary"
+      />
+    </div>
+  );
+}
