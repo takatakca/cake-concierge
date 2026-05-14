@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZonesRouteImport } from './routes/zones'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ForBakeriesRouteImport } from './routes/for-bakeries'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -19,13 +21,27 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CakesRouteImport } from './routes/cakes'
 import { Route as BakeriesRouteImport } from './routes/bakeries'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CakesSlugRouteImport } from './routes/cakes.$slug'
 import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
+import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated.vendor'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
 
 const ZonesRoute = ZonesRouteImport.update({
   id: '/zones',
   path: '/zones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
@@ -73,6 +89,10 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -88,6 +108,21 @@ const BakeriesSlugRoute = BakeriesSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => BakeriesRoute,
 } as any)
+const AuthenticatedVendorRoute = AuthenticatedVendorRouteImport.update({
+  id: '/vendor',
+  path: '/vendor',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -100,7 +135,12 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
+  '/account': typeof AuthenticatedAccountRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
 }
@@ -115,13 +155,19 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
+  '/account': typeof AuthenticatedAccountRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/bakeries': typeof BakeriesRouteWithChildren
   '/cakes': typeof CakesRouteWithChildren
@@ -131,7 +177,12 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
 }
@@ -148,7 +199,12 @@ export interface FileRouteTypes {
     | '/faq'
     | '/for-bakeries'
     | '/how-it-works'
+    | '/login'
+    | '/signup'
     | '/zones'
+    | '/account'
+    | '/admin'
+    | '/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -163,12 +219,18 @@ export interface FileRouteTypes {
     | '/faq'
     | '/for-bakeries'
     | '/how-it-works'
+    | '/login'
+    | '/signup'
     | '/zones'
+    | '/account'
+    | '/admin'
+    | '/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/about'
     | '/bakeries'
     | '/cakes'
@@ -178,13 +240,19 @@ export interface FileRouteTypes {
     | '/faq'
     | '/for-bakeries'
     | '/how-it-works'
+    | '/login'
+    | '/signup'
     | '/zones'
+    | '/_authenticated/account'
+    | '/_authenticated/admin'
+    | '/_authenticated/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   BakeriesRoute: typeof BakeriesRouteWithChildren
   CakesRoute: typeof CakesRouteWithChildren
@@ -194,6 +262,8 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   ForBakeriesRoute: typeof ForBakeriesRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
   ZonesRoute: typeof ZonesRoute
 }
 
@@ -204,6 +274,20 @@ declare module '@tanstack/react-router' {
       path: '/zones'
       fullPath: '/zones'
       preLoaderRoute: typeof ZonesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/how-it-works': {
@@ -269,6 +353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -290,8 +381,45 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BakeriesSlugRouteImport
       parentRoute: typeof BakeriesRoute
     }
+    '/_authenticated/vendor': {
+      id: '/_authenticated/vendor'
+      path: '/vendor'
+      fullPath: '/vendor'
+      preLoaderRoute: typeof AuthenticatedVendorRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
+
+interface AuthenticatedRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedVendorRoute: typeof AuthenticatedVendorRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedVendorRoute: AuthenticatedVendorRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
 
 interface BakeriesRouteChildren {
   BakeriesSlugRoute: typeof BakeriesSlugRoute
@@ -317,6 +445,7 @@ const CakesRouteWithChildren = CakesRoute._addFileChildren(CakesRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   BakeriesRoute: BakeriesRouteWithChildren,
   CakesRoute: CakesRouteWithChildren,
@@ -326,8 +455,20 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   ForBakeriesRoute: ForBakeriesRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LoginRoute: LoginRoute,
+  SignupRoute: SignupRoute,
   ZonesRoute: ZonesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
