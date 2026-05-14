@@ -14,16 +14,412 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bakeries: {
+        Row: {
+          active: boolean
+          area: string | null
+          blurb: string | null
+          cover_url: string | null
+          created_at: string
+          id: string
+          name: string
+          owner_id: string | null
+          pickup_address: string | null
+          pickup_lat: number | null
+          pickup_lng: number | null
+          prep_minutes: number
+          rating: number | null
+          same_day: boolean
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          area?: string | null
+          blurb?: string | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          owner_id?: string | null
+          pickup_address?: string | null
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          prep_minutes?: number
+          rating?: number | null
+          same_day?: boolean
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          area?: string | null
+          blurb?: string | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string | null
+          pickup_address?: string | null
+          pickup_lat?: number | null
+          pickup_lng?: number | null
+          prep_minutes?: number
+          rating?: number | null
+          same_day?: boolean
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      deliveries: {
+        Row: {
+          courier_name: string | null
+          courier_phone: string | null
+          created_at: string
+          eta: string | null
+          fee_cents: number | null
+          id: string
+          order_id: string
+          raw: Json | null
+          status: string | null
+          tracking_url: string | null
+          uber_delivery_id: string | null
+          uber_quote_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          courier_name?: string | null
+          courier_phone?: string | null
+          created_at?: string
+          eta?: string | null
+          fee_cents?: number | null
+          id?: string
+          order_id: string
+          raw?: Json | null
+          status?: string | null
+          tracking_url?: string | null
+          uber_delivery_id?: string | null
+          uber_quote_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          courier_name?: string | null
+          courier_phone?: string | null
+          created_at?: string
+          eta?: string | null
+          fee_cents?: number | null
+          id?: string
+          order_id?: string
+          raw?: Json | null
+          status?: string | null
+          tracking_url?: string | null
+          uber_delivery_id?: string | null
+          uber_quote_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          created_at: string
+          id: string
+          message: string | null
+          name_snapshot: string
+          order_id: string
+          product_id: string | null
+          quantity: number
+          unit_price_cents: number
+          variant_id: string | null
+          variant_snapshot: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          name_snapshot: string
+          order_id: string
+          product_id?: string | null
+          quantity?: number
+          unit_price_cents: number
+          variant_id?: string | null
+          variant_snapshot?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string | null
+          name_snapshot?: string
+          order_id?: string
+          product_id?: string | null
+          quantity?: number
+          unit_price_cents?: number
+          variant_id?: string | null
+          variant_snapshot?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          bakery_id: string
+          created_at: string
+          currency: string
+          customer_name: string | null
+          customer_phone: string | null
+          delivery_address: string | null
+          delivery_fee_cents: number
+          delivery_lat: number | null
+          delivery_lng: number | null
+          delivery_notes: string | null
+          id: string
+          scheduled_for: string | null
+          service_fee_cents: number
+          status: Database["public"]["Enums"]["order_status"]
+          stripe_payment_intent_id: string | null
+          subtotal_cents: number
+          tax_cents: number
+          total_cents: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bakery_id: string
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_address?: string | null
+          delivery_fee_cents?: number
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_notes?: string | null
+          id?: string
+          scheduled_for?: string | null
+          service_fee_cents?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          stripe_payment_intent_id?: string | null
+          subtotal_cents?: number
+          tax_cents?: number
+          total_cents?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bakery_id?: string
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_address?: string | null
+          delivery_fee_cents?: number
+          delivery_lat?: number | null
+          delivery_lng?: number | null
+          delivery_notes?: string | null
+          id?: string
+          scheduled_for?: string | null
+          service_fee_cents?: number
+          status?: Database["public"]["Enums"]["order_status"]
+          stripe_payment_intent_id?: string | null
+          subtotal_cents?: number
+          tax_cents?: number
+          total_cents?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_bakery_id_fkey"
+            columns: ["bakery_id"]
+            isOneToOne: false
+            referencedRelation: "bakeries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_variants: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          price_cents: number
+          product_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          price_cents: number
+          product_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          price_cents?: number
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          active: boolean
+          bakery_id: string
+          base_price_cents: number
+          category: string | null
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          bakery_id: string
+          base_price_cents: number
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          bakery_id?: string
+          base_price_cents?: number
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_bakery_id_fkey"
+            columns: ["bakery_id"]
+            isOneToOne: false
+            referencedRelation: "bakeries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          default_address: string | null
+          display_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          default_address?: string | null
+          display_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          default_address?: string | null
+          display_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "customer" | "vendor" | "admin"
+      order_status:
+        | "pending_payment"
+        | "paid"
+        | "accepted"
+        | "preparing"
+        | "ready_for_pickup"
+        | "out_for_delivery"
+        | "delivered"
+        | "cancelled"
+        | "refunded"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +546,19 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["customer", "vendor", "admin"],
+      order_status: [
+        "pending_payment",
+        "paid",
+        "accepted",
+        "preparing",
+        "ready_for_pickup",
+        "out_for_delivery",
+        "delivered",
+        "cancelled",
+        "refunded",
+      ],
+    },
   },
 } as const
