@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Menu, X } from "lucide-react";
+import { ShoppingBag, Menu, X, User } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/store/cart";
+import { useAuth } from "@/hooks/use-auth";
 
 const nav = [
   { to: "/", label: "Accueil" },
@@ -15,6 +16,7 @@ const nav = [
 export function SiteHeader() {
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
+  const { user } = useAuth();
   const [mobile, setMobile] = useState(false);
   const count = lines.reduce((n, l) => n + l.qty, 0);
 
@@ -45,6 +47,14 @@ export function SiteHeader() {
             className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:inline-flex"
           >
             Commander en ligne
+          </Link>
+          <Link
+            to={user ? "/account" : "/login"}
+            className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium sm:inline-flex"
+            aria-label={user ? "Mon compte" : "Se connecter"}
+          >
+            <User className="h-4 w-4" />
+            <span className="hidden md:inline">{user ? "Compte" : "Connexion"}</span>
           </Link>
           <button
             onClick={() => setOpen(true)}

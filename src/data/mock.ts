@@ -68,7 +68,7 @@ export type Bakery = {
 };
 
 export const bakeries: Bakery[] = [
-  { slug: "atelier-sucre-lafrenaie", name: "Atelier Sucré — Lafrenaie", area: "Saint-Léonard, QC", rating: 4.9, reviews: 1284, prepMins: 90, sameDay: true, cover: heroCake, blurb: "Pâtisserie artisanale italienne — gâteaux, cheesecakes et viennoiseries." },
+  { slug: "atelier-sucre-montreal", name: "Atelier Sucré — Montréal", area: "Saint-Léonard, QC", rating: 4.9, reviews: 1284, prepMins: 90, sameDay: true, cover: heroCake, blurb: "Pâtisserie artisanale italienne — gâteaux, cheesecakes et viennoiseries." },
   { slug: "atelier-sucre-rdp", name: "Atelier Sucré — RDP", area: "Rivière-des-Prairies, QC", rating: 4.8, reviews: 612, prepMins: 75, sameDay: true, cover: chocolate, blurb: "Notre succursale de l'est, spécialisée en gâteaux personnalisés." },
   { slug: "atelier-sucre-laval", name: "Atelier Sucré — Laval", area: "Laval, QC", rating: 4.8, reviews: 488, prepMins: 90, sameDay: true, cover: cheesecake, blurb: "Pâtisseries fines et gâteaux d'événements." },
 ];
@@ -91,7 +91,7 @@ export type Cake = {
   allergens?: string[];
 };
 
-const DEFAULT_BAKERY = "atelier-sucre-lafrenaie";
+const DEFAULT_BAKERY = "atelier-sucre-montreal";
 
 // Helpers
 const mk = (
