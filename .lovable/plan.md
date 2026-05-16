@@ -1,84 +1,82 @@
-# Same-Day Cake Delivery Marketplace — Build Plan
 
-This is a large, multi-week scope. I'll build it in clearly scoped phases so each one is shippable and testable. Trying to ship everything in one pass would produce broken, untestable code.
+# Phase 2C — Production Hardening Plan
 
-## Important upfront notes
+This is ~3–4 weeks of work if shipped in one shot. To keep the preview stable and let you review at safe checkpoints, I'll deliver it in **6 sub-phases**. Approve this plan and I'll start with Sub-phase A immediately. After each sub-phase finishes I'll pause for your go/no-go before moving on.
 
-- **Stack reality**: This Lovable project runs on **TanStack Start (React 19 + Vite)** deployed to Cloudflare Workers, with **Lovable Cloud** (managed Supabase) as the backend. It is *not* Next.js + a self-hosted Node server. I'll build on the supported stack rather than fight it. Lovable Cloud gives you Postgres, auth, storage, and server functions out of the box — no MochaHost needed.
-- **MochaHost / Node-only hosting**: Not compatible with this template. If you specifically need MochaHost, we'd need a different project (custom Node/Next.js export). Recommend publishing on Lovable instead — same-day deploys, custom domains, scales fine for a marketplace.
-- **Uber Direct**: Correct — Uber Direct is the right product. Credentials live as backend secrets; all Uber calls happen in server functions. We'll add `UBER_CLIENT_ID`, `UBER_CLIENT_SECRET`, `UBER_CUSTOMER_ID`, `UBER_WEBHOOK_SIGNING_KEY` via the secrets tool when we reach that phase.
-- **Stripe**: I'll use Lovable's built-in Stripe payments (no BYOK account setup needed) when we reach checkout.
+---
 
-## Phase 1 — Foundation & customer-facing site (this PR)
+## Sub-phase A — Auth foundation (Google + Email + Magic Link + Password Reset)
 
-Goal: a beautiful, real homepage + browsing experience with seeded mock data, so you can see and feel the product immediately.
+- Enable Google OAuth via Lovable Cloud managed broker (`lovable.auth.signInWithOAuth`), call `configure_social_auth` for `google`.
+- Rebuild `/login` and `/signup` with: Google button, email/password, magic link tab, "Mot de passe oublié" link.
+- Add `/forgot-password` and `/reset-password` routes.
+- Add `onAuthStateChange` listener at root → invalidate router + react-query cache.
+- Cart persistence across login (already in zustand; verify checkout redirect-back via `?redirect=` search param).
+- Profile fields: extend `profiles` table with `avatar_url`, `auth_provider`, `last_login_at`, `phone_verified`.
 
-1. Design system: warm, premium, food-focused palette (soft cream, deep berry accent, chocolate neutral), display font + clean body font, rounded cards, generous spacing. Tokens in `src/styles.css`.
-2. Routes:
-   - `/` Homepage (hero w/ address search, featured categories, popular cakes, featured bakeries, "How it works" w/ Uber Direct step, reviews, vendor CTA, footer)
-   - `/cakes` Browse + filter by category
-   - `/cakes/$slug` Product detail (sizes, flavours, fillings, message, candles, allergy notice, prep time, same-day badge)
-   - `/bakeries` and `/bakeries/$slug`
-   - `/how-it-works`, `/for-bakeries`, `/about`, `/contact`
-3. Cart (client state via Zustand), cart drawer + `/cart` page.
-4. Mock data layer (typed) for cakes/bakeries/categories so the UI is fully populated. Real DB comes in Phase 2.
-5. SEO: per-route titles, meta descriptions, og tags, hero images as og:image on product pages.
-6. Hero + category imagery generated.
+## Sub-phase B — Phone OTP + Roles expansion
 
-## Phase 2 — Cloud, auth, real data, customer accounts
+- Enable Supabase phone provider (requires Twilio — I'll request the secrets when we get there).
+- Add `/login/phone` flow: international input (Canada default +1), 6-digit OTP with paste + autofocus.
+- Extend `app_role` enum: add `vendor_staff`, `super_admin`, `support_agent`. Migrate RLS helpers (`has_role`, `has_any_role`).
+- Vendor staff linkage table `bakery_staff (bakery_id, user_id, role)` + RLS.
 
-1. Enable Lovable Cloud.
-2. Schema (migrations): `profiles`, `user_roles` (enum: customer/vendor/admin), `vendors`, `vendor_locations`, `categories`, `products`, `product_images`, `product_options`, `product_addons`, `reviews`. RLS on every table. `has_role()` security-definer fn for admin/vendor checks.
-3. Auth (email/password + optional Google), `/login`, `/signup`, `/account` (orders, addresses, reviews).
-4. Replace mock data with real queries via `createServerFn`.
-5. Storage bucket for cake images.
+## Sub-phase C — Checkout, Stripe Elements, Server-side totals
 
-## Phase 3 — Vendor dashboard
+- Recommend & enable **Lovable Payments (Stripe)** — seamless integration, no BYOK.
+- Server fn `createCheckoutSession`: re-prices cart from DB, computes tax (GST/QST for QC), delivery fee from Uber quote, service fee, total. Never trusts client totals.
+- Stripe Elements (Payment Element) on `/checkout` with Apple Pay / Google Pay enabled via Payment Request Button.
+- Idempotency keys on PaymentIntent creation keyed by `cart_hash + user_id`.
+- Inventory + delivery-availability validation before PaymentIntent confirm.
 
-1. `_authenticated/vendor/*` routes guarded by `has_role('vendor')`.
-2. Onboarding (store profile, pickup address, business hours, same-day cutoff, delivery radius).
-3. Product CRUD with options/addons + image upload.
-4. Order inbox with status transitions: new → accepted → preparing → ready_for_pickup → picked_up → delivered.
-5. Pause same-day toggle, sales summary, payout summary.
+## Sub-phase D — Webhooks + Order Engine + Delivery orchestration
 
-## Phase 4 — Checkout, Stripe, orders
+- `/api/public/webhooks/stripe` — verify `stripe-signature`, store raw payload in `webhook_events`, idempotent by `event.id`.
+- `/api/public/webhooks/uber` — verify `x-uber-signature`, replay protection via event id + timestamp window.
+- `src/server/orders/order-engine.ts` — pure state machine: `pending_payment → paid → accepted → preparing → ready_for_pickup → picked_up → in_transit → delivered` (+ `failed`, `refunded`, `cancelled`). Rejects invalid transitions.
+- Auto-trigger Uber Direct delivery on `paid → accepted` with fragile-cake instructions: *"Fragile cake delivery. Keep upright at all times. Do not tilt. Handle with extreme care."*
+- `deliveries` table: extend with `tracking_url`, `courier_eta`, `picked_up_at`, `delivered_at`, `proof_of_delivery_url`, full state enum.
 
-1. `orders`, `order_items`, `payments`, `carts` tables with strict RLS.
-2. Lovable built-in Stripe payments enabled; products synced.
-3. Address validation + delivery date/time picker; bakery-side feasibility check (open? prep time fits? in-zone?).
-4. Server-side total recomputation before payment intent.
-5. Order confirmation, status page, customer order history, email receipts.
+## Sub-phase E — Admin Operations Dashboard
 
-## Phase 5 — Uber Direct integration
+Routes under `_authenticated/admin/`:
+- `/admin/orders` — live order feed (realtime)
+- `/admin/payments` — failed payments queue, refund actions
+- `/admin/webhooks` — log viewer with filters (provider, status, error)
+- `/admin/deliveries` — active deliveries map/list
+- `/admin/vendors` — approval queue, suspend
+- `/admin/customers` — search, view orders, suspend
+- `/admin/security` — auth events, rate-limit hits
+- `/admin/system/logs` — structured log search
 
-1. Server-only client module (`src/lib/uber.server.ts`) handling OAuth token caching (`eats.deliveries` scope) — token cached in memory + DB row to survive restarts.
-2. `delivery_quotes`, `deliveries`, `delivery_events` tables.
-3. Server function `getDeliveryQuote({ pickup, dropoff, pickup_ready_dt })` called at checkout *before* payment. Quote ID + fee + ETA stored, fee shown to customer. Admin setting controls passthrough/markup/free-over-X/flat.
-4. On vendor "ready_for_pickup", server function creates the delivery using stored quote, with fragile/keep-upright instructions and contact info.
-5. Tracking URL surfaced to customer + vendor + admin.
-6. Public webhook route `src/routes/api/public/uber-webhook.ts`:
-   - Verifies `x-uber-signature` HMAC-SHA256 against `UBER_WEBHOOK_SIGNING_KEY` using `timingSafeEqual`.
-   - Updates order/delivery status, appends `delivery_events`.
-7. Status mapping to the order statuses you listed.
+Vendor dashboard upgrades: hours, delivery radius, prep times, payout info, staff invites.
 
-## Phase 6 — Admin dashboard
+## Sub-phase F — Hardening, observability, polish, audit
 
-1. `_authenticated/admin/*` guarded by `has_role('admin')`.
-2. Vendor approval queue, customer & vendor management, category management, all-orders view with delivery + Uber logs, refund/dispute tools, commission %, delivery-fee policy, featured bakery + homepage banner controls, city/zone controls, analytics.
+- Structured JSON logger (`src/lib/logger.ts`) → `audit_logs` table for auth/payment/webhook/order/admin events.
+- DB hardening migration: add FKs (orders→bakeries, order_items→orders/products, deliveries→orders), indexes (orders.user_id, orders.bakery_id, orders.status+created_at, webhook_events.event_id unique, products.bakery_id+active), soft-delete `deleted_at` on bakeries/products.
+- Abuse protection: per-IP/user attempt counters for auth + OTP (DB-backed, since backend rate-limit primitives aren't available — documented as ad-hoc per platform policy).
+- SEO: per-route metadata, sitemap.xml route, robots.txt, canonical tags, OG images at leaf routes.
+- Mobile polish: skeletons, toasts (sonner already installed), optimistic cart, auto-save checkout draft.
+- Final audit: build, type-check, manual test matrix, then the requested 12-point final report.
 
-## Phase 7 — Polish
+---
 
-Reviews UI, transactional emails (Resend connector), SMS (Twilio connector) for status updates, scheduled-order support, allergy disclaimer wiring everywhere, accessibility & performance pass, Lighthouse SEO pass.
+## Technical notes
 
-## What I'll do *now* if you approve
+- **Stack stays:** TanStack Start + Lovable Cloud. Server fns for app logic; server routes only for webhooks under `/api/public/*`.
+- **Stripe:** seamless `enable_stripe_payments` (no API keys from you). I will NOT use the BYOK path.
+- **Uber Direct:** requires `UBER_DIRECT_CUSTOMER_ID`, `UBER_DIRECT_CLIENT_ID`, `UBER_DIRECT_CLIENT_SECRET`, `UBER_DIRECT_WEBHOOK_SIGNING_KEY` — I'll request these when Sub-phase D starts.
+- **Phone OTP:** Supabase Phone provider needs Twilio (or Messagebird) credentials — requested at start of Sub-phase B.
+- **Rate limiting:** Lovable backend has no rate-limit primitives; implementation will be ad-hoc DB counters. Per platform policy I'll flag this in the final report.
+- **Migrations** are run one sub-phase at a time so the DB stays in a consistent state if you want to pause.
 
-Just **Phase 1**. You'll have a real, beautiful site to click through within one turn. Then I'll wait for your go-ahead before each subsequent phase so you can review, give feedback, and we don't burn credits on direction you'd want changed.
+---
 
-## Decisions I need from you before Phase 2+
+## What I need from you now
 
-1. **Hosting**: OK to publish on Lovable (recommended), or do you really need MochaHost? If MochaHost is required, this project template won't fit and we'd need to start a different kind of project.
-2. **Auth providers**: Email/password only, or also Google sign-in?
-3. **Currency & primary market** (for Stripe + Uber Direct city availability).
-4. **Delivery-fee default policy**: passthrough, markup %, free over $X, or flat?
+1. **Approve this plan** (or tell me to merge/skip sub-phases).
+2. Confirm I should **enable Lovable Payments (Stripe seamless)** when we reach Sub-phase C — this is a one-time enablement on your account.
+3. Confirm phone OTP is wanted now (Sub-phase B) or can wait — it requires Twilio setup on your side.
 
-You can answer those after seeing Phase 1 — they're not blockers for the homepage build.
+Once approved I start Sub-phase A immediately.
