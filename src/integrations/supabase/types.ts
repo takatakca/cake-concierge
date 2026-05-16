@@ -349,27 +349,39 @@ export type Database = {
       }
       profiles: {
         Row: {
+          auth_provider: string | null
+          avatar_url: string | null
           created_at: string
           default_address: string | null
           display_name: string | null
           id: string
+          last_login_at: string | null
           phone: string | null
+          phone_verified: boolean
           updated_at: string
         }
         Insert: {
+          auth_provider?: string | null
+          avatar_url?: string | null
           created_at?: string
           default_address?: string | null
           display_name?: string | null
           id: string
+          last_login_at?: string | null
           phone?: string | null
+          phone_verified?: boolean
           updated_at?: string
         }
         Update: {
+          auth_provider?: string | null
+          avatar_url?: string | null
           created_at?: string
           default_address?: string | null
           display_name?: string | null
           id?: string
+          last_login_at?: string | null
           phone?: string | null
+          phone_verified?: boolean
           updated_at?: string
         }
         Relationships: []
