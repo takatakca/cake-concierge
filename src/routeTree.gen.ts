@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZonesRouteImport } from './routes/zones'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ForBakeriesRouteImport } from './routes/for-bakeries'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DevisRouteImport } from './routes/devis'
@@ -39,6 +41,11 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -47,6 +54,11 @@ const LoginRoute = LoginRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForBakeriesRoute = ForBakeriesRouteImport.update({
@@ -134,8 +146,10 @@ export interface FileRoutesByFullPath {
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -154,8 +168,10 @@ export interface FileRoutesByTo {
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -176,8 +192,10 @@ export interface FileRoutesById {
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
   '/for-bakeries': typeof ForBakeriesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -198,8 +216,10 @@ export interface FileRouteTypes {
     | '/devis'
     | '/faq'
     | '/for-bakeries'
+    | '/forgot-password'
     | '/how-it-works'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/zones'
     | '/account'
@@ -218,8 +238,10 @@ export interface FileRouteTypes {
     | '/devis'
     | '/faq'
     | '/for-bakeries'
+    | '/forgot-password'
     | '/how-it-works'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/zones'
     | '/account'
@@ -239,8 +261,10 @@ export interface FileRouteTypes {
     | '/devis'
     | '/faq'
     | '/for-bakeries'
+    | '/forgot-password'
     | '/how-it-works'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/zones'
     | '/_authenticated/account'
@@ -261,8 +285,10 @@ export interface RootRouteChildren {
   DevisRoute: typeof DevisRoute
   FaqRoute: typeof FaqRoute
   ForBakeriesRoute: typeof ForBakeriesRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   ZonesRoute: typeof ZonesRoute
 }
@@ -283,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -295,6 +328,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/for-bakeries': {
@@ -454,8 +494,10 @@ const rootRouteChildren: RootRouteChildren = {
   DevisRoute: DevisRoute,
   FaqRoute: FaqRoute,
   ForBakeriesRoute: ForBakeriesRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   ZonesRoute: ZonesRoute,
 }
