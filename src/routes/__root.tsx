@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -7,11 +7,14 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CartDrawer } from "@/components/site/CartDrawer";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -66,8 +69,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Sucré — Livraison de gâteaux le jour même" },
       { name: "twitter:description", content: "Commandez des gâteaux, pâtisseries et desserts frais. Livraison le jour même par Uber Direct dans le Grand Montréal." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6ddffd56-8f53-4567-8992-91b244f3866a/id-preview-da85bbf9--9d73b841-6ed6-4d67-abc9-dfc3e3a39b63.lovable.app-1778968014280.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6ddffd56-8f53-4567-8992-91b244f3866a/id-preview-da85bbf9--9d73b841-6ed6-4d67-abc9-dfc3e3a39b63.lovable.app-1778968014280.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -94,10 +95,26 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function AuthStateBridge() {
+  const router = useRouter();
+  const qc = useQueryClient();
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED" || event === "TOKEN_REFRESHED") {
+        router.invalidate();
+        qc.invalidateQueries();
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, qc]);
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
+      <AuthStateBridge />
       <div className="flex min-h-screen flex-col">
         <SiteHeader />
         <main className="flex-1">
@@ -106,6 +123,7 @@ function RootComponent() {
         <SiteFooter />
         <CartDrawer />
       </div>
+      <Toaster position="top-center" richColors closeButton />
     </QueryClientProvider>
   );
 }
