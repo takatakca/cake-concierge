@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AppRole = "customer" | "vendor" | "admin";
+export type AppRole = "customer" | "vendor" | "vendor_staff" | "admin" | "super_admin" | "support_agent";
 
 export function useAuth() {
   const [session, setSession] = useState<Session | null>(null);
@@ -39,13 +39,19 @@ export function useAuth() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  const hasRole = (r: AppRole) => roles.includes(r);
+  const hasAnyRole = (rs: AppRole[]) => rs.some((r) => roles.includes(r));
+
   return {
     session,
     user,
     roles,
     loading,
-    isAdmin: roles.includes("admin"),
-    isVendor: roles.includes("vendor"),
+    hasRole,
+    hasAnyRole,
+    isAdmin: hasAnyRole(["admin", "super_admin"]),
+    isSupport: hasAnyRole(["admin", "super_admin", "support_agent"]),
+    isVendor: hasAnyRole(["vendor", "vendor_staff"]),
     signOut: () => supabase.auth.signOut(),
   };
 }

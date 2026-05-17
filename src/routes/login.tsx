@@ -90,6 +90,14 @@ function LoginPage() {
         {googleLoading ? "Redirection…" : "Continuer avec Google"}
       </button>
 
+      <Link
+        to="/login/phone"
+        search={{ redirect: safeRedirect }}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold shadow-sm transition hover:bg-muted"
+      >
+        📱 Continuer avec le téléphone
+      </Link>
+
       <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
         <div className="h-px flex-1 bg-border" /> ou <div className="h-px flex-1 bg-border" />
       </div>

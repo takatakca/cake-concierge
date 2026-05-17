@@ -71,6 +71,33 @@ export type Database = {
         }
         Relationships: []
       }
+      bakery_staff: {
+        Row: {
+          bakery_id: string
+          created_at: string
+          id: string
+          staff_role: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bakery_id: string
+          created_at?: string
+          id?: string
+          staff_role?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bakery_id?: string
+          created_at?: string
+          id?: string
+          staff_role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       deliveries: {
         Row: {
           courier_name: string | null
@@ -265,6 +292,33 @@ export type Database = {
           },
         ]
       }
+      otp_attempts: {
+        Row: {
+          attempt_type: string
+          created_at: string
+          id: string
+          identifier: string
+          ip_address: string | null
+          success: boolean
+        }
+        Insert: {
+          attempt_type?: string
+          created_at?: string
+          id?: string
+          identifier: string
+          ip_address?: string | null
+          success?: boolean
+        }
+        Update: {
+          attempt_type?: string
+          created_at?: string
+          id?: string
+          identifier?: string
+          ip_address?: string | null
+          success?: boolean
+        }
+        Relationships: []
+      }
       product_variants: {
         Row: {
           created_at: string
@@ -451,6 +505,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_any_role: {
+        Args: {
+          _roles: Database["public"]["Enums"]["app_role"][]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -460,7 +521,13 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "customer" | "vendor" | "admin"
+      app_role:
+        | "customer"
+        | "vendor"
+        | "admin"
+        | "vendor_staff"
+        | "super_admin"
+        | "support_agent"
       order_status:
         | "pending_payment"
         | "paid"
@@ -598,7 +665,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["customer", "vendor", "admin"],
+      app_role: [
+        "customer",
+        "vendor",
+        "admin",
+        "vendor_staff",
+        "super_admin",
+        "support_agent",
+      ],
       order_status: [
         "pending_payment",
         "paid",

@@ -24,13 +24,26 @@ function VendorPage() {
 
   useEffect(() => {
     if (!user) return;
-    const q = isAdmin
-      ? supabase.from("bakeries").select("id,name,slug,area")
-      : supabase.from("bakeries").select("id,name,slug,area").eq("owner_id", user.id);
-    q.then(({ data }) => {
-      setBakeries((data ?? []) as Bakery[]);
-      if (data && data.length > 0 && !activeBakery) setActiveBakery(data[0].id);
-    });
+    (async () => {
+      if (isAdmin) {
+        const { data } = await supabase.from("bakeries").select("id,name,slug,area");
+        setBakeries((data ?? []) as Bakery[]);
+        if (data && data.length > 0 && !activeBakery) setActiveBakery(data[0].id);
+        return;
+      }
+      const [owned, staff] = await Promise.all([
+        supabase.from("bakeries").select("id,name,slug,area").eq("owner_id", user.id),
+        supabase.from("bakery_staff").select("bakery_id").eq("user_id", user.id),
+      ]);
+      const staffIds = (staff.data ?? []).map((r) => r.bakery_id);
+      const { data: staffBakeries } = staffIds.length
+        ? await supabase.from("bakeries").select("id,name,slug,area").in("id", staffIds)
+        : { data: [] as Bakery[] };
+      const merged = [...((owned.data ?? []) as Bakery[]), ...((staffBakeries ?? []) as Bakery[])];
+      const dedup = Array.from(new Map(merged.map((b) => [b.id, b])).values());
+      setBakeries(dedup);
+      if (dedup.length > 0 && !activeBakery) setActiveBakery(dedup[0].id);
+    })();
   }, [user, isAdmin]);
 
   useEffect(() => {

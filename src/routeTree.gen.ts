@@ -25,6 +25,7 @@ import { Route as BakeriesRouteImport } from './routes/bakeries'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LoginPhoneRouteImport } from './routes/login.phone'
 import { Route as CakesSlugRouteImport } from './routes/cakes.$slug'
 import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
 import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated.vendor'
@@ -110,6 +111,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginPhoneRoute = LoginPhoneRouteImport.update({
+  id: '/phone',
+  path: '/phone',
+  getParentRoute: () => LoginRoute,
+} as any)
 const CakesSlugRoute = CakesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -148,7 +154,7 @@ export interface FileRoutesByFullPath {
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
-  '/login': typeof LoginRoute
+  '/login': typeof LoginRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
+  '/login/phone': typeof LoginPhoneRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -170,7 +177,7 @@ export interface FileRoutesByTo {
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
-  '/login': typeof LoginRoute
+  '/login': typeof LoginRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
+  '/login/phone': typeof LoginPhoneRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -194,7 +202,7 @@ export interface FileRoutesById {
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
-  '/login': typeof LoginRoute
+  '/login': typeof LoginRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/_authenticated/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
+  '/login/phone': typeof LoginPhoneRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
+    | '/login/phone'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
+    | '/login/phone'
   id:
     | '__root__'
     | '/'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
+    | '/login/phone'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -287,7 +299,7 @@ export interface RootRouteChildren {
   ForBakeriesRoute: typeof ForBakeriesRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HowItWorksRoute: typeof HowItWorksRoute
-  LoginRoute: typeof LoginRoute
+  LoginRoute: typeof LoginRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   ZonesRoute: typeof ZonesRoute
@@ -407,6 +419,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login/phone': {
+      id: '/login/phone'
+      path: '/phone'
+      fullPath: '/login/phone'
+      preLoaderRoute: typeof LoginPhoneRouteImport
+      parentRoute: typeof LoginRoute
+    }
     '/cakes/$slug': {
       id: '/cakes/$slug'
       path: '/$slug'
@@ -483,6 +502,16 @@ const CakesRouteChildren: CakesRouteChildren = {
 
 const CakesRouteWithChildren = CakesRoute._addFileChildren(CakesRouteChildren)
 
+interface LoginRouteChildren {
+  LoginPhoneRoute: typeof LoginPhoneRoute
+}
+
+const LoginRouteChildren: LoginRouteChildren = {
+  LoginPhoneRoute: LoginPhoneRoute,
+}
+
+const LoginRouteWithChildren = LoginRoute._addFileChildren(LoginRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
@@ -496,7 +525,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForBakeriesRoute: ForBakeriesRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   HowItWorksRoute: HowItWorksRoute,
-  LoginRoute: LoginRoute,
+  LoginRoute: LoginRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   ZonesRoute: ZonesRoute,
