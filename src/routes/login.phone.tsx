@@ -152,6 +152,14 @@ function PhoneLoginPage() {
       <h1 className="font-display text-3xl">Connexion par téléphone</h1>
       <p className="mt-2 text-sm text-muted-foreground">Recevez un code à 6 chiffres par SMS.</p>
 
+      <div className="mt-6 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900">
+        <p className="font-medium">Connexion téléphone bientôt disponible</p>
+        <p className="mt-1 text-amber-800">
+          Le fournisseur SMS n'est pas encore activé. Utilisez Google ou votre courriel pour le moment.{" "}
+          <Link to="/login" className="underline">Retour aux autres méthodes</Link>.
+        </p>
+      </div>
+
       {step === "phone" ? (
         <form onSubmit={onSubmitPhone} className="mt-8 space-y-4 rounded-2xl border border-border bg-card p-6 shadow-card">
           <label className="block text-sm font-medium">Numéro de téléphone</label>
