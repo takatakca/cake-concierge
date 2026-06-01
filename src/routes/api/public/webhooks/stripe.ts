@@ -194,17 +194,19 @@ async function processStripeEvent(evt: any) {
     case "refund.updated": {
       const refund = evt.type === "charge.refunded" ? obj.refunds?.data?.[0] : obj;
       if (!refund) return;
-      await supabaseAdmin.from("refunds").upsert(
-        {
-          stripe_refund_id: refund.id,
-          order_id: orderId ?? null,
-          amount_cents: refund.amount,
-          status: refund.status,
-          reason: refund.reason,
-          raw: refund,
-        },
-        { onConflict: "stripe_refund_id" },
-      );
+      if (orderId) {
+        await supabaseAdmin.from("refunds").upsert(
+          {
+            stripe_refund_id: refund.id,
+            order_id: orderId,
+            amount_cents: refund.amount,
+            status: refund.status,
+            reason: refund.reason,
+            raw: refund,
+          },
+          { onConflict: "stripe_refund_id" },
+        );
+      }
       break;
     }
     case "charge.dispute.created":
