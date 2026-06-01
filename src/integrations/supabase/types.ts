@@ -190,6 +190,78 @@ export type Database = {
           },
         ]
       }
+      delivery_events: {
+        Row: {
+          created_at: string
+          delivery_id: string | null
+          event_type: string
+          id: string
+          order_id: string
+          payload: Json | null
+          status: string | null
+        }
+        Insert: {
+          created_at?: string
+          delivery_id?: string | null
+          event_type: string
+          id?: string
+          order_id: string
+          payload?: Json | null
+          status?: string | null
+        }
+        Update: {
+          created_at?: string
+          delivery_id?: string | null
+          event_type?: string
+          id?: string
+          order_id?: string
+          payload?: Json | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      disputes: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          evidence_due_by: string | null
+          id: string
+          order_id: string | null
+          payment_id: string | null
+          raw: Json | null
+          reason: string | null
+          status: string
+          stripe_dispute_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          evidence_due_by?: string | null
+          id?: string
+          order_id?: string | null
+          payment_id?: string | null
+          raw?: Json | null
+          reason?: string | null
+          status: string
+          stripe_dispute_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          evidence_due_by?: string | null
+          id?: string
+          order_id?: string | null
+          payment_id?: string | null
+          raw?: Json | null
+          reason?: string | null
+          status?: string
+          stripe_dispute_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
@@ -254,6 +326,7 @@ export type Database = {
       orders: {
         Row: {
           bakery_id: string
+          cancelled_at: string | null
           created_at: string
           currency: string
           customer_name: string | null
@@ -263,19 +336,24 @@ export type Database = {
           delivery_lat: number | null
           delivery_lng: number | null
           delivery_notes: string | null
+          discount_cents: number
           id: string
+          idempotency_key: string | null
+          paid_at: string | null
           scheduled_for: string | null
           service_fee_cents: number
           status: Database["public"]["Enums"]["order_status"]
           stripe_payment_intent_id: string | null
           subtotal_cents: number
           tax_cents: number
+          tip_cents: number
           total_cents: number
           updated_at: string
           user_id: string
         }
         Insert: {
           bakery_id: string
+          cancelled_at?: string | null
           created_at?: string
           currency?: string
           customer_name?: string | null
@@ -285,19 +363,24 @@ export type Database = {
           delivery_lat?: number | null
           delivery_lng?: number | null
           delivery_notes?: string | null
+          discount_cents?: number
           id?: string
+          idempotency_key?: string | null
+          paid_at?: string | null
           scheduled_for?: string | null
           service_fee_cents?: number
           status?: Database["public"]["Enums"]["order_status"]
           stripe_payment_intent_id?: string | null
           subtotal_cents?: number
           tax_cents?: number
+          tip_cents?: number
           total_cents?: number
           updated_at?: string
           user_id: string
         }
         Update: {
           bakery_id?: string
+          cancelled_at?: string | null
           created_at?: string
           currency?: string
           customer_name?: string | null
@@ -307,13 +390,17 @@ export type Database = {
           delivery_lat?: number | null
           delivery_lng?: number | null
           delivery_notes?: string | null
+          discount_cents?: number
           id?: string
+          idempotency_key?: string | null
+          paid_at?: string | null
           scheduled_for?: string | null
           service_fee_cents?: number
           status?: Database["public"]["Enums"]["order_status"]
           stripe_payment_intent_id?: string | null
           subtotal_cents?: number
           tax_cents?: number
+          tip_cents?: number
           total_cents?: number
           updated_at?: string
           user_id?: string
@@ -352,6 +439,96 @@ export type Database = {
           identifier?: string
           ip_address?: string | null
           success?: boolean
+        }
+        Relationships: []
+      }
+      payment_attempts: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          failure_code: string | null
+          failure_message: string | null
+          id: string
+          ip_address: string | null
+          order_id: string
+          status: string
+          stripe_payment_intent_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          failure_code?: string | null
+          failure_message?: string | null
+          id?: string
+          ip_address?: string | null
+          order_id: string
+          status: string
+          stripe_payment_intent_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          failure_code?: string | null
+          failure_message?: string | null
+          id?: string
+          ip_address?: string | null
+          order_id?: string
+          status?: string
+          stripe_payment_intent_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          failure_code: string | null
+          failure_message: string | null
+          id: string
+          order_id: string
+          payment_method_type: string | null
+          raw: Json | null
+          receipt_url: string | null
+          status: string
+          stripe_charge_id: string | null
+          stripe_payment_intent_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          failure_code?: string | null
+          failure_message?: string | null
+          id?: string
+          order_id: string
+          payment_method_type?: string | null
+          raw?: Json | null
+          receipt_url?: string | null
+          status?: string
+          stripe_charge_id?: string | null
+          stripe_payment_intent_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          failure_code?: string | null
+          failure_message?: string | null
+          id?: string
+          order_id?: string
+          payment_method_type?: string | null
+          raw?: Json | null
+          receipt_url?: string | null
+          status?: string
+          stripe_charge_id?: string | null
+          stripe_payment_intent_id?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -476,6 +653,48 @@ export type Database = {
         }
         Relationships: []
       }
+      refunds: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          id: string
+          initiated_by: string | null
+          order_id: string
+          payment_id: string | null
+          raw: Json | null
+          reason: string | null
+          status: string
+          stripe_refund_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          id?: string
+          initiated_by?: string | null
+          order_id: string
+          payment_id?: string | null
+          raw?: Json | null
+          reason?: string | null
+          status?: string
+          stripe_refund_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          initiated_by?: string | null
+          order_id?: string
+          payment_id?: string | null
+          raw?: Json | null
+          reason?: string | null
+          status?: string
+          stripe_refund_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -574,6 +793,12 @@ export type Database = {
         | "delivered"
         | "cancelled"
         | "refunded"
+        | "vendor_pending"
+        | "courier_requested"
+        | "courier_assigned"
+        | "picked_up"
+        | "payment_failed"
+        | "failed_delivery"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -719,6 +944,12 @@ export const Constants = {
         "delivered",
         "cancelled",
         "refunded",
+        "vendor_pending",
+        "courier_requested",
+        "courier_assigned",
+        "picked_up",
+        "payment_failed",
+        "failed_delivery",
       ],
     },
   },
