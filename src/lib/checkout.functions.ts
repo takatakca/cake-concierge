@@ -1,0 +1,232 @@
+// Server-authoritative checkout engine. Trusts NOTHING from the client total.
+// Recomputes subtotal from products/variants, applies taxes/fees, creates an
+// idempotent Order + Stripe PaymentIntent (test mode by default).
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+const TAX_RATE = 0.14975; // QC: GST 5% + QST 9.975%
+const SERVICE_FEE_CENTS = 150;
+const DELIVERY_FEE_CENTS_DEFAULT = 850; // placeholder until Uber quote integration
+
+const LineInput = z.object({
+  product_id: z.string().uuid(),
+  variant_id: z.string().uuid().nullable().optional(),
+  quantity: z.number().int().min(1).max(50),
+  message: z.string().max(280).nullable().optional(),
+});
+
+const CheckoutInput = z.object({
+  bakery_id: z.string().uuid(),
+  customer_name: z.string().min(1).max(120),
+  customer_phone: z.string().min(5).max(40),
+  delivery_address: z.string().min(3).max(500),
+  delivery_notes: z.string().max(500).nullable().optional(),
+  scheduled_for: z.string().datetime().nullable().optional(),
+  tip_cents: z.number().int().min(0).max(50_000).default(0),
+  items: z.array(LineInput).min(1).max(50),
+  idempotency_key: z.string().min(8).max(80),
+});
+
+export const prepareCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => CheckoutInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+
+    // Idempotency: short-circuit if we already created this order
+    const { data: existing } = await supabase
+      .from("orders")
+      .select("id,total_cents,stripe_payment_intent_id,status")
+      .eq("idempotency_key", data.idempotency_key)
+      .maybeSingle();
+
+    if (existing) {
+      return {
+        order_id: existing.id,
+        total_cents: existing.total_cents,
+        reused: true,
+        payment_intent_id: existing.stripe_payment_intent_id ?? null,
+        status: existing.status,
+      };
+    }
+
+    // Validate bakery is active & accepts orders
+    const { data: bakery, error: bErr } = await supabase
+      .from("bakeries")
+      .select("id,active,same_day")
+      .eq("id", data.bakery_id)
+      .single();
+    if (bErr || !bakery || !bakery.active) throw new Error("Bakery unavailable");
+
+    // Load products + variants and recompute prices server-side
+    const productIds = Array.from(new Set(data.items.map((i) => i.product_id)));
+    const { data: products, error: pErr } = await supabase
+      .from("products")
+      .select("id,name,bakery_id,base_price_cents,active")
+      .in("id", productIds);
+    if (pErr) throw new Error(pErr.message);
+
+    const variantIds = data.items.map((i) => i.variant_id).filter((v): v is string => !!v);
+    const variantMap = new Map<string, { id: string; product_id: string; price_cents: number; label: string }>();
+    if (variantIds.length) {
+      const { data: variants, error: vErr } = await supabase
+        .from("product_variants")
+        .select("id,product_id,price_cents,label")
+        .in("id", variantIds);
+      if (vErr) throw new Error(vErr.message);
+      for (const v of variants ?? []) variantMap.set(v.id, v);
+    }
+
+    type ItemRow = {
+      product_id: string;
+      variant_id: string | null;
+      name_snapshot: string;
+      variant_snapshot: string | null;
+      unit_price_cents: number;
+      quantity: number;
+      message: string | null;
+    };
+
+    const itemRows: ItemRow[] = [];
+    let subtotal = 0;
+
+    for (const line of data.items) {
+      const product = products?.find((p) => p.id === line.product_id);
+      if (!product || !product.active) throw new Error(`Product unavailable: ${line.product_id}`);
+      if (product.bakery_id !== data.bakery_id) throw new Error("Cart contains items from another bakery");
+
+      let unit = product.base_price_cents;
+      let variantLabel: string | null = null;
+      if (line.variant_id) {
+        const v = variantMap.get(line.variant_id);
+        if (!v || v.product_id !== product.id) throw new Error("Invalid variant");
+        unit = v.price_cents;
+        variantLabel = v.label;
+      }
+
+      subtotal += unit * line.quantity;
+      itemRows.push({
+        product_id: product.id,
+        variant_id: line.variant_id ?? null,
+        name_snapshot: product.name,
+        variant_snapshot: variantLabel,
+        unit_price_cents: unit,
+        quantity: line.quantity,
+        message: line.message ?? null,
+      });
+    }
+
+    if (subtotal <= 0) throw new Error("Empty cart");
+
+    const delivery_fee_cents = DELIVERY_FEE_CENTS_DEFAULT;
+    const service_fee_cents = SERVICE_FEE_CENTS;
+    const tax_cents = Math.round((subtotal + delivery_fee_cents) * TAX_RATE);
+    const tip_cents = data.tip_cents;
+    const total_cents = subtotal + delivery_fee_cents + service_fee_cents + tax_cents + tip_cents;
+
+    // Insert order
+    const { data: order, error: oErr } = await supabase
+      .from("orders")
+      .insert({
+        user_id: userId,
+        bakery_id: data.bakery_id,
+        status: "pending_payment",
+        subtotal_cents: subtotal,
+        delivery_fee_cents,
+        service_fee_cents,
+        tax_cents,
+        tip_cents,
+        total_cents,
+        currency: "CAD",
+        customer_name: data.customer_name,
+        customer_phone: data.customer_phone,
+        delivery_address: data.delivery_address,
+        delivery_notes: data.delivery_notes ?? null,
+        scheduled_for: data.scheduled_for ?? null,
+        idempotency_key: data.idempotency_key,
+      })
+      .select()
+      .single();
+    if (oErr || !order) throw new Error(oErr?.message ?? "Order creation failed");
+
+    const { error: itemsErr } = await supabase
+      .from("order_items")
+      .insert(itemRows.map((r) => ({ ...r, order_id: order.id })));
+    if (itemsErr) throw new Error(itemsErr.message);
+
+    // Create Stripe PaymentIntent (test mode if STRIPE_SECRET_KEY is sk_test_...)
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (!key) {
+      // Architecture is in place but Stripe is not yet configured.
+      return {
+        order_id: order.id,
+        total_cents,
+        reused: false,
+        payment_intent_id: null as string | null,
+        client_secret: null as string | null,
+        status: order.status,
+        stripe_configured: false,
+      };
+    }
+
+    const body = new URLSearchParams({
+      amount: String(total_cents),
+      currency: "cad",
+      "automatic_payment_methods[enabled]": "true",
+      "metadata[order_id]": order.id,
+      "metadata[user_id]": userId,
+    });
+
+    const res = await fetch("https://api.stripe.com/v1/payment_intents", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${key}`,
+        "content-type": "application/x-www-form-urlencoded",
+        "idempotency-key": `order:${order.id}`,
+      },
+      body,
+    });
+
+    if (!res.ok) {
+      const text = await res.text();
+      await supabaseAdmin.from("payment_attempts").insert({
+        order_id: order.id,
+        status: "failed",
+        amount_cents: total_cents,
+        failure_code: String(res.status),
+        failure_message: text.slice(0, 500),
+      });
+      throw new Error(`Stripe error: ${res.status}`);
+    }
+
+    const intent = (await res.json()) as { id: string; client_secret: string; status: string };
+
+    await supabase.from("orders").update({ stripe_payment_intent_id: intent.id }).eq("id", order.id);
+
+    await supabaseAdmin.from("payments").insert({
+      order_id: order.id,
+      stripe_payment_intent_id: intent.id,
+      status: intent.status,
+      amount_cents: total_cents,
+      currency: "CAD",
+    });
+
+    await supabaseAdmin.from("payment_attempts").insert({
+      order_id: order.id,
+      stripe_payment_intent_id: intent.id,
+      status: intent.status,
+      amount_cents: total_cents,
+    });
+
+    return {
+      order_id: order.id,
+      total_cents,
+      reused: false,
+      payment_intent_id: intent.id,
+      client_secret: intent.client_secret,
+      status: order.status,
+      stripe_configured: true,
+    };
+  });
