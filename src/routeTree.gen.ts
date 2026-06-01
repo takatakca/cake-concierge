@@ -32,6 +32,7 @@ import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
+import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authenticated.admin.refunds'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated.admin.payments'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
@@ -150,6 +151,12 @@ const AuthenticatedAdminSecurityRoute =
     path: '/security',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminRefundsRoute =
+  AuthenticatedAdminRefundsRouteImport.update({
+    id: '/refunds',
+    path: '/refunds',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPaymentsRoute =
   AuthenticatedAdminPaymentsRouteImport.update({
     id: '/payments',
@@ -185,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
+  '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
@@ -211,6 +219,7 @@ export interface FileRoutesByTo {
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
+  '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
@@ -239,6 +248,7 @@ export interface FileRoutesById {
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
+  '/_authenticated/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/cakes/$slug'
     | '/login/phone'
     | '/admin/payments'
+    | '/admin/refunds'
     | '/admin/security'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/cakes/$slug'
     | '/login/phone'
     | '/admin/payments'
+    | '/admin/refunds'
     | '/admin/security'
     | '/api/public/webhooks/stripe'
   id:
@@ -320,6 +332,7 @@ export interface FileRouteTypes {
     | '/cakes/$slug'
     | '/login/phone'
     | '/_authenticated/admin/payments'
+    | '/_authenticated/admin/refunds'
     | '/_authenticated/admin/security'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
@@ -507,6 +520,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSecurityRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/refunds': {
+      id: '/_authenticated/admin/refunds'
+      path: '/refunds'
+      fullPath: '/admin/refunds'
+      preLoaderRoute: typeof AuthenticatedAdminRefundsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/payments': {
       id: '/_authenticated/admin/payments'
       path: '/payments'
@@ -526,11 +546,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
+  AuthenticatedAdminRefundsRoute: typeof AuthenticatedAdminRefundsRoute
   AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
+  AuthenticatedAdminRefundsRoute: AuthenticatedAdminRefundsRoute,
   AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
 }
 
