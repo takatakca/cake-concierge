@@ -34,6 +34,13 @@ function AdminPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="font-display text-3xl">Tableau de bord</h1>
+      <nav className="mt-4 flex flex-wrap gap-2 text-sm">
+        <Link to="/admin/payments" className="rounded-full border border-border px-3 py-1.5">Paiements</Link>
+        <Link to="/admin/refunds" className="rounded-full border border-border px-3 py-1.5">Remboursements</Link>
+        <Link to="/admin/disputes" className="rounded-full border border-border px-3 py-1.5">Litiges</Link>
+        <Link to="/admin/webhooks" className="rounded-full border border-border px-3 py-1.5">Webhooks</Link>
+        <Link to="/admin/security" className="rounded-full border border-border px-3 py-1.5">Sécurité</Link>
+      </nav>
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {[["Commandes", stats.orders], ["Pâtisseries", stats.bakeries], ["Produits", stats.products]].map(([k, v]) => (
           <div key={k as string} className="rounded-2xl border border-border bg-card p-6 shadow-card">
