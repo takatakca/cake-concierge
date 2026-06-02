@@ -6,9 +6,30 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const TAX_RATE = 0.14975; // QC: GST 5% + QST 9.975%
-const SERVICE_FEE_CENTS = 150;
-const DELIVERY_FEE_CENTS_DEFAULT = 850; // placeholder until Uber quote integration
+// Tax + fees are loaded from `platform_config` + `tax_rates`. See loadPricingConfig() below.
+async function loadPricingConfig(region?: string | null) {
+  const [{ data: cfg }, { data: rates }] = await Promise.all([
+    supabaseAdmin.from("platform_config").select("*").eq("id", "default").maybeSingle(),
+    supabaseAdmin.from("tax_rates").select("*").eq("active", true),
+  ]);
+  const regionCode = region ?? cfg?.default_tax_region ?? "CA-QC";
+  const tax = rates?.find((r: any) => r.region_code === regionCode)
+    ?? rates?.find((r: any) => r.region_code === "DEFAULT")
+    ?? { rate: 0, applies_to_delivery: false, region_code: "NONE" };
+  return {
+    serviceFeeCents: cfg?.service_fee_cents ?? 150,
+    deliveryFeeCents: cfg?.delivery_fee_default_cents ?? 850,
+    deliveryProvider: cfg?.delivery_provider ?? "flat",
+    taxRate: Number(tax.rate),
+    taxAppliesToDelivery: !!tax.applies_to_delivery,
+    taxRegion: tax.region_code,
+  };
+}
+
+function slog(event: string, fields: Record<string, unknown>) {
+  // Structured single-line JSON log for production observability.
+  console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "checkout", event, ...fields }));
+}
 
 const LineInput = z.object({
   product_id: z.string().uuid(),
