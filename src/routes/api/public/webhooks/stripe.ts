@@ -3,6 +3,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+function slog(event: string, fields: Record<string, unknown>) {
+  console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "stripe_webhook", event, ...fields }));
+}
+
 export const Route = createFileRoute("/api/public/webhooks/stripe")({
   server: {
     handlers: {
