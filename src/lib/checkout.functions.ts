@@ -215,6 +215,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
 
     if (!res.ok) {
       const text = await res.text();
+      slog("payment_intent.failed", { order_id: order.id, status: res.status });
       await supabaseAdmin.from("payment_attempts").insert({
         order_id: order.id,
         status: "failed",
@@ -226,6 +227,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     }
 
     const intent = (await res.json()) as { id: string; client_secret: string; status: string };
+    slog("payment_intent.created", { order_id: order.id, intent_id: intent.id, amount: total_cents });
 
     await supabase.from("orders").update({ stripe_payment_intent_id: intent.id }).eq("id", order.id);
 
