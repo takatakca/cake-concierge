@@ -54,7 +54,7 @@ function AdminPage() {
       <div className="mt-4 divide-y divide-border rounded-2xl border border-border bg-card">
         {recent.length === 0 && <p className="p-6 text-sm text-muted-foreground">Aucune commande.</p>}
         {recent.map((o) => (
-          <div key={o.id} className="flex items-center justify-between p-4">
+          <Link key={o.id} to="/admin/orders/$orderId" params={{ orderId: o.id }} className="flex items-center justify-between p-4 hover:bg-muted/40">
             <div>
               <p className="font-medium">#{o.id.slice(0, 8)}</p>
               <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("fr-CA")}</p>
@@ -63,7 +63,7 @@ function AdminPage() {
               <p className="font-semibold">{(o.total_cents / 100).toFixed(2)} CAD</p>
               <p className="text-xs text-muted-foreground">{o.status}</p>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

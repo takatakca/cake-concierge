@@ -6,9 +6,30 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const TAX_RATE = 0.14975; // QC: GST 5% + QST 9.975%
-const SERVICE_FEE_CENTS = 150;
-const DELIVERY_FEE_CENTS_DEFAULT = 850; // placeholder until Uber quote integration
+// Tax + fees are loaded from `platform_config` + `tax_rates`. See loadPricingConfig() below.
+async function loadPricingConfig(region?: string | null) {
+  const [{ data: cfg }, { data: rates }] = await Promise.all([
+    supabaseAdmin.from("platform_config").select("*").eq("id", "default").maybeSingle(),
+    supabaseAdmin.from("tax_rates").select("*").eq("active", true),
+  ]);
+  const regionCode = region ?? cfg?.default_tax_region ?? "CA-QC";
+  const tax = rates?.find((r: any) => r.region_code === regionCode)
+    ?? rates?.find((r: any) => r.region_code === "DEFAULT")
+    ?? { rate: 0, applies_to_delivery: false, region_code: "NONE" };
+  return {
+    serviceFeeCents: cfg?.service_fee_cents ?? 150,
+    deliveryFeeCents: cfg?.delivery_fee_default_cents ?? 850,
+    deliveryProvider: cfg?.delivery_provider ?? "flat",
+    taxRate: Number(tax.rate),
+    taxAppliesToDelivery: !!tax.applies_to_delivery,
+    taxRegion: tax.region_code,
+  };
+}
+
+function slog(event: string, fields: Record<string, unknown>) {
+  // Structured single-line JSON log for production observability.
+  console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "checkout", event, ...fields }));
+}
 
 const LineInput = z.object({
   product_id: z.string().uuid(),
@@ -120,11 +141,14 @@ export const prepareCheckout = createServerFn({ method: "POST" })
 
     if (subtotal <= 0) throw new Error("Empty cart");
 
-    const delivery_fee_cents = DELIVERY_FEE_CENTS_DEFAULT;
-    const service_fee_cents = SERVICE_FEE_CENTS;
-    const tax_cents = Math.round((subtotal + delivery_fee_cents) * TAX_RATE);
+    const pricing = await loadPricingConfig();
+    const delivery_fee_cents = pricing.deliveryFeeCents;
+    const service_fee_cents = pricing.serviceFeeCents;
+    const taxBase = subtotal + (pricing.taxAppliesToDelivery ? delivery_fee_cents : 0);
+    const tax_cents = Math.round(taxBase * pricing.taxRate);
     const tip_cents = data.tip_cents;
     const total_cents = subtotal + delivery_fee_cents + service_fee_cents + tax_cents + tip_cents;
+    slog("checkout.priced", { user_id: userId, bakery_id: data.bakery_id, subtotal, tax_cents, total_cents, region: pricing.taxRegion, provider: pricing.deliveryProvider });
 
     // Insert order
     const { data: order, error: oErr } = await supabase
@@ -191,6 +215,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
 
     if (!res.ok) {
       const text = await res.text();
+      slog("payment_intent.failed", { order_id: order.id, status: res.status });
       await supabaseAdmin.from("payment_attempts").insert({
         order_id: order.id,
         status: "failed",
@@ -202,6 +227,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     }
 
     const intent = (await res.json()) as { id: string; client_secret: string; status: string };
+    slog("payment_intent.created", { order_id: order.id, intent_id: intent.id, amount: total_cents });
 
     await supabase.from("orders").update({ stripe_payment_intent_id: intent.id }).eq("id", order.id);
 
