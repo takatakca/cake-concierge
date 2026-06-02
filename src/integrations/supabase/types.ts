@@ -262,6 +262,42 @@ export type Database = {
         }
         Relationships: []
       }
+      order_events: {
+        Row: {
+          actor_id: string | null
+          actor_role: string | null
+          created_at: string
+          event_type: string
+          from_status: string | null
+          id: string
+          metadata: Json | null
+          order_id: string
+          to_status: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          order_id: string
+          to_status?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          actor_role?: string | null
+          created_at?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json | null
+          order_id?: string
+          to_status?: string | null
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
@@ -532,6 +568,39 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_config: {
+        Row: {
+          default_tax_region: string
+          delivery_base_cents: number
+          delivery_fee_default_cents: number
+          delivery_per_km_cents: number
+          delivery_provider: string
+          id: string
+          service_fee_cents: number
+          updated_at: string
+        }
+        Insert: {
+          default_tax_region?: string
+          delivery_base_cents?: number
+          delivery_fee_default_cents?: number
+          delivery_per_km_cents?: number
+          delivery_provider?: string
+          id?: string
+          service_fee_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          default_tax_region?: string
+          delivery_base_cents?: number
+          delivery_fee_default_cents?: number
+          delivery_per_km_cents?: number
+          delivery_provider?: string
+          id?: string
+          service_fee_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       product_variants: {
         Row: {
           created_at: string
@@ -691,6 +760,39 @@ export type Database = {
           reason?: string | null
           status?: string
           stripe_refund_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tax_rates: {
+        Row: {
+          active: boolean
+          applies_to_delivery: boolean
+          created_at: string
+          id: string
+          label: string
+          rate: number
+          region_code: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          applies_to_delivery?: boolean
+          created_at?: string
+          id?: string
+          label: string
+          rate: number
+          region_code: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          applies_to_delivery?: boolean
+          created_at?: string
+          id?: string
+          label?: string
+          rate?: number
+          region_code?: string
           updated_at?: string
         }
         Relationships: []
