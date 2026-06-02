@@ -141,11 +141,14 @@ export const prepareCheckout = createServerFn({ method: "POST" })
 
     if (subtotal <= 0) throw new Error("Empty cart");
 
-    const delivery_fee_cents = DELIVERY_FEE_CENTS_DEFAULT;
-    const service_fee_cents = SERVICE_FEE_CENTS;
-    const tax_cents = Math.round((subtotal + delivery_fee_cents) * TAX_RATE);
+    const pricing = await loadPricingConfig();
+    const delivery_fee_cents = pricing.deliveryFeeCents;
+    const service_fee_cents = pricing.serviceFeeCents;
+    const taxBase = subtotal + (pricing.taxAppliesToDelivery ? delivery_fee_cents : 0);
+    const tax_cents = Math.round(taxBase * pricing.taxRate);
     const tip_cents = data.tip_cents;
     const total_cents = subtotal + delivery_fee_cents + service_fee_cents + tax_cents + tip_cents;
+    slog("checkout.priced", { user_id: userId, bakery_id: data.bakery_id, subtotal, tax_cents, total_cents, region: pricing.taxRegion, provider: pricing.deliveryProvider });
 
     // Insert order
     const { data: order, error: oErr } = await supabase
