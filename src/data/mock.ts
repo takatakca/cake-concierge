@@ -83,6 +83,8 @@ export type Cake = {
   categories: string[];
   image?: string; // optional; placeholder used if missing
   blurb: string;
+  description?: string; // long-form, SEO + LLM ready
+  seoKeywords?: string[];
   prepMins: number;
   sameDay: boolean;
   variants: Variant[]; // at least one
@@ -109,6 +111,8 @@ const mk = (
   blurb:
     opts.blurb ??
     "Préparé à la main par nos pâtissiers avec des ingrédients frais. Disponible pour livraison le jour même.",
+  description: opts.description,
+  seoKeywords: opts.seoKeywords,
   prepMins: opts.prepMins ?? 90,
   sameDay: opts.sameDay ?? true,
   flavours: opts.flavours,
@@ -116,6 +120,60 @@ const mk = (
   allergens: opts.allergens ?? ["Blé", "Produits laitiers", "Œufs"],
   image: opts.image,
 });
+
+// Bump every variant price by +$25 across an array of cakes (used to reprice
+// the entire gateaux + cheesecakes catalogue without rewriting each line).
+function reprice(cakes: Cake[], delta: number): Cake[] {
+  return cakes.map((c) => ({
+    ...c,
+    variants: c.variants.map((v) => ({ ...v, price: v.price + delta })),
+  }));
+}
+
+// Generate a long-form, SEO-friendly French description from product name.
+// Picks a template family by keywords in the name. Used as a fallback when
+// no explicit description was authored.
+function autoDescription(name: string): string {
+  const n = name.toLowerCase();
+  const base = `Notre ${name} est confectionné à la main chaque matin dans notre atelier de Saint-Léonard à Montréal, à partir d'ingrédients frais sélectionnés auprès de fournisseurs locaux.`;
+  if (n.includes("cheesecake") || n.includes("fromage"))
+    return `${base} Une base de biscuit beurré supporte un appareil au fromage à la crème onctueux et soyeux, cuit lentement pour une texture dense mais aérienne. Garniture et glaçage assemblés à la commande pour préserver fraîcheur et brillance. Livraison le jour même à Montréal, Laval et la Rive-Nord par Uber Direct, dans une boîte fragile maintenue droite tout au long du trajet.`;
+  if (n.includes("chocolat") || n.includes("chocolate") || n.includes("nutella") || n.includes("toblerone") || n.includes("skor") || n.includes("praline") || n.includes("brownie") || n.includes("hazelnut") || n.includes("milky"))
+    return `${base} Couches généreuses de génoise et de mousse au chocolat noir et au lait belge, équilibrées par un coeur fondant et une finition croquante. Idéal pour anniversaires, célébrations corporatives et moments gourmands. Livraison le jour même à Montréal, Laval et la Rive-Nord, conservé au frais et transporté droit.`;
+  if (n.includes("fruit") || n.includes("berry") || n.includes("strawberry") || n.includes("fraise") || n.includes("velvet") || n.includes("limoncello") || n.includes("lemon") || n.includes("citron") || n.includes("bosco"))
+    return `${base} Composition fruitée alliant biscuit moelleux, crème légère à la vanille de Madagascar et fruits frais de saison. Texture aérienne, acidité maîtrisée, parfait pour anniversaires d'été, baby showers et brunchs. Livraison le jour même à Montréal et environs par Uber Direct.`;
+  if (n.includes("tiramisu") || n.includes("cappuccino") || n.includes("amaretto") || n.includes("cannoli"))
+    return `${base} Inspiration italienne classique : biscuits imbibés de café espresso, crème mascarpone fouettée à la main et fine couche de cacao amer. Texture aérienne, équilibre parfait entre amertume et douceur. Idéal après un repas familial ou pour clôturer un événement corporatif. Livraison le jour même à Montréal.`;
+  if (n.includes("vanille") || n.includes("vanilla") || n.includes("crepe") || n.includes("dulce") || n.includes("carrot") || n.includes("carotte"))
+    return `${base} Saveurs réconfortantes et textures généreuses, assemblées à la commande pour livraison le jour même à Montréal, Laval et la Rive-Nord. Servir frais, sorti du frigo 15 minutes avant dégustation pour des arômes optimaux.`;
+  if (n.includes("pizza"))
+    return `${base} Pâte fine cuite à haute température puis garnie à froid à la commande pour livraison le jour même — parfaite pour réunions, lunchs corporatifs ou réceptions à la maison.`;
+  if (n.includes("croissant") || n.includes("viennoiserie"))
+    return `${base} Viennoiseries pur beurre, levées toute la nuit et cuites au four à sole pour une texture feuilletée caractéristique. Livrées encore tièdes le matin sur demande.`;
+  if (n.includes("biscotti") || n.includes("biscuit"))
+    return `${base} Double cuisson traditionnelle italienne, texture croquante parfaite pour tremper dans un café espresso ou un vin doux. Conservation longue, idéal en cadeau gourmand.`;
+  return `${base} Recette signature combinant ingrédients frais et techniques artisanales. Texture, saveur et présentation soignées pour anniversaires, célébrations et événements professionnels. Livraison le jour même à Montréal, Laval et la Rive-Nord par Uber Direct, dans une boîte fragile maintenue droite.`;
+}
+
+function autoKeywords(name: string): string[] {
+  return [
+    name.toLowerCase(),
+    `${name.toLowerCase()} montréal`,
+    `${name.toLowerCase()} livraison`,
+    "gâteau livraison jour même",
+    "pâtisserie italienne Montréal",
+    "commande en ligne gâteau",
+  ];
+}
+
+function enrich(cakes: Cake[]): Cake[] {
+  return cakes.map((c) => ({
+    ...c,
+    description: c.description ?? autoDescription(c.name),
+    seoKeywords: c.seoKeywords ?? autoKeywords(c.name),
+  }));
+}
+
 
 // Cake (gâteaux) products with size variants. They appear in their size categories.
 const cakeProducts: Cake[] = [
@@ -229,14 +287,20 @@ const biscuits: Cake[] = [
   mk("nutella-biscuits-304g", "Nutella Biscuits 304g", [{ size: "304g", price: 8.95 }], ["biscuits-biscotti"]),
 ];
 
+// Final catalogue: cakes + cheesecakes are repriced by +$25 (latest pricing
+// update). Pastries, viennoiseries, pizza and biscotti keep their original
+// pricing. Every product is enriched with an SEO/LLM-ready description and
+// keyword list (uses an authored description when present, falls back to a
+// template by product family).
 export const cakes: Cake[] = [
-  ...cakeProducts,
-  ...cheesecake10,
-  ...patisseries,
-  ...viennoiseries,
-  ...pizza,
-  ...biscuits,
+  ...enrich(reprice(cakeProducts, 25)),
+  ...enrich(reprice(cheesecake10, 25)),
+  ...enrich(patisseries),
+  ...enrich(viennoiseries),
+  ...enrich(pizza),
+  ...enrich(biscuits),
 ];
+
 
 export const reviews = [
   { name: "Amélie R.", text: "Le gâteau est arrivé en moins de deux heures et était identique à la photo. Sauvé l'anniversaire de maman !", rating: 5 },

@@ -1,8 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Clock, ShieldCheck, Truck, Star, AlertCircle } from "lucide-react";
-import { useState } from "react";
+import { Clock, ShieldCheck, Truck, Star, AlertCircle, Minus, Plus } from "lucide-react";
+import { useMemo, useState } from "react";
 import { cakeImage, getBakery, getCake } from "@/data/mock";
-import { useCart } from "@/store/cart";
+import { modifiersByGroup, type Modifier } from "@/data/modifiers";
+import { useCart, type CartModifier } from "@/store/cart";
+import { CakeZoom } from "@/components/site/CakeZoom";
+
+const SITE_ORIGIN = "https://sweet-dash-now.lovable.app";
 
 export const Route = createFileRoute("/cakes/$slug")({
   loader: ({ params }) => {
@@ -10,19 +14,74 @@ export const Route = createFileRoute("/cakes/$slug")({
     if (!cake) throw notFound();
     return { cake };
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.cake.name} — Sucré` },
-          { name: "description", content: loaderData.cake.blurb },
-          { property: "og:title", content: `${loaderData.cake.name} — Sucré` },
-          { property: "og:description", content: loaderData.cake.blurb },
-          ...(loaderData.cake.image
-            ? [{ property: "og:image", content: loaderData.cake.image }, { name: "twitter:image", content: loaderData.cake.image }]
-            : []),
-        ]
-      : [],
-  }),
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return { meta: [] };
+    const { cake } = loaderData;
+    const minPrice = Math.min(...cake.variants.map((v) => v.price));
+    const desc = cake.description ?? cake.blurb;
+    const shortDesc = desc.length > 158 ? desc.slice(0, 155) + "…" : desc;
+    const title = `${cake.name} — Livraison le jour même | Sucré Montréal`;
+    const url = `${SITE_ORIGIN}/cakes/${params.slug}`;
+    const img = cake.image ?? undefined;
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: shortDesc },
+        { name: "keywords", content: (cake.seoKeywords ?? []).join(", ") },
+        { property: "og:title", content: title },
+        { property: "og:description", content: shortDesc },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
+        ...(img
+          ? [
+              { property: "og:image", content: img },
+              { name: "twitter:image", content: img },
+              { name: "twitter:card", content: "summary_large_image" },
+            ]
+          : []),
+        { property: "product:price:amount", content: minPrice.toFixed(2) },
+        { property: "product:price:currency", content: "CAD" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: cake.name,
+            description: desc,
+            image: img ? [img] : undefined,
+            brand: { "@type": "Brand", name: "Sucré — Atelier Sucré" },
+            sku: cake.slug,
+            category: cake.categories[0] ?? "Gâteaux",
+            offers: {
+              "@type": "AggregateOffer",
+              priceCurrency: "CAD",
+              lowPrice: Math.min(...cake.variants.map((v) => v.price)).toFixed(2),
+              highPrice: Math.max(...cake.variants.map((v) => v.price)).toFixed(2),
+              offerCount: cake.variants.length,
+              availability: "https://schema.org/InStock",
+              url,
+            },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Accueil", item: SITE_ORIGIN },
+              { "@type": "ListItem", position: 2, name: "Commander", item: `${SITE_ORIGIN}/cakes` },
+              { "@type": "ListItem", position: 3, name: cake.name, item: url },
+            ],
+          }),
+        },
+      ],
+    };
+  },
   component: ProductPage,
   notFoundComponent: () => (
     <div className="mx-auto max-w-md px-4 py-20 text-center">
@@ -32,14 +91,7 @@ export const Route = createFileRoute("/cakes/$slug")({
   ),
 });
 
-const ADDONS = [
-  { id: "candles", label: "Bougies", price: 2 },
-  { id: "topper", label: "Topper d'anniversaire", price: 5 },
-  { id: "writing", label: "Écriture supplémentaire", price: 4 },
-  { id: "card", label: "Carte de souhaits", price: 3 },
-  { id: "utensils", label: "Fourchettes & assiettes", price: 3 },
-  { id: "gift", label: "Emballage cadeau", price: 6 },
-];
+type ModSelection = Record<string, number>; // modifier id -> qty (0 = off)
 
 function ProductPage() {
   const { cake } = Route.useLoaderData();
@@ -48,28 +100,42 @@ function ProductPage() {
 
   const [variant, setVariant] = useState(cake.variants[0]);
   const [message, setMessage] = useState("");
-  const [addons, setAddons] = useState<Record<string, boolean>>({});
+  const [mods, setMods] = useState<ModSelection>({});
   const [delivery, setDelivery] = useState<"pickup" | "delivery">("delivery");
   const [instructions, setInstructions] = useState("");
 
-  const addonsTotal = ADDONS.reduce((s, a) => s + (addons[a.id] ? a.price : 0), 0);
-  const total = variant.price + addonsTotal;
+  const allMods = useMemo(
+    () => [...modifiersByGroup.coulis, ...modifiersByGroup.accessoires],
+    [],
+  );
+  const selectedMods: CartModifier[] = allMods
+    .filter((m) => (mods[m.id] ?? 0) > 0)
+    .map((m) => ({ id: m.id, label: m.label, price: m.price, qty: mods[m.id] }));
 
-  const selectedAddonLabels = ADDONS.filter((a) => addons[a.id]).map((a) => a.label);
+  const modsTotal = selectedMods.reduce((s, m) => s + m.price * m.qty, 0);
+  const total = variant.price + modsTotal;
+
+  const setQty = (id: string, qty: number) =>
+    setMods((p) => ({ ...p, [id]: Math.max(0, Math.min(500, qty)) }));
+  const toggle = (id: string) =>
+    setMods((p) => ({ ...p, [id]: (p[id] ?? 0) > 0 ? 0 : 1 }));
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 md:py-12">
-      <nav className="mb-6 text-xs text-muted-foreground">
+      <nav className="mb-6 text-xs text-muted-foreground" aria-label="Fil d'Ariane">
+        <Link to="/" className="hover:text-foreground">Accueil</Link>
+        <span className="mx-1">/</span>
         <Link to="/cakes" className="hover:text-foreground">Commander</Link>
         <span className="mx-1">/</span>
-        <span>{cake.name}</span>
+        <span aria-current="page">{cake.name}</span>
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2 md:gap-12">
         <div>
-          <div className="overflow-hidden rounded-3xl bg-muted shadow-card">
-            <img src={cakeImage(cake)} alt={cake.name} className="aspect-square w-full object-cover" />
-          </div>
+          <CakeZoom src={cakeImage(cake)} alt={cake.name} />
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Cliquez sur la photo pour zoomer · molette / pincer pour ajuster · glisser pour explorer
+          </p>
         </div>
 
         <div>
@@ -89,6 +155,14 @@ function ProductPage() {
               <Clock className="h-3 w-3" /> {cake.prepMins < 60 ? `${cake.prepMins} min` : `${Math.round(cake.prepMins / 60)} h`} de préparation
             </span>
           </div>
+
+          {/* Long description for SEO + LLM */}
+          {cake.description && (
+            <div className="mt-6 rounded-2xl border border-border bg-card p-4 text-sm leading-relaxed text-foreground/90">
+              <h2 className="mb-2 font-display text-lg">À propos de ce gâteau</h2>
+              <p>{cake.description}</p>
+            </div>
+          )}
 
           {/* Variants */}
           {cake.variants.length > 1 && (
@@ -138,23 +212,34 @@ function ProductPage() {
             />
           </div>
 
-          {/* Add-ons */}
+          {/* Coulis */}
           <div className="mt-6">
-            <p className="text-sm font-semibold">Extras</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {ADDONS.map((a) => (
-                <label key={a.id} className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm transition ${addons[a.id] ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
-                  <span className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={!!addons[a.id]}
-                      onChange={(e) => setAddons((p) => ({ ...p, [a.id]: e.target.checked }))}
-                      className="h-4 w-4 rounded accent-[oklch(0.52_0.18_12)]"
-                    />
-                    {a.label}
-                  </span>
-                  <span className="text-xs text-muted-foreground">+ {a.price.toFixed(2)} $</span>
-                </label>
+            <p className="text-sm font-semibold">Coulis additionnels</p>
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {modifiersByGroup.coulis.map((m) => {
+                const on = (mods[m.id] ?? 0) > 0;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => toggle(m.id)}
+                    aria-pressed={on}
+                    className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${on ? "border-primary bg-primary/5" : "border-border bg-card hover:border-foreground/30"}`}
+                  >
+                    <span className="text-sm font-medium">{m.label}</span>
+                    <span className="text-xs text-muted-foreground">+ {m.price.toFixed(2)} $</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Accessoires */}
+          <div className="mt-6">
+            <p className="text-sm font-semibold">Accessoires</p>
+            <div className="mt-2 space-y-2">
+              {modifiersByGroup.accessoires.map((m) => (
+                <ModifierQtyRow key={m.id} m={m} qty={mods[m.id] ?? 0} setQty={(q) => setQty(m.id, q)} />
               ))}
             </div>
           </div>
@@ -192,11 +277,12 @@ function ProductPage() {
                 cakeSlug: cake.slug,
                 name: cake.name,
                 bakerySlug: cake.bakerySlug,
-                size: `${variant.size}${selectedAddonLabels.length ? " · " + selectedAddonLabels.join(", ") : ""}${delivery === "pickup" ? " · cueillette" : ""}`,
-                price: total,
+                size: `${variant.size}${delivery === "pickup" ? " · cueillette" : ""}`,
+                price: variant.price,
                 qty: 1,
                 message: message || undefined,
                 image: cakeImage(cake),
+                modifiers: selectedMods,
               })}
               className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
@@ -210,6 +296,40 @@ function ProductPage() {
             <li className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> Suivi en direct</li>
           </ul>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ModifierQtyRow({ m, qty, setQty }: { m: Modifier; qty: number; setQty: (q: number) => void }) {
+  const on = qty > 0;
+  return (
+    <div className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition ${on ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{m.label}</p>
+        <p className="text-xs text-muted-foreground">
+          {m.price.toFixed(2)} $ {m.unit === "pack-100" ? "/ paquet de 100" : "/ unité"}
+        </p>
+      </div>
+      <div className="inline-flex items-center rounded-full border border-border bg-background">
+        <button
+          type="button"
+          aria-label={`Diminuer ${m.label}`}
+          onClick={() => setQty(qty - 1)}
+          className="px-2.5 py-1.5 text-sm disabled:opacity-40"
+          disabled={qty <= 0}
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </button>
+        <span className="w-8 text-center text-sm tabular-nums">{qty}</span>
+        <button
+          type="button"
+          aria-label={`Augmenter ${m.label}`}
+          onClick={() => setQty(qty + 1)}
+          className="px-2.5 py-1.5 text-sm"
+        >
+          <Plus className="h-3.5 w-3.5" />
+        </button>
       </div>
     </div>
   );

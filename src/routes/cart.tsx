@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
-import { cartTotal, useCart } from "@/store/cart";
+import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -42,6 +42,16 @@ function CartPage() {
                       <p className="font-semibold">{l.name}</p>
                       <p className="text-xs text-muted-foreground">{l.size}</p>
                       {l.message && <p className="mt-1 text-xs italic text-muted-foreground">« {l.message} »</p>}
+                      {l.modifiers && l.modifiers.length > 0 && (
+                        <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
+                          {l.modifiers.map((m) => (
+                            <li key={m.id} className="flex justify-between gap-2">
+                              <span>+ {m.label}{m.qty > 1 ? ` × ${m.qty}` : ""}</span>
+                              <span>{(m.price * m.qty).toFixed(2)} $</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                     <button onClick={() => remove(l.id)} className="text-muted-foreground hover:text-destructive" aria-label="Retirer"><Trash2 className="h-4 w-4" /></button>
                   </div>
@@ -51,7 +61,7 @@ function CartPage() {
                       <span className="w-6 text-center text-sm">{l.qty}</span>
                       <button onClick={() => setQty(l.id, l.qty + 1)} className="px-2.5 py-1">+</button>
                     </div>
-                    <p className="font-semibold">{(l.price * l.qty).toFixed(2)} $</p>
+                    <p className="font-semibold">{lineSubtotal(l).toFixed(2)} $</p>
                   </div>
                 </div>
               </li>

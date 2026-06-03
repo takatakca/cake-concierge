@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { X, Trash2 } from "lucide-react";
-import { cartTotal, useCart } from "@/store/cart";
+import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
 
 export function CartDrawer() {
   const { open, setOpen, lines, remove, setQty } = useCart();
@@ -46,13 +46,23 @@ export function CartDrawer() {
                     </div>
                     <p className="text-xs text-muted-foreground">{l.size}</p>
                     {l.message && <p className="mt-1 text-xs italic text-muted-foreground">« {l.message} »</p>}
+                    {l.modifiers && l.modifiers.length > 0 && (
+                      <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                        {l.modifiers.map((m) => (
+                          <li key={m.id} className="flex justify-between gap-2">
+                            <span>+ {m.label}{m.qty > 1 ? ` × ${m.qty}` : ""}</span>
+                            <span>{(m.price * m.qty).toFixed(2)} $</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <div className="mt-2 flex items-center justify-between">
                       <div className="inline-flex items-center rounded-full border border-border">
                         <button onClick={() => setQty(l.id, l.qty - 1)} className="px-2 py-1 text-sm">−</button>
                         <span className="w-6 text-center text-sm">{l.qty}</span>
                         <button onClick={() => setQty(l.id, l.qty + 1)} className="px-2 py-1 text-sm">+</button>
                       </div>
-                      <p className="font-medium">{(l.price * l.qty).toFixed(2)} $</p>
+                      <p className="font-medium">{lineSubtotal(l).toFixed(2)} $</p>
                     </div>
                   </div>
                 </li>
