@@ -31,11 +31,17 @@ function slog(event: string, fields: Record<string, unknown>) {
   console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "checkout", event, ...fields }));
 }
 
+const ModifierInput = z.object({
+  id: z.string().min(1).max(60),
+  qty: z.number().int().min(1).max(500),
+});
+
 const LineInput = z.object({
   product_id: z.string().uuid(),
   variant_id: z.string().uuid().nullable().optional(),
   quantity: z.number().int().min(1).max(50),
   message: z.string().max(280).nullable().optional(),
+  modifiers: z.array(ModifierInput).max(10).optional(),
 });
 
 const CheckoutInput = z.object({
