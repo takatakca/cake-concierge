@@ -1,16 +1,24 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export type CartModifier = {
+  id: string;
+  label: string;
+  price: number; // unit price in dollars
+  qty: number;
+};
+
 export type CartLine = {
   id: string;
   cakeSlug: string;
   name: string;
   bakerySlug: string;
   size: string;
-  price: number;
+  price: number; // base unit price (cake only)
   qty: number;
   message?: string;
   image: string;
+  modifiers?: CartModifier[];
 };
 
 type CartState = {
@@ -45,5 +53,10 @@ export const useCart = create<CartState>()(
   ),
 );
 
+export function lineSubtotal(l: CartLine): number {
+  const mods = (l.modifiers ?? []).reduce((s, m) => s + m.price * m.qty, 0);
+  return (l.price + mods) * l.qty;
+}
+
 export const cartTotal = (lines: CartLine[]) =>
-  lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+  lines.reduce((sum, l) => sum + lineSubtotal(l), 0);
