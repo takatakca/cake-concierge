@@ -119,6 +119,10 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     const itemRows: ItemRow[] = [];
     let subtotal = 0;
 
+    // Import server-trusted modifier prices (single source of truth, cents).
+    const { modifiers: MODIFIER_CATALOG } = await import("@/data/modifiers");
+    const modPriceMap = new Map(MODIFIER_CATALOG.map((m) => [m.id, m.priceCents]));
+
     for (const line of data.items) {
       const product = products?.find((p) => p.id === line.product_id);
       if (!product || !product.active) throw new Error(`Product unavailable: ${line.product_id}`);
@@ -133,13 +137,21 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         variantLabel = v.label;
       }
 
-      subtotal += unit * line.quantity;
+      // Server-recomputed modifier subtotal — client price is ignored.
+      let modCents = 0;
+      for (const m of line.modifiers ?? []) {
+        const price = modPriceMap.get(m.id);
+        if (price == null) throw new Error(`Unknown modifier: ${m.id}`);
+        modCents += price * m.qty;
+      }
+
+      subtotal += (unit + modCents) * line.quantity;
       itemRows.push({
         product_id: product.id,
         variant_id: line.variant_id ?? null,
         name_snapshot: product.name,
         variant_snapshot: variantLabel,
-        unit_price_cents: unit,
+        unit_price_cents: unit + modCents,
         quantity: line.quantity,
         message: line.message ?? null,
       });
