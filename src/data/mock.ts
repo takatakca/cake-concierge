@@ -287,14 +287,20 @@ const biscuits: Cake[] = [
   mk("nutella-biscuits-304g", "Nutella Biscuits 304g", [{ size: "304g", price: 8.95 }], ["biscuits-biscotti"]),
 ];
 
+// Final catalogue: cakes + cheesecakes are repriced by +$25 (latest pricing
+// update). Pastries, viennoiseries, pizza and biscotti keep their original
+// pricing. Every product is enriched with an SEO/LLM-ready description and
+// keyword list (uses an authored description when present, falls back to a
+// template by product family).
 export const cakes: Cake[] = [
-  ...cakeProducts,
-  ...cheesecake10,
-  ...patisseries,
-  ...viennoiseries,
-  ...pizza,
-  ...biscuits,
+  ...enrich(reprice(cakeProducts, 25)),
+  ...enrich(reprice(cheesecake10, 25)),
+  ...enrich(patisseries),
+  ...enrich(viennoiseries),
+  ...enrich(pizza),
+  ...enrich(biscuits),
 ];
+
 
 export const reviews = [
   { name: "Amélie R.", text: "Le gâteau est arrivé en moins de deux heures et était identique à la photo. Sauvé l'anniversaire de maman !", rating: 5 },
