@@ -36,7 +36,12 @@ export function CartDrawer() {
             <ul className="space-y-4">
               {lines.map((l) => (
                 <li key={l.id} className="flex gap-3 rounded-xl border border-border bg-card p-3">
-                  <img src={l.image} alt={l.name} className="h-20 w-20 rounded-lg object-cover" />
+                  <img
+                    src={l.image || PLACEHOLDER_IMAGE}
+                    alt={l.name}
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
+                    className="h-20 w-20 rounded-lg object-cover bg-muted"
+                  />
                   <div className="flex-1">
                     <div className="flex justify-between gap-2">
                       <p className="font-medium leading-tight">{l.name}</p>
