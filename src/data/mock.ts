@@ -340,8 +340,6 @@ export function cakeImage(c: Cake): string {
   if (/vanilla|vanille|crepe/.test(n)) return birthday;
   return birthday;
 }
-// Legacy export kept for compatibility — no longer used as a visible fallback.
-export { PLACEHOLDER_IMAGE as _PLACEHOLDER_IMAGE };
 export function cakePriceFor(c: Cake, categorySlug?: string) {
   // If browsing inside a size category, prefer that size's price.
   if (categorySlug) {
