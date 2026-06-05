@@ -133,9 +133,6 @@ function ProductPage() {
       <div className="grid gap-8 md:grid-cols-2 md:gap-12">
         <div>
           <CakeZoom src={cakeImage(cake)} alt={cake.name} />
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            Cliquez sur la photo pour zoomer · molette / pincer pour ajuster · glisser pour explorer
-          </p>
         </div>
 
         <div>
