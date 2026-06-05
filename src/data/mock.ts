@@ -320,8 +320,25 @@ export function cakesForBakery(slug: string) {
 export function cakesInCategory(slug: string) {
   return cakes.filter((c) => c.categories.includes(slug));
 }
-export function cakeImage(c: Cake) {
-  return c.image ?? PLACEHOLDER_IMAGE;
+// Pick the best available real photo for a product. Prefer an explicit
+// image, otherwise infer from the product name + categories so every card
+// shows a representative cake photo instead of the SVG placeholder.
+export function cakeImage(c: Cake): string {
+  if (c.image) return c.image;
+  const n = c.name.toLowerCase();
+  const cats = c.categories.join(" ");
+  if (/cheesecake|fromage/.test(n) || /fromage/.test(cats)) return cheesecake;
+  if (/chocolat|chocolate|nutella|toblerone|skor|brownie|hazelnut|praline|milky|oreo|biscoff|tiramisu|cappuccino|amaretto|baileys|dulce|turtle|cookie/.test(n))
+    return chocolate;
+  if (/fruit|berry|fraise|strawberry|bosco|lemon|citron|limoncello|key lime|apple|poire|velvet|raspberry|framboise|coco|carrot|carotte/.test(n))
+    return fruit;
+  if (/cupcake/.test(n) || /cupcakes/.test(cats)) return cupcakes;
+  if (/croissant|viennoiserie|horn|cannoli|lobstertail/.test(n) || /viennoiseries|patisseries/.test(cats)) return cupcakes;
+  if (/biscotti|biscuit/.test(n) || /biscuits/.test(cats)) return vegan;
+  if (/pizza/.test(n)) return fruit;
+  if (/wedding|mariage|fete|signature|tour /.test(n) || /signature|gateaux-fetes|fete-/.test(cats)) return wedding;
+  if (/vanilla|vanille|crepe/.test(n)) return birthday;
+  return birthday;
 }
 export function cakePriceFor(c: Cake, categorySlug?: string) {
   // If browsing inside a size category, prefer that size's price.

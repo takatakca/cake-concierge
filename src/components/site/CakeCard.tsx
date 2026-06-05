@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import type { Cake } from "@/data/mock";
-import { cakeImage, cakePriceFor, getBakery } from "@/data/mock";
+import { cakeImage, cakePriceFor, getBakery, PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: string }) {
   const bakery = getBakery(cake.bakerySlug);
@@ -18,6 +18,7 @@ export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: st
           src={cakeImage(cake)}
           alt={cake.name}
           loading="lazy"
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         />
       </div>
