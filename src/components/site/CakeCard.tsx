@@ -18,6 +18,7 @@ export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: st
           src={cakeImage(cake)}
           alt={cake.name}
           loading="lazy"
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         />
       </div>
