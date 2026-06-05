@@ -40,6 +40,7 @@ function AdminPage() {
         <Link to="/admin/disputes" className="rounded-full border border-border px-3 py-1.5">Litiges</Link>
         <Link to="/admin/webhooks" className="rounded-full border border-border px-3 py-1.5">Webhooks</Link>
         <Link to="/admin/security" className="rounded-full border border-border px-3 py-1.5">Sécurité</Link>
+        <Link to="/admin/system/checkout-test" className="rounded-full border border-border px-3 py-1.5">QA Checkout</Link>
       </nav>
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {[["Commandes", stats.orders], ["Pâtisseries", stats.bakeries], ["Produits", stats.products]].map(([k, v]) => (
