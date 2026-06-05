@@ -5,16 +5,17 @@ type Props = {
   src: string;
   alt: string;
   className?: string;
+  /** When the image is a representative stock photo, not the actual product photo. */
+  representative?: boolean;
 };
 
 /**
- * Simple, reliable product image.
- * - Shows the product photo when available.
- * - Falls back to a built-in placeholder on error or missing src.
- * - No zoom, pan, pinch, wheel, or HUD — kept intentionally minimal for
- *   stability across product, cart, and admin views.
+ * Simple, reliable product image. Shows the product photo when available
+ * and falls back to a placeholder on error or missing src. When the image
+ * is a representative stock photo (no real product photo yet), a small
+ * badge is shown so customers and ops can tell.
  */
-export function CakeZoom({ src, alt, className = "aspect-square" }: Props) {
+export function CakeZoom({ src, alt, className = "aspect-square", representative }: Props) {
   const [errored, setErrored] = useState(false);
   const finalSrc = !src || errored ? PLACEHOLDER_IMAGE : src;
   return (
@@ -27,6 +28,11 @@ export function CakeZoom({ src, alt, className = "aspect-square" }: Props) {
         onError={() => setErrored(true)}
         className="h-full w-full object-cover"
       />
+      {representative && (
+        <span className="absolute left-3 top-3 rounded-full bg-background/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-foreground shadow-sm">
+          Photo représentative
+        </span>
+      )}
     </div>
   );
 }
