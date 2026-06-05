@@ -36,7 +36,12 @@ function CartPage() {
           <ul className="space-y-3">
             {lines.map((l) => (
               <li key={l.id} className="flex gap-4 rounded-2xl border border-border bg-card p-4 shadow-card">
-                <img src={l.image} alt={l.name} className="h-24 w-24 rounded-xl object-cover" />
+                <img
+                  src={l.image || PLACEHOLDER_IMAGE}
+                  alt={l.name}
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
+                  className="h-24 w-24 rounded-xl object-cover bg-muted"
+                />
                 <div className="flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <div>
