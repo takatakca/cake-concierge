@@ -19,6 +19,7 @@ import { Route as ForBakeriesRouteImport } from './routes/for-bakeries'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DevisRouteImport } from './routes/devis'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CakesRouteImport } from './routes/cakes'
 import { Route as BakeriesRouteImport } from './routes/bakeries'
@@ -37,6 +38,7 @@ import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated.admin.payments'
 import { Route as AuthenticatedAdminDisputesRouteImport } from './routes/_authenticated.admin.disputes'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
+import { Route as AuthenticatedAdminSystemCheckoutTestRouteImport } from './routes/_authenticated.admin.system.checkout-test'
 import { Route as AuthenticatedAdminOrdersOrderIdRouteImport } from './routes/_authenticated.admin.orders.$orderId'
 
 const ZonesRoute = ZonesRouteImport.update({
@@ -87,6 +89,11 @@ const DevisRoute = DevisRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -183,6 +190,12 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminSystemCheckoutTestRoute =
+  AuthenticatedAdminSystemCheckoutTestRouteImport.update({
+    id: '/system/checkout-test',
+    path: '/system/checkout-test',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminOrdersOrderIdRoute =
   AuthenticatedAdminOrdersOrderIdRouteImport.update({
     id: '/orders/$orderId',
@@ -196,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/bakeries': typeof BakeriesRouteWithChildren
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -218,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
+  '/admin/system/checkout-test': typeof AuthenticatedAdminSystemCheckoutTestRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -226,6 +241,7 @@ export interface FileRoutesByTo {
   '/bakeries': typeof BakeriesRouteWithChildren
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -248,6 +264,7 @@ export interface FileRoutesByTo {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
+  '/admin/system/checkout-test': typeof AuthenticatedAdminSystemCheckoutTestRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -258,6 +275,7 @@ export interface FileRoutesById {
   '/bakeries': typeof BakeriesRouteWithChildren
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -280,6 +298,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
+  '/_authenticated/admin/system/checkout-test': typeof AuthenticatedAdminSystemCheckoutTestRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -290,6 +309,7 @@ export interface FileRouteTypes {
     | '/bakeries'
     | '/cakes'
     | '/cart'
+    | '/checkout'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -312,6 +332,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/admin/orders/$orderId'
+    | '/admin/system/checkout-test'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -320,6 +341,7 @@ export interface FileRouteTypes {
     | '/bakeries'
     | '/cakes'
     | '/cart'
+    | '/checkout'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -342,6 +364,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/admin/orders/$orderId'
+    | '/admin/system/checkout-test'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -351,6 +374,7 @@ export interface FileRouteTypes {
     | '/bakeries'
     | '/cakes'
     | '/cart'
+    | '/checkout'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -373,6 +397,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/security'
     | '/_authenticated/admin/webhooks'
     | '/_authenticated/admin/orders/$orderId'
+    | '/_authenticated/admin/system/checkout-test'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -383,6 +408,7 @@ export interface RootRouteChildren {
   BakeriesRoute: typeof BakeriesRouteWithChildren
   CakesRoute: typeof CakesRouteWithChildren
   CartRoute: typeof CartRoute
+  CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   DevisRoute: typeof DevisRoute
   FaqRoute: typeof FaqRoute
@@ -466,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -594,6 +627,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/system/checkout-test': {
+      id: '/_authenticated/admin/system/checkout-test'
+      path: '/system/checkout-test'
+      fullPath: '/admin/system/checkout-test'
+      preLoaderRoute: typeof AuthenticatedAdminSystemCheckoutTestRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/orders/$orderId': {
       id: '/_authenticated/admin/orders/$orderId'
       path: '/orders/$orderId'
@@ -611,6 +651,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
   AuthenticatedAdminWebhooksRoute: typeof AuthenticatedAdminWebhooksRoute
   AuthenticatedAdminOrdersOrderIdRoute: typeof AuthenticatedAdminOrdersOrderIdRoute
+  AuthenticatedAdminSystemCheckoutTestRoute: typeof AuthenticatedAdminSystemCheckoutTestRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
@@ -620,6 +661,8 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
   AuthenticatedAdminWebhooksRoute: AuthenticatedAdminWebhooksRoute,
   AuthenticatedAdminOrdersOrderIdRoute: AuthenticatedAdminOrdersOrderIdRoute,
+  AuthenticatedAdminSystemCheckoutTestRoute:
+    AuthenticatedAdminSystemCheckoutTestRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
@@ -680,6 +723,7 @@ const rootRouteChildren: RootRouteChildren = {
   BakeriesRoute: BakeriesRouteWithChildren,
   CakesRoute: CakesRouteWithChildren,
   CartRoute: CartRoute,
+  CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   DevisRoute: DevisRoute,
   FaqRoute: FaqRoute,

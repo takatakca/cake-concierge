@@ -84,12 +84,12 @@ function CartPage() {
               <div className="mt-3 flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total</dt><dd>{total.toFixed(2)} $</dd></div>
             </dl>
             <p className="mt-3 text-xs text-muted-foreground">Le coût exact de la livraison est confirmé à la caisse via un devis Uber Direct en direct.</p>
-            <button
-              onClick={() => alert("Le paiement Stripe + devis Uber Direct seront branchés à la phase 4.")}
-              className="mt-5 w-full rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            <Link
+              to="/checkout"
+              className="mt-5 block w-full rounded-full bg-primary py-3 text-center text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
               Passer à la caisse
-            </button>
+            </Link>
           </aside>
         </div>
       )}
