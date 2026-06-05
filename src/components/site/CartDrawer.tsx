@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { X, Trash2 } from "lucide-react";
 import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
+import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export function CartDrawer() {
   const { open, setOpen, lines, remove, setQty } = useCart();
