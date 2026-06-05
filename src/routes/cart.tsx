@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
+import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
