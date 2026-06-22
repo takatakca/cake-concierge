@@ -6,6 +6,7 @@ import cheesecake from "@/assets/cake-cheesecake.jpg";
 import cupcakes from "@/assets/cake-cupcakes.jpg";
 import fruit from "@/assets/cake-fruit.jpg";
 import vegan from "@/assets/cake-vegan.jpg";
+import { uuidFromKey } from "@/data/catalogIds";
 
 export const HERO_IMAGE = heroCake;
 
@@ -56,6 +57,7 @@ export const categories: Category[] = [
 ];
 
 export type Bakery = {
+  id: string;
   slug: string;
   name: string;
   area: string;
@@ -67,21 +69,27 @@ export type Bakery = {
   blurb: string;
 };
 
+const DEFAULT_BAKERY = "atelier-sucre-montreal";
+export const DEFAULT_BAKERY_ID = uuidFromKey(`bakery:${DEFAULT_BAKERY}`);
+
 export const bakeries: Bakery[] = [
-  { slug: "atelier-sucre-montreal", name: "Atelier Sucré — Montréal", area: "Saint-Léonard, QC", rating: 4.9, reviews: 1284, prepMins: 90, sameDay: true, cover: heroCake, blurb: "Pâtisserie artisanale italienne — gâteaux, cheesecakes et viennoiseries." },
-  { slug: "atelier-sucre-rdp", name: "Atelier Sucré — RDP", area: "Rivière-des-Prairies, QC", rating: 4.8, reviews: 612, prepMins: 75, sameDay: true, cover: chocolate, blurb: "Notre succursale de l'est, spécialisée en gâteaux personnalisés." },
-  { slug: "atelier-sucre-laval", name: "Atelier Sucré — Laval", area: "Laval, QC", rating: 4.8, reviews: 488, prepMins: 90, sameDay: true, cover: cheesecake, blurb: "Pâtisseries fines et gâteaux d'événements." },
+  { id: DEFAULT_BAKERY_ID, slug: "atelier-sucre-montreal", name: "Atelier Sucré — Montréal", area: "Saint-Léonard, QC", rating: 4.9, reviews: 1284, prepMins: 90, sameDay: true, cover: heroCake, blurb: "Pâtisserie artisanale italienne — gâteaux, cheesecakes et viennoiseries." },
+  { id: uuidFromKey("bakery:atelier-sucre-rdp"), slug: "atelier-sucre-rdp", name: "Atelier Sucré — RDP", area: "Rivière-des-Prairies, QC", rating: 4.8, reviews: 612, prepMins: 75, sameDay: true, cover: chocolate, blurb: "Notre succursale de l'est, spécialisée en gâteaux personnalisés." },
+  { id: uuidFromKey("bakery:atelier-sucre-laval"), slug: "atelier-sucre-laval", name: "Atelier Sucré — Laval", area: "Laval, QC", rating: 4.8, reviews: 488, prepMins: 90, sameDay: true, cover: cheesecake, blurb: "Pâtisseries fines et gâteaux d'événements." },
 ];
 
 // A product can have multiple sizes (variants). Each size is its own SKU/price.
-export type Variant = { size: string; price: number; categorySlug?: string };
+export type Variant = { id: string; size: string; price: number; categorySlug?: string };
+type VariantInput = Omit<Variant, "id"> & { id?: string };
 export type Cake = {
+  id: string;
   slug: string;
   name: string;
   bakerySlug: string;
   // Categories this product appears in (besides any size-derived ones).
   categories: string[];
-  image?: string; // optional; placeholder used if missing
+  image: string;
+  hasRealImage: boolean;
   blurb: string;
   description?: string; // long-form, SEO + LLM ready
   seoKeywords?: string[];
@@ -93,21 +101,23 @@ export type Cake = {
   allergens?: string[];
 };
 
-const DEFAULT_BAKERY = "atelier-sucre-montreal";
-
 // Helpers
 const mk = (
   slug: string,
   name: string,
-  variants: Variant[],
+  variants: VariantInput[],
   categories: string[],
   opts: Partial<Cake> = {},
 ): Cake => ({
+  id: uuidFromKey(`product:${DEFAULT_BAKERY}:${slug}`),
   slug,
   name,
   bakerySlug: DEFAULT_BAKERY,
   categories,
-  variants,
+  variants: variants.map((v) => ({
+    ...v,
+    id: v.id ?? uuidFromKey(`variant:${DEFAULT_BAKERY}:${slug}:${v.size}`),
+  })),
   blurb:
     opts.blurb ??
     "Préparé à la main par nos pâtissiers avec des ingrédients frais. Disponible pour livraison le jour même.",
@@ -118,7 +128,8 @@ const mk = (
   flavours: opts.flavours,
   fillings: opts.fillings,
   allergens: opts.allergens ?? ["Blé", "Produits laitiers", "Œufs"],
-  image: opts.image,
+  image: opts.image ?? PLACEHOLDER_IMAGE,
+  hasRealImage: !!opts.image,
 });
 
 // Bump every variant price by +$25 across an array of cakes (used to reprice
@@ -320,25 +331,10 @@ export function cakesForBakery(slug: string) {
 export function cakesInCategory(slug: string) {
   return cakes.filter((c) => c.categories.includes(slug));
 }
-// Pick the best available real photo for a product. Prefer an explicit
-// image, otherwise infer from the product name + categories so every card
-// shows a representative cake photo instead of the SVG placeholder.
+// Product image policy: show an explicit real product/category image only.
+// If none exists, use the clean placeholder; do not infer generic photos.
 export function cakeImage(c: Cake): string {
-  if (c.image) return c.image;
-  const n = c.name.toLowerCase();
-  const cats = c.categories.join(" ");
-  if (/cheesecake|fromage/.test(n) || /fromage/.test(cats)) return cheesecake;
-  if (/chocolat|chocolate|nutella|toblerone|skor|brownie|hazelnut|praline|milky|oreo|biscoff|tiramisu|cappuccino|amaretto|baileys|dulce|turtle|cookie/.test(n))
-    return chocolate;
-  if (/fruit|berry|fraise|strawberry|bosco|lemon|citron|limoncello|key lime|apple|poire|velvet|raspberry|framboise|coco|carrot|carotte/.test(n))
-    return fruit;
-  if (/cupcake/.test(n) || /cupcakes/.test(cats)) return cupcakes;
-  if (/croissant|viennoiserie|horn|cannoli|lobstertail/.test(n) || /viennoiseries|patisseries/.test(cats)) return cupcakes;
-  if (/biscotti|biscuit/.test(n) || /biscuits/.test(cats)) return vegan;
-  if (/pizza/.test(n)) return fruit;
-  if (/wedding|mariage|fete|signature|tour /.test(n) || /signature|gateaux-fetes|fete-/.test(cats)) return wedding;
-  if (/vanilla|vanille|crepe/.test(n)) return birthday;
-  return birthday;
+  return c.image || PLACEHOLDER_IMAGE;
 }
 export function cakePriceFor(c: Cake, categorySlug?: string) {
   // If browsing inside a size category, prefer that size's price.

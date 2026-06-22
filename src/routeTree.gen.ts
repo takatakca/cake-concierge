@@ -26,6 +26,7 @@ import { Route as BakeriesRouteImport } from './routes/bakeries'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CakesIndexRouteImport } from './routes/cakes.index'
 import { Route as LoginPhoneRouteImport } from './routes/login.phone'
 import { Route as CakesSlugRouteImport } from './routes/cakes.$slug'
 import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
@@ -124,6 +125,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CakesIndexRoute = CakesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CakesRoute,
 } as any)
 const LoginPhoneRoute = LoginPhoneRouteImport.update({
   id: '/phone',
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
+  '/cakes/': typeof CakesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
@@ -239,7 +246,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/bakeries': typeof BakeriesRouteWithChildren
-  '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
@@ -258,6 +264,7 @@ export interface FileRoutesByTo {
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
+  '/cakes': typeof CakesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
@@ -292,6 +299,7 @@ export interface FileRoutesById {
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
+  '/cakes/': typeof CakesIndexRoute
   '/_authenticated/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/refunds': typeof AuthenticatedAdminRefundsRoute
@@ -326,6 +334,7 @@ export interface FileRouteTypes {
     | '/bakeries/$slug'
     | '/cakes/$slug'
     | '/login/phone'
+    | '/cakes/'
     | '/admin/disputes'
     | '/admin/payments'
     | '/admin/refunds'
@@ -339,7 +348,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/bakeries'
-    | '/cakes'
     | '/cart'
     | '/checkout'
     | '/contact'
@@ -358,6 +366,7 @@ export interface FileRouteTypes {
     | '/bakeries/$slug'
     | '/cakes/$slug'
     | '/login/phone'
+    | '/cakes'
     | '/admin/disputes'
     | '/admin/payments'
     | '/admin/refunds'
@@ -391,6 +400,7 @@ export interface FileRouteTypes {
     | '/bakeries/$slug'
     | '/cakes/$slug'
     | '/login/phone'
+    | '/cakes/'
     | '/_authenticated/admin/disputes'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/refunds'
@@ -542,6 +552,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/cakes/': {
+      id: '/cakes/'
+      path: '/'
+      fullPath: '/cakes/'
+      preLoaderRoute: typeof CakesIndexRouteImport
+      parentRoute: typeof CakesRoute
     }
     '/login/phone': {
       id: '/login/phone'
@@ -698,10 +715,12 @@ const BakeriesRouteWithChildren = BakeriesRoute._addFileChildren(
 
 interface CakesRouteChildren {
   CakesSlugRoute: typeof CakesSlugRoute
+  CakesIndexRoute: typeof CakesIndexRoute
 }
 
 const CakesRouteChildren: CakesRouteChildren = {
   CakesSlugRoute: CakesSlugRoute,
+  CakesIndexRoute: CakesIndexRoute,
 }
 
 const CakesRouteWithChildren = CakesRoute._addFileChildren(CakesRouteChildren)

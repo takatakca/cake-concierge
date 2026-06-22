@@ -4,10 +4,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 // Tax + fees are loaded from `platform_config` + `tax_rates`. See loadPricingConfig() below.
 async function loadPricingConfig(region?: string | null) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [{ data: cfg }, { data: rates }] = await Promise.all([
     supabaseAdmin.from("platform_config").select("*").eq("id", "default").maybeSingle(),
     supabaseAdmin.from("tax_rates").select("*").eq("active", true),
@@ -29,6 +29,66 @@ async function loadPricingConfig(region?: string | null) {
 function slog(event: string, fields: Record<string, unknown>) {
   // Structured single-line JSON log for production observability.
   console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "checkout", event, ...fields }));
+}
+
+async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof LineInput>[]) {
+  const { cakes, bakeries } = await import("@/data/mock");
+  const requestedIds = new Set(items.map((i) => i.product_id));
+  const requestedCakes = cakes.filter((cake) => requestedIds.has(cake.id));
+  if (requestedCakes.length === 0) return;
+
+  const bakery = bakeries.find((b) => b.id === bakeryId);
+  if (!bakery) throw new Error("Bakery unavailable");
+
+  for (const item of items) {
+    const cake = requestedCakes.find((c) => c.id === item.product_id);
+    if (!cake) continue;
+    if (item.variant_id && !cake.variants.some((v) => v.id === item.variant_id)) {
+      throw new Error("Invalid variant");
+    }
+  }
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error: bakeryErr } = await supabaseAdmin.from("bakeries").upsert({
+    id: bakery.id,
+    slug: bakery.slug,
+    name: bakery.name,
+    area: bakery.area,
+    blurb: bakery.blurb,
+    cover_url: bakery.cover,
+    prep_minutes: bakery.prepMins,
+    same_day: bakery.sameDay,
+    active: true,
+    rating: bakery.rating,
+  }, { onConflict: "id" });
+  if (bakeryErr) throw new Error(bakeryErr.message);
+
+  const { error: productErr } = await supabaseAdmin.from("products").upsert(
+    requestedCakes.map((cake) => ({
+      id: cake.id,
+      bakery_id: bakery.id,
+      slug: cake.slug,
+      name: cake.name,
+      description: cake.description ?? cake.blurb,
+      category: cake.categories[0] ?? null,
+      base_price_cents: Math.round(cake.variants[0].price * 100),
+      image_url: cake.hasRealImage ? cake.image : null,
+      active: cake.sameDay,
+    })),
+    { onConflict: "id" },
+  );
+  if (productErr) throw new Error(productErr.message);
+
+  const variantRows = requestedCakes.flatMap((cake) =>
+    cake.variants.map((variant) => ({
+      id: variant.id,
+      product_id: cake.id,
+      label: variant.size,
+      price_cents: Math.round(variant.price * 100),
+    })),
+  );
+  const { error: variantErr } = await supabaseAdmin.from("product_variants").upsert(variantRows, { onConflict: "id" });
+  if (variantErr) throw new Error(variantErr.message);
 }
 
 const ModifierInput = z.object({
@@ -79,6 +139,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       };
     }
 
+    await ensureMockCatalogRows(data.bakery_id, data.items);
+
     // Validate bakery is active & accepts orders
     const { data: bakery, error: bErr } = await supabase
       .from("bakeries")
@@ -115,15 +177,23 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       quantity: number;
       message: string | null;
     };
+    type ModifierRow = {
+      lineIndex: number;
+      modifier_id: string;
+      label_snapshot: string;
+      unit_price_cents: number;
+      quantity: number;
+    };
 
     const itemRows: ItemRow[] = [];
+    const modifierRows: ModifierRow[] = [];
     let subtotal = 0;
 
     // Import server-trusted modifier prices (single source of truth, cents).
     const { modifiers: MODIFIER_CATALOG } = await import("@/data/modifiers");
-    const modPriceMap = new Map(MODIFIER_CATALOG.map((m) => [m.id, m.priceCents]));
+    const modifierCatalog = new Map(MODIFIER_CATALOG.map((m) => [m.id, m]));
 
-    for (const line of data.items) {
+    for (const [lineIndex, line] of data.items.entries()) {
       const product = products?.find((p) => p.id === line.product_id);
       if (!product || !product.active) throw new Error(`Product unavailable: ${line.product_id}`);
       if (product.bakery_id !== data.bakery_id) throw new Error("Cart contains items from another bakery");
@@ -140,9 +210,16 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       // Server-recomputed modifier subtotal — client price is ignored.
       let modCents = 0;
       for (const m of line.modifiers ?? []) {
-        const price = modPriceMap.get(m.id);
-        if (price == null) throw new Error(`Unknown modifier: ${m.id}`);
-        modCents += price * m.qty;
+        const modifier = modifierCatalog.get(m.id);
+        if (!modifier) throw new Error(`Unknown modifier: ${m.id}`);
+        modCents += modifier.priceCents * m.qty;
+        modifierRows.push({
+          lineIndex,
+          modifier_id: modifier.id,
+          label_snapshot: modifier.label,
+          unit_price_cents: modifier.priceCents,
+          quantity: m.qty,
+        });
       }
 
       subtotal += (unit + modCents) * line.quantity;
@@ -193,10 +270,27 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       .single();
     if (oErr || !order) throw new Error(oErr?.message ?? "Order creation failed");
 
-    const { error: itemsErr } = await supabase
+    const { data: insertedItems, error: itemsErr } = await supabase
       .from("order_items")
-      .insert(itemRows.map((r) => ({ ...r, order_id: order.id })));
+      .insert(itemRows.map((r) => ({ ...r, order_id: order.id })))
+      .select("id");
     if (itemsErr) throw new Error(itemsErr.message);
+
+    const orderItemModifierRows: Array<{
+      order_item_id: string;
+      modifier_id: string;
+      label_snapshot: string;
+      unit_price_cents: number;
+      quantity: number;
+    }> = [];
+    for (const modifier of modifierRows) {
+      const order_item_id = insertedItems?.[modifier.lineIndex]?.id;
+      if (order_item_id) orderItemModifierRows.push({ order_item_id, modifier_id: modifier.modifier_id, label_snapshot: modifier.label_snapshot, unit_price_cents: modifier.unit_price_cents, quantity: modifier.quantity });
+    }
+    if (orderItemModifierRows.length) {
+      const { error: modifierErr } = await supabase.from("order_item_modifiers").insert(orderItemModifierRows);
+      if (modifierErr) throw new Error(modifierErr.message);
+    }
 
     // Create Stripe PaymentIntent (test mode if STRIPE_SECRET_KEY is sk_test_...)
     const key = process.env.STRIPE_SECRET_KEY;
@@ -232,6 +326,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     });
 
     if (!res.ok) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const text = await res.text();
       slog("payment_intent.failed", { order_id: order.id, status: res.status });
       await supabaseAdmin.from("payment_attempts").insert({
@@ -248,6 +343,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     slog("payment_intent.created", { order_id: order.id, intent_id: intent.id, amount: total_cents });
 
     await supabase.from("orders").update({ stripe_payment_intent_id: intent.id }).eq("id", order.id);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     await supabaseAdmin.from("payments").insert({
       order_id: order.id,

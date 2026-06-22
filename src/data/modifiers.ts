@@ -21,7 +21,7 @@ export const modifiers: Modifier[] = [
   {
     id: "coulis-strawberry",
     group: "coulis",
-    label: "Coulis de fraises",
+    label: "Coulis aux fraises",
     price: 5,
     priceCents: 500,
     unit: "each",
@@ -59,7 +59,7 @@ export const modifiers: Modifier[] = [
   {
     id: "candle",
     group: "accessoires",
-    label: "Bougies d'anniversaire",
+    label: "Bougie",
     price: 5,
     priceCents: 500,
     unit: "each",
@@ -71,7 +71,7 @@ export const modifiers: Modifier[] = [
   {
     id: "paper-plates",
     group: "accessoires",
-    label: "Assiettes en papier",
+    label: "Assiettes en carton",
     price: 0.5,
     priceCents: 50,
     unit: "each",

@@ -298,6 +298,44 @@ export type Database = {
         }
         Relationships: []
       }
+      order_item_modifiers: {
+        Row: {
+          created_at: string
+          id: string
+          label_snapshot: string
+          modifier_id: string
+          order_item_id: string
+          quantity: number
+          unit_price_cents: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label_snapshot: string
+          modifier_id: string
+          order_item_id: string
+          quantity?: number
+          unit_price_cents: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label_snapshot?: string
+          modifier_id?: string
+          order_item_id?: string
+          quantity?: number
+          unit_price_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_item_modifiers_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
