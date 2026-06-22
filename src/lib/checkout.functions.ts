@@ -177,15 +177,23 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       quantity: number;
       message: string | null;
     };
+    type ModifierRow = {
+      lineIndex: number;
+      modifier_id: string;
+      label_snapshot: string;
+      unit_price_cents: number;
+      quantity: number;
+    };
 
     const itemRows: ItemRow[] = [];
+    const modifierRows: ModifierRow[] = [];
     let subtotal = 0;
 
     // Import server-trusted modifier prices (single source of truth, cents).
     const { modifiers: MODIFIER_CATALOG } = await import("@/data/modifiers");
-    const modPriceMap = new Map(MODIFIER_CATALOG.map((m) => [m.id, m.priceCents]));
+    const modifierCatalog = new Map(MODIFIER_CATALOG.map((m) => [m.id, m]));
 
-    for (const line of data.items) {
+    for (const [lineIndex, line] of data.items.entries()) {
       const product = products?.find((p) => p.id === line.product_id);
       if (!product || !product.active) throw new Error(`Product unavailable: ${line.product_id}`);
       if (product.bakery_id !== data.bakery_id) throw new Error("Cart contains items from another bakery");
@@ -202,9 +210,16 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       // Server-recomputed modifier subtotal — client price is ignored.
       let modCents = 0;
       for (const m of line.modifiers ?? []) {
-        const price = modPriceMap.get(m.id);
-        if (price == null) throw new Error(`Unknown modifier: ${m.id}`);
-        modCents += price * m.qty;
+        const modifier = modifierCatalog.get(m.id);
+        if (!modifier) throw new Error(`Unknown modifier: ${m.id}`);
+        modCents += modifier.priceCents * m.qty;
+        modifierRows.push({
+          lineIndex,
+          modifier_id: modifier.id,
+          label_snapshot: modifier.label,
+          unit_price_cents: modifier.priceCents,
+          quantity: m.qty,
+        });
       }
 
       subtotal += (unit + modCents) * line.quantity;
@@ -255,10 +270,27 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       .single();
     if (oErr || !order) throw new Error(oErr?.message ?? "Order creation failed");
 
-    const { error: itemsErr } = await supabase
+    const { data: insertedItems, error: itemsErr } = await supabase
       .from("order_items")
-      .insert(itemRows.map((r) => ({ ...r, order_id: order.id })));
+      .insert(itemRows.map((r) => ({ ...r, order_id: order.id })))
+      .select("id");
     if (itemsErr) throw new Error(itemsErr.message);
+
+    const orderItemModifierRows: Array<{
+      order_item_id: string;
+      modifier_id: string;
+      label_snapshot: string;
+      unit_price_cents: number;
+      quantity: number;
+    }> = [];
+    for (const modifier of modifierRows) {
+      const order_item_id = insertedItems?.[modifier.lineIndex]?.id;
+      if (order_item_id) orderItemModifierRows.push({ order_item_id, modifier_id: modifier.modifier_id, label_snapshot: modifier.label_snapshot, unit_price_cents: modifier.unit_price_cents, quantity: modifier.quantity });
+    }
+    if (orderItemModifierRows.length) {
+      const { error: modifierErr } = await supabase.from("order_item_modifiers").insert(orderItemModifierRows);
+      if (modifierErr) throw new Error(modifierErr.message);
+    }
 
     // Create Stripe PaymentIntent (test mode if STRIPE_SECRET_KEY is sk_test_...)
     const key = process.env.STRIPE_SECRET_KEY;

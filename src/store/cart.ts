@@ -69,3 +69,12 @@ export const cartSubtotal = (lines: CartLine[]) =>
   lines.reduce((sum, l) => sum + lineSubtotal(l), 0);
 
 export const cartTotal = cartSubtotal;
+
+export function cartPricingSummary(lines: CartLine[]) {
+  const subtotal = cartSubtotal(lines);
+  const deliveryEstimate = lines.length ? 8.5 : 0;
+  const serviceFee = lines.length ? 1.5 : 0;
+  const taxes = Number(((subtotal + deliveryEstimate) * 0.14975).toFixed(2));
+  const total = Number((subtotal + taxes + deliveryEstimate + serviceFee).toFixed(2));
+  return { subtotal, taxes, deliveryEstimate, serviceFee, total };
+}

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { CheckCircle2, Info } from "lucide-react";
-import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
+import { cartPricingSummary, lineSubtotal, useCart } from "@/store/cart";
 import { PLACEHOLDER_IMAGE } from "@/data/mock";
 import { prepareCheckout } from "@/lib/checkout.functions";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,11 +22,7 @@ function CheckoutPage() {
   const { lines, clear } = useCart();
   const { user, loading: authLoading } = useAuth();
   const prepareCheckoutFn = useServerFn(prepareCheckout);
-  const subtotal = useMemo(() => cartTotal(lines), [lines]);
-  const taxes = +(subtotal * 0.14975).toFixed(2);
-  const deliveryEstimate = lines.length ? 8.5 : 0;
-  const serviceFee = lines.length ? 1.5 : 0;
-  const total = +(subtotal + taxes + deliveryEstimate + serviceFee).toFixed(2);
+  const { subtotal, taxes, deliveryEstimate, serviceFee, total } = useMemo(() => cartPricingSummary(lines), [lines]);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");

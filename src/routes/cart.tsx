@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
-import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
+import { cartPricingSummary, lineSubtotal, useCart } from "@/store/cart";
 import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export const Route = createFileRoute("/cart")({
@@ -15,11 +15,7 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const { lines, remove, setQty } = useCart();
-  const subtotal = cartTotal(lines);
-  const taxes = subtotal * 0.14975; // QST+GST
-  const deliveryEstimate = lines.length ? 8.5 : 0;
-  const serviceFee = lines.length ? 1.5 : 0;
-  const total = subtotal + taxes + deliveryEstimate + serviceFee;
+  const { subtotal, taxes, deliveryEstimate, serviceFee, total } = cartPricingSummary(lines);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">

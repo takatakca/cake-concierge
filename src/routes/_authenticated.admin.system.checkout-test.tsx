@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
-import { cakes, cakeImage } from "@/data/mock";
+import { cakes, cakeImage, getBakery } from "@/data/mock";
 import { modifiers } from "@/data/modifiers";
 import { lineSubtotal } from "@/store/cart";
+import { prepareCheckout } from "@/lib/checkout.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/system/checkout-test")({
   head: () => ({ meta: [{ title: "QA — Checkout test" }] }),
@@ -13,8 +15,13 @@ export const Route = createFileRoute("/_authenticated/admin/system/checkout-test
 function CheckoutTestPage() {
   const { isAdmin, loading } = useAuth();
   const cake = cakes.find((c) => c.variants.length > 1) ?? cakes[0];
+  const bakery = getBakery(cake.bakerySlug);
   const [variantIdx, setVariantIdx] = useState(0);
   const [modSel, setModSel] = useState<Record<string, number>>({});
+  const [response, setResponse] = useState<unknown>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const prepareCheckoutFn = useServerFn(prepareCheckout);
   const variant = cake.variants[variantIdx];
 
   const selectedMods = modifiers
@@ -26,7 +33,7 @@ function CheckoutTestPage() {
     productId: cake.id,
     cakeSlug: cake.slug,
     name: cake.name,
-    bakeryId: "",
+    bakeryId: bakery?.id ?? "",
     bakerySlug: cake.bakerySlug,
     variantId: variant.id,
     size: variant.size,
@@ -37,6 +44,36 @@ function CheckoutTestPage() {
     modifiers: selectedMods,
   };
   const subtotal = lineSubtotal(line);
+  const runPrepareCheckout = async () => {
+    if (!bakery) return;
+    setRunning(true);
+    setError(null);
+    setResponse(null);
+    try {
+      const res = await prepareCheckoutFn({ data: {
+        bakery_id: bakery.id,
+        customer_name: "QA Admin",
+        customer_phone: "5145550101",
+        delivery_address: "123 Rue QA, Montréal, QC",
+        delivery_notes: "Checkout QA route",
+        scheduled_for: null,
+        tip_cents: 0,
+        idempotency_key: `qa-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        items: [{
+          product_id: cake.id,
+          variant_id: variant.id,
+          quantity: 1,
+          message: null,
+          modifiers: selectedMods.map((m) => ({ id: m.id, qty: m.qty })),
+        }],
+      } });
+      setResponse(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRunning(false);
+    }
+  };
 
   if (loading) return <div className="mx-auto max-w-3xl px-4 py-12">Chargement…</div>;
   if (!isAdmin) return <div className="mx-auto max-w-2xl px-4 py-14 text-center"><h1 className="font-display text-3xl">Accès réservé</h1></div>;
@@ -88,12 +125,14 @@ function CheckoutTestPage() {
         <h2 className="font-display text-lg">Backend state</h2>
         <ul className="mt-3 space-y-1 text-sm">
           <li>Stripe configured: <span className="font-mono">unknown (vérifié côté serveur lors de prepareCheckout)</span></li>
-          <li>Catalog source: <span className="font-mono">in-memory mock (non persisté en base)</span></li>
-          <li>prepareCheckout: <span className="font-mono">défini, exige des UUIDs produits/boutique en base</span></li>
+          <li>Catalog source: <span className="font-mono">mock stable IDs + server sync</span></li>
+          <li>prepareCheckout: <span className="font-mono">appel réel depuis cette page</span></li>
         </ul>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Le checkout public utilise actuellement un flux mode test (enregistrement local) tant que le catalogue n'est pas synchronisé en base et que Stripe n'est pas configuré.
-        </p>
+        <button onClick={runPrepareCheckout} disabled={running || !bakery} className="mt-4 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+          {running ? "Test en cours…" : "Tester prepareCheckout"}
+        </button>
+        {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+        {response != null && <pre className="mt-3 overflow-x-auto rounded-xl bg-muted p-3 text-xs">{JSON.stringify(response, null, 2)}</pre>}
       </section>
     </div>
   );

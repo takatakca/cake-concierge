@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { CakeCard } from "@/components/site/CakeCard";
 import { cakes, categories, cakesInCategory } from "@/data/mock";
 import { z } from "zod";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/cakes")({
 });
 
 function CakesPage() {
+  const matchRoute = useMatchRoute();
   const { category } = Route.useSearch();
   const [q, setQ] = useState("");
 
@@ -30,6 +31,8 @@ function CakesPage() {
     () => (q ? list.filter((c) => c.name.toLowerCase().includes(q.toLowerCase())) : list),
     [list, q],
   );
+
+  if (matchRoute({ to: "/cakes/$slug" })) return <Outlet />;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
