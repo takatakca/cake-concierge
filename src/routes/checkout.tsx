@@ -1,8 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { CheckCircle2, Info } from "lucide-react";
 import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
 import { PLACEHOLDER_IMAGE } from "@/data/mock";
+import { prepareCheckout } from "@/lib/checkout.functions";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -17,6 +20,8 @@ export const Route = createFileRoute("/checkout")({
 function CheckoutPage() {
   const navigate = useNavigate();
   const { lines, clear } = useCart();
+  const { user, loading: authLoading } = useAuth();
+  const prepareCheckoutFn = useServerFn(prepareCheckout);
   const subtotal = useMemo(() => cartTotal(lines), [lines]);
   const taxes = +(subtotal * 0.14975).toFixed(2);
   const deliveryEstimate = lines.length ? 8.5 : 0;
@@ -29,7 +34,10 @@ function CheckoutPage() {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [orderRef, setOrderRef] = useState<string | null>(null);
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const [stripeConfigured, setStripeConfigured] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const canPrepareServerCheckout = lines.length > 0 && lines.every((line) => line.productId && line.variantId && line.bakeryId);
 
   if (lines.length === 0 && !orderRef) {
     return (
@@ -47,13 +55,18 @@ function CheckoutPage() {
         <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
         <h1 className="mt-4 font-display text-3xl">Commande enregistrée</h1>
         <p className="mt-2 text-sm text-muted-foreground">Référence : <span className="font-mono">{orderRef}</span></p>
-        <p className="mt-4 text-sm">Le paiement Stripe sera activé dès que les clés seront fournies. Nous vous contacterons pour confirmer la livraison.</p>
+        {serverTotal != null && <p className="mt-2 text-sm text-muted-foreground">Total validé serveur : {(serverTotal / 100).toFixed(2)} CAD</p>}
+        <p className="mt-4 text-sm">
+          {stripeConfigured
+            ? "Intention de paiement créée. Le module de paiement sécurisé peut maintenant être affiché."
+            : "Paiement en mode test : Stripe n'est pas encore configuré, mais la commande a été validée côté serveur."}
+        </p>
         <Link to="/" className="mt-8 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Retour à l'accueil</Link>
       </div>
     );
   }
 
-  const canSubmit = name.trim() && phone.trim() && address.trim() && !submitting;
+  const canSubmit = name.trim() && phone.trim() && address.trim() && !submitting && !authLoading && !!user && canPrepareServerCheckout;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,33 +74,27 @@ function CheckoutPage() {
     setSubmitting(true);
     setError(null);
     try {
-      // Test-mode order capture: persist a local reference so the customer
-      // sees a confirmation. Live Stripe + server-side order creation will
-      // replace this branch once secrets are configured.
-      const ref = `SUC-${Date.now().toString(36).toUpperCase()}`;
-      const payload = {
-        ref,
-        created_at: new Date().toISOString(),
-        customer: { name, phone, address, notes },
-        lines: lines.map((l) => ({
-          slug: l.cakeSlug,
-          name: l.name,
-          size: l.size,
-          qty: l.qty,
-          unit_price: l.price,
-          modifiers: l.modifiers ?? [],
-          line_total: lineSubtotal(l),
+      const response = await prepareCheckoutFn({ data: {
+        bakery_id: lines[0].bakeryId,
+        customer_name: name.trim(),
+        customer_phone: phone.trim(),
+        delivery_address: address.trim(),
+        delivery_notes: notes.trim() || null,
+        scheduled_for: null,
+        tip_cents: 0,
+        idempotency_key: `checkout-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        items: lines.map((line) => ({
+          product_id: line.productId,
+          variant_id: line.variantId,
+          quantity: line.qty,
+          message: line.message ?? null,
+          modifiers: (line.modifiers ?? []).map((modifier) => ({ id: modifier.id, qty: modifier.qty })),
         })),
-        totals: { subtotal, taxes, deliveryEstimate, serviceFee, total },
-      };
-      try {
-        const prev = JSON.parse(localStorage.getItem("sucre.demo_orders") ?? "[]");
-        localStorage.setItem("sucre.demo_orders", JSON.stringify([payload, ...prev].slice(0, 25)));
-      } catch {
-        // ignore storage failures — confirmation still shows
-      }
+      } });
       clear();
-      setOrderRef(ref);
+      setOrderRef(response.order_id);
+      setServerTotal(response.total_cents);
+      setStripeConfigured(response.stripe_configured ?? false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Une erreur est survenue.");
     } finally {
@@ -104,10 +111,22 @@ function CheckoutPage() {
         <div>
           <p className="font-medium">Mode test — paiement en attente d'activation</p>
           <p className="mt-1 text-muted-foreground">
-            Le paiement Stripe sera branché dès que les clés seront fournies. Votre commande sera enregistrée localement à titre de démonstration.
+            La caisse valide maintenant le panier côté serveur. Si Stripe n'est pas configuré, une confirmation de test claire sera affichée.
           </p>
         </div>
       </div>
+
+      {!user && !authLoading && (
+        <div className="mt-4 rounded-2xl border border-border bg-card p-4 text-sm">
+          Connectez-vous pour finaliser une commande validée côté serveur. <Link to="/login" className="font-semibold text-primary">Se connecter</Link>
+        </div>
+      )}
+
+      {!canPrepareServerCheckout && (
+        <div className="mt-4 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          Certains articles du panier datent d'une ancienne version. Retirez-les puis ajoutez-les à nouveau pour passer à la caisse.
+        </div>
+      )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <form onSubmit={submit} className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-card">

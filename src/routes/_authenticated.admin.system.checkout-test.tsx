@@ -23,11 +23,15 @@ function CheckoutTestPage() {
 
   const line = {
     id: "test",
+    productId: cake.id,
     cakeSlug: cake.slug,
     name: cake.name,
+    bakeryId: "",
     bakerySlug: cake.bakerySlug,
+    variantId: variant.id,
     size: variant.size,
     price: variant.price,
+    unitPriceSnapshot: variant.price,
     qty: 1,
     image: cakeImage(cake),
     modifiers: selectedMods,

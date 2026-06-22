@@ -4,10 +4,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 // Tax + fees are loaded from `platform_config` + `tax_rates`. See loadPricingConfig() below.
 async function loadPricingConfig(region?: string | null) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [{ data: cfg }, { data: rates }] = await Promise.all([
     supabaseAdmin.from("platform_config").select("*").eq("id", "default").maybeSingle(),
     supabaseAdmin.from("tax_rates").select("*").eq("active", true),
@@ -29,6 +29,66 @@ async function loadPricingConfig(region?: string | null) {
 function slog(event: string, fields: Record<string, unknown>) {
   // Structured single-line JSON log for production observability.
   console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "checkout", event, ...fields }));
+}
+
+async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof LineInput>[]) {
+  const { cakes, bakeries } = await import("@/data/mock");
+  const requestedIds = new Set(items.map((i) => i.product_id));
+  const requestedCakes = cakes.filter((cake) => requestedIds.has(cake.id));
+  if (requestedCakes.length === 0) return;
+
+  const bakery = bakeries.find((b) => b.id === bakeryId);
+  if (!bakery) throw new Error("Bakery unavailable");
+
+  for (const item of items) {
+    const cake = requestedCakes.find((c) => c.id === item.product_id);
+    if (!cake) continue;
+    if (item.variant_id && !cake.variants.some((v) => v.id === item.variant_id)) {
+      throw new Error("Invalid variant");
+    }
+  }
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error: bakeryErr } = await supabaseAdmin.from("bakeries").upsert({
+    id: bakery.id,
+    slug: bakery.slug,
+    name: bakery.name,
+    area: bakery.area,
+    blurb: bakery.blurb,
+    cover_url: bakery.cover,
+    prep_minutes: bakery.prepMins,
+    same_day: bakery.sameDay,
+    active: true,
+    rating: bakery.rating,
+  }, { onConflict: "id" });
+  if (bakeryErr) throw new Error(bakeryErr.message);
+
+  const { error: productErr } = await supabaseAdmin.from("products").upsert(
+    requestedCakes.map((cake) => ({
+      id: cake.id,
+      bakery_id: bakery.id,
+      slug: cake.slug,
+      name: cake.name,
+      description: cake.description ?? cake.blurb,
+      category: cake.categories[0] ?? null,
+      base_price_cents: Math.round(cake.variants[0].price * 100),
+      image_url: cake.hasRealImage ? cake.image : null,
+      active: cake.sameDay,
+    })),
+    { onConflict: "id" },
+  );
+  if (productErr) throw new Error(productErr.message);
+
+  const variantRows = requestedCakes.flatMap((cake) =>
+    cake.variants.map((variant) => ({
+      id: variant.id,
+      product_id: cake.id,
+      label: variant.size,
+      price_cents: Math.round(variant.price * 100),
+    })),
+  );
+  const { error: variantErr } = await supabaseAdmin.from("product_variants").upsert(variantRows, { onConflict: "id" });
+  if (variantErr) throw new Error(variantErr.message);
 }
 
 const ModifierInput = z.object({
@@ -78,6 +138,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         status: existing.status,
       };
     }
+
+    await ensureMockCatalogRows(data.bakery_id, data.items);
 
     // Validate bakery is active & accepts orders
     const { data: bakery, error: bErr } = await supabase
@@ -232,6 +294,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     });
 
     if (!res.ok) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const text = await res.text();
       slog("payment_intent.failed", { order_id: order.id, status: res.status });
       await supabaseAdmin.from("payment_attempts").insert({
@@ -248,6 +311,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     slog("payment_intent.created", { order_id: order.id, intent_id: intent.id, amount: total_cents });
 
     await supabase.from("orders").update({ stripe_payment_intent_id: intent.id }).eq("id", order.id);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     await supabaseAdmin.from("payments").insert({
       order_id: order.id,

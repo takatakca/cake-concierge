@@ -132,7 +132,7 @@ function ProductPage() {
 
       <div className="grid gap-8 md:grid-cols-2 md:gap-12">
         <div>
-          <CakeZoom src={cakeImage(cake)} alt={cake.name} representative={!cake.image} />
+          <CakeZoom src={cakeImage(cake)} alt={cake.name} representative={!cake.hasRealImage} />
         </div>
 
         <div>
@@ -271,11 +271,15 @@ function ProductPage() {
             </div>
             <button
               onClick={() => add({
+                productId: cake.id,
                 cakeSlug: cake.slug,
                 name: cake.name,
+                bakeryId: bakery?.id ?? "",
                 bakerySlug: cake.bakerySlug,
+                variantId: variant.id,
                 size: `${variant.size}${delivery === "pickup" ? " · cueillette" : ""}`,
                 price: variant.price,
+                unitPriceSnapshot: variant.price,
                 qty: 1,
                 message: message || undefined,
                 image: cakeImage(cake),
