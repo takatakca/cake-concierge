@@ -1,14 +1,19 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { X, Trash2 } from "lucide-react";
+import { useEffect } from "react";
 import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
 import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export function CartDrawer() {
   const { open, setOpen, lines, remove, setQty } = useCart();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useLocation({ select: (location) => location.pathname });
   const isCartFlowPage = pathname === "/cart" || pathname === "/checkout";
   const drawerOpen = open && !isCartFlowPage;
   const total = cartTotal(lines);
+
+  useEffect(() => {
+    if (isCartFlowPage && open) setOpen(false);
+  }, [isCartFlowPage, open, setOpen]);
 
   return (
     <>
