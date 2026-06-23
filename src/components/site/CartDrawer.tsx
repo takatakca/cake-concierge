@@ -1,21 +1,24 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { X, Trash2 } from "lucide-react";
 import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
 import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export function CartDrawer() {
   const { open, setOpen, lines, remove, setQty } = useCart();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isCartFlowPage = pathname === "/cart" || pathname === "/checkout";
+  const drawerOpen = open && !isCartFlowPage;
   const total = cartTotal(lines);
 
   return (
     <>
       <div
-        className={`fixed inset-0 z-50 bg-cocoa/40 backdrop-blur-sm transition ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-50 bg-cocoa/40 backdrop-blur-sm transition ${drawerOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
         onClick={() => setOpen(false)}
       />
       <aside
-        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-border bg-background shadow-glow transition-transform ${open ? "translate-x-0" : "translate-x-full"}`}
-        aria-hidden={!open}
+        className={`fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-border bg-background shadow-glow transition-transform ${drawerOpen ? "translate-x-0" : "translate-x-full"}`}
+        aria-hidden={!drawerOpen}
       >
         <header className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="font-display text-xl">Mon panier</h2>

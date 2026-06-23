@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
+import { useEffect } from "react";
 import { cartPricingSummary, lineSubtotal, useCart } from "@/store/cart";
 import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
@@ -14,8 +15,12 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { lines, remove, setQty } = useCart();
+  const { lines, remove, setQty, setOpen } = useCart();
   const { subtotal, taxes, deliveryEstimate, serviceFee, total } = cartPricingSummary(lines);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [setOpen]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
