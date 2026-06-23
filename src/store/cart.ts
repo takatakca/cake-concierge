@@ -53,7 +53,10 @@ export const useCart = create<CartState>()(
         })),
       clear: () => set({ lines: [] }),
     }),
-    { name: "cake-cart" },
+    {
+      name: "cake-cart",
+      partialize: (state) => ({ lines: state.lines }),
+    },
   ),
 );
 

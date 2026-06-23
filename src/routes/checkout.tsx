@@ -52,10 +52,10 @@ function CheckoutPage() {
         <h1 className="mt-4 font-display text-3xl">Commande enregistrée</h1>
         <p className="mt-2 text-sm text-muted-foreground">Référence : <span className="font-mono">{orderRef}</span></p>
         {serverTotal != null && <p className="mt-2 text-sm text-muted-foreground">Total validé serveur : {(serverTotal / 100).toFixed(2)} CAD</p>}
-        <p className="mt-4 text-sm">
+        <p className="mt-4 text-sm font-medium">
           {stripeConfigured
             ? "Intention de paiement créée. Le module de paiement sécurisé peut maintenant être affiché."
-            : "Paiement en mode test : Stripe n'est pas encore configuré, mais la commande a été validée côté serveur."}
+            : "Paiement test prêt — Stripe n’est pas encore configuré."}
         </p>
         <Link to="/" className="mt-8 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Retour à l'accueil</Link>
       </div>
@@ -84,7 +84,9 @@ function CheckoutPage() {
           variant_id: line.variantId,
           quantity: line.qty,
           message: line.message ?? null,
-          modifiers: (line.modifiers ?? []).map((modifier) => ({ id: modifier.id, qty: modifier.qty })),
+          modifiers: (line.modifiers ?? [])
+            .filter((modifier) => modifier.id && modifier.qty > 0)
+            .map((modifier) => ({ id: modifier.id, qty: modifier.qty })),
         })),
       } });
       clear();
@@ -92,7 +94,7 @@ function CheckoutPage() {
       setServerTotal(response.total_cents);
       setStripeConfigured(response.stripe_configured ?? false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Une erreur est survenue.");
+      setError(readableCheckoutError(err));
     } finally {
       setSubmitting(false);
     }
@@ -200,6 +202,20 @@ function CheckoutPage() {
       `}</style>
     </div>
   );
+}
+
+function readableCheckoutError(err: unknown) {
+  const raw = err instanceof Error ? err.message : String(err);
+  if (raw.toLowerCase().includes("unauthorized") || raw.toLowerCase().includes("authorization")) {
+    return "Connectez-vous puis réessayez. La caisse doit valider votre panier côté serveur.";
+  }
+  if (raw.toLowerCase().includes("invalid variant") || raw.toLowerCase().includes("product unavailable") || raw.toLowerCase().includes("bakery unavailable")) {
+    return "Un article du panier n’est plus valide. Retirez-le puis ajoutez-le à nouveau depuis la fiche produit.";
+  }
+  if (raw.toLowerCase().includes("permission denied") || raw.toLowerCase().includes("row-level security")) {
+    return "La validation serveur du panier est bloquée par les règles d’accès. Réessayez dans un instant.";
+  }
+  return raw || "Une erreur est survenue pendant la préparation de la commande.";
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
