@@ -7,7 +7,7 @@ import { modifiers } from "@/data/modifiers";
 import { cartPricingSummary, lineSubtotal } from "@/store/cart";
 import { prepareCheckout } from "@/lib/checkout.functions";
 
-export const Route = createFileRoute("/_authenticated/admin/system/checkout-test")({
+export const Route = createFileRoute("/admin/system/checkout-test")({
   head: () => ({ meta: [{ title: "QA — Checkout test" }] }),
   component: CheckoutTestPage,
 });

@@ -33,13 +33,13 @@ import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
 import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated.vendor'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
+import { Route as AdminSystemCheckoutTestRouteImport } from './routes/admin.system.checkout-test'
 import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated.admin.webhooks'
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
 import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authenticated.admin.refunds'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated.admin.payments'
 import { Route as AuthenticatedAdminDisputesRouteImport } from './routes/_authenticated.admin.disputes'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
-import { Route as AuthenticatedAdminSystemCheckoutTestRouteImport } from './routes/_authenticated.admin.system.checkout-test'
 import { Route as AuthenticatedAdminOrdersOrderIdRouteImport } from './routes/_authenticated.admin.orders.$orderId'
 
 const ZonesRoute = ZonesRouteImport.update({
@@ -161,6 +161,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AdminSystemCheckoutTestRoute = AdminSystemCheckoutTestRouteImport.update({
+  id: '/admin/system/checkout-test',
+  path: '/admin/system/checkout-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminWebhooksRoute =
   AuthenticatedAdminWebhooksRouteImport.update({
     id: '/webhooks',
@@ -196,12 +201,6 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminSystemCheckoutTestRoute =
-  AuthenticatedAdminSystemCheckoutTestRouteImport.update({
-    id: '/system/checkout-test',
-    path: '/system/checkout-test',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminOrdersOrderIdRoute =
   AuthenticatedAdminOrdersOrderIdRouteImport.update({
     id: '/orders/$orderId',
@@ -238,8 +237,8 @@ export interface FileRoutesByFullPath {
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AuthenticatedAdminSystemCheckoutTestRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -270,8 +269,8 @@ export interface FileRoutesByTo {
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AuthenticatedAdminSystemCheckoutTestRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -305,8 +304,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
-  '/_authenticated/admin/system/checkout-test': typeof AuthenticatedAdminSystemCheckoutTestRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -340,8 +339,8 @@ export interface FileRouteTypes {
     | '/admin/refunds'
     | '/admin/security'
     | '/admin/webhooks'
-    | '/admin/orders/$orderId'
     | '/admin/system/checkout-test'
+    | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -372,8 +371,8 @@ export interface FileRouteTypes {
     | '/admin/refunds'
     | '/admin/security'
     | '/admin/webhooks'
-    | '/admin/orders/$orderId'
     | '/admin/system/checkout-test'
+    | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -406,8 +405,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/refunds'
     | '/_authenticated/admin/security'
     | '/_authenticated/admin/webhooks'
+    | '/admin/system/checkout-test'
     | '/_authenticated/admin/orders/$orderId'
-    | '/_authenticated/admin/system/checkout-test'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -429,6 +428,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   ZonesRoute: typeof ZonesRoute
+  AdminSystemCheckoutTestRoute: typeof AdminSystemCheckoutTestRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -602,6 +602,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/admin/system/checkout-test': {
+      id: '/admin/system/checkout-test'
+      path: '/admin/system/checkout-test'
+      fullPath: '/admin/system/checkout-test'
+      preLoaderRoute: typeof AdminSystemCheckoutTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/webhooks': {
       id: '/_authenticated/admin/webhooks'
       path: '/webhooks'
@@ -644,13 +651,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/system/checkout-test': {
-      id: '/_authenticated/admin/system/checkout-test'
-      path: '/system/checkout-test'
-      fullPath: '/admin/system/checkout-test'
-      preLoaderRoute: typeof AuthenticatedAdminSystemCheckoutTestRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/orders/$orderId': {
       id: '/_authenticated/admin/orders/$orderId'
       path: '/orders/$orderId'
@@ -668,7 +668,6 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
   AuthenticatedAdminWebhooksRoute: typeof AuthenticatedAdminWebhooksRoute
   AuthenticatedAdminOrdersOrderIdRoute: typeof AuthenticatedAdminOrdersOrderIdRoute
-  AuthenticatedAdminSystemCheckoutTestRoute: typeof AuthenticatedAdminSystemCheckoutTestRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
@@ -678,8 +677,6 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
   AuthenticatedAdminWebhooksRoute: AuthenticatedAdminWebhooksRoute,
   AuthenticatedAdminOrdersOrderIdRoute: AuthenticatedAdminOrdersOrderIdRoute,
-  AuthenticatedAdminSystemCheckoutTestRoute:
-    AuthenticatedAdminSystemCheckoutTestRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
@@ -753,6 +750,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   ZonesRoute: ZonesRoute,
+  AdminSystemCheckoutTestRoute: AdminSystemCheckoutTestRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
