@@ -4,6 +4,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { logAuthEvent } from "@/lib/auth-log.functions";
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
@@ -45,10 +46,16 @@ function SignupPage() {
     });
     if (result.error) {
       setGoogleLoading(false);
-      toast.error("Inscription Google échouée", { description: result.error.message });
+      const msg = result.error.message || "";
+      const cancelled = /cancel|closed|popup/i.test(msg);
+      if (!cancelled) {
+        toast.error("Inscription Google échouée", { description: msg });
+        void logAuthEvent({ data: { event_type: "oauth.google.failed", success: false, metadata: { message: msg } } }).catch(() => {});
+      }
       return;
     }
     if (result.redirected) return;
+    void logAuthEvent({ data: { event_type: "oauth.google.success", success: true } }).catch(() => {});
     nav({ to: safeRedirect });
   };
 
