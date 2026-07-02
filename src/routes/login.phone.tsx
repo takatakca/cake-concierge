@@ -136,6 +136,8 @@ function PhoneLoginPage() {
     setLoading(true);
     const { error } = await supabase.auth.verifyOtp({ phone: e164, token, type: "sms" });
     setLoading(false);
+    void recordOtpAttempt({ data: { identifier: e164, attempt_type: "verify", success: !error } }).catch(() => {});
+    void logAuthEvent({ data: { event_type: "otp.verified", identifier: e164, success: !error, metadata: error ? { message: error.message } : {} } }).catch(() => {});
     if (error) {
       toast.error("Code invalide", { description: error.message });
       setCode(["", "", "", "", "", ""]);
