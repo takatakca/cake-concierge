@@ -39,7 +39,7 @@ export const logAuthEvent = createServerFn({ method: "POST" })
       success: data.success,
       ip_address: ip,
       user_agent: ua,
-      metadata: data.metadata ?? {},
+      metadata: (data.metadata ?? {}) as never,
     });
     return { ok: true };
   });
