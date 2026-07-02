@@ -69,19 +69,6 @@ function LoginPage() {
     nav({ to: safeRedirect });
   };
 
-  const onPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      toast.error("Connexion impossible", { description: error.message });
-      return;
-    }
-    toast.success("Bienvenue !");
-    nav({ to: safeRedirect });
-  };
-
   const onMagic = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -90,6 +77,7 @@ function LoginPage() {
       options: { emailRedirectTo: `${window.location.origin}${safeRedirect}` },
     });
     setLoading(false);
+    void logAuthEvent({ data: { event_type: "magic_link.sent", identifier: email, success: !error, metadata: error ? { message: error.message } : {} } }).catch(() => {});
     if (error) {
       toast.error("Envoi du lien impossible", { description: error.message });
       return;
