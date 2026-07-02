@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuthEvent } from "@/lib/auth-log.functions";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -39,6 +40,7 @@ function ResetPasswordPage() {
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
+    void logAuthEvent({ data: { event_type: "password.reset_completed", success: !error, metadata: error ? { message: error.message } : {} } }).catch(() => {});
     if (error) { toast.error("Mise à jour impossible", { description: error.message }); return; }
     toast.success("Mot de passe mis à jour");
     nav({ to: "/account" });

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { checkOtpRateLimit, recordOtpAttempt, logAuthEvent } from "@/lib/auth-log.functions";
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
@@ -60,11 +61,19 @@ function PhoneLoginPage() {
 
   const sendOtp = async (phone: string) => {
     setLoading(true);
+    const rl = await checkOtpRateLimit({ data: { identifier: phone } }).catch(() => ({ allowed: true as const }));
+    if (!rl.allowed) {
+      setLoading(false);
+      toast.error("Trop de tentatives", { description: "Attendez une heure avant de réessayer." });
+      return false;
+    }
     const { error } = await supabase.auth.signInWithOtp({
       phone,
       options: { channel: "sms" },
     });
     setLoading(false);
+    void recordOtpAttempt({ data: { identifier: phone, attempt_type: "send", success: !error } }).catch(() => {});
+    void logAuthEvent({ data: { event_type: "otp.sent", identifier: phone, success: !error, metadata: error ? { message: error.message } : {} } }).catch(() => {});
     if (error) {
       const msg = error.message || "";
       if (msg.toLowerCase().includes("provider") || msg.toLowerCase().includes("not enabled") || msg.toLowerCase().includes("unsupported")) {
@@ -127,6 +136,8 @@ function PhoneLoginPage() {
     setLoading(true);
     const { error } = await supabase.auth.verifyOtp({ phone: e164, token, type: "sms" });
     setLoading(false);
+    void recordOtpAttempt({ data: { identifier: e164, attempt_type: "verify", success: !error } }).catch(() => {});
+    void logAuthEvent({ data: { event_type: "otp.verified", identifier: e164, success: !error, metadata: error ? { message: error.message } : {} } }).catch(() => {});
     if (error) {
       toast.error("Code invalide", { description: error.message });
       setCode(["", "", "", "", "", ""]);
