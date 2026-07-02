@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuthEvent } from "@/lib/auth-log.functions";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
@@ -25,6 +26,7 @@ function ForgotPasswordPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setLoading(false);
+    void logAuthEvent({ data: { event_type: "password.reset_requested", identifier: email.trim(), success: !error, metadata: error ? { message: error.message } : {} } }).catch(() => {});
     if (error) { toast.error("Envoi impossible", { description: error.message }); return; }
     setSent(true);
   };

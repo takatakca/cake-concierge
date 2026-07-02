@@ -77,6 +77,7 @@ function SignupPage() {
       },
     });
     setLoading(false);
+    void logAuthEvent({ data: { event_type: "signup.email", identifier: parsed.data.email, success: !error, metadata: error ? { message: error.message } : {} } }).catch(() => {});
     if (error) { toast.error("Inscription impossible", { description: error.message }); return; }
     if (data.session) {
       toast.success("Compte créé !");
