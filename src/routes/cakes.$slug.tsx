@@ -97,6 +97,8 @@ function ProductPage() {
   const { cake } = Route.useLoaderData();
   const bakery = getBakery(cake.bakerySlug);
   const add = useCart((s) => s.add);
+  const { data: imagesMap } = useProductImages();
+  const snapshotImage = primaryImageFor(imagesMap, cake.slug) ?? cakeImage(cake);
 
   const [variant, setVariant] = useState(cake.variants[0]);
   const [message, setMessage] = useState("");
