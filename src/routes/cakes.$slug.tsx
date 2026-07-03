@@ -284,7 +284,7 @@ function ProductPage() {
                 unitPriceSnapshot: variant.price,
                 qty: 1,
                 message: message || undefined,
-                image: cakeImage(cake),
+                image: snapshotImage,
                 modifiers: selectedMods,
               })}
               className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
