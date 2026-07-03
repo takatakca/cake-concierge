@@ -132,7 +132,7 @@ function ProductPage() {
 
       <div className="grid gap-8 md:grid-cols-2 md:gap-12">
         <div>
-          <CakeZoom src={cakeImage(cake)} alt={cake.name} representative={!cake.hasRealImage} />
+          <ProductGallery slug={cake.slug} fallback={cakeImage(cake)} alt={cake.name} />
         </div>
 
         <div>
