@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Clock, ShieldCheck, Truck, Star, AlertCircle, Minus, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { cakeImage, getBakery, getCake } from "@/data/mock";
+import { cakeImage, getBakery, getCake, PLACEHOLDER_IMAGE } from "@/data/mock";
 import { modifiersByGroup, type Modifier } from "@/data/modifiers";
 import { useCart, type CartModifier } from "@/store/cart";
-import { CakeZoom } from "@/components/site/CakeZoom";
+import { primaryImageFor, useProductImages, galleryFor } from "@/lib/product-images";
 
 const SITE_ORIGIN = "https://sweet-dash-now.lovable.app";
 
@@ -97,6 +97,8 @@ function ProductPage() {
   const { cake } = Route.useLoaderData();
   const bakery = getBakery(cake.bakerySlug);
   const add = useCart((s) => s.add);
+  const { data: imagesMap } = useProductImages();
+  const snapshotImage = primaryImageFor(imagesMap, cake.slug) ?? cakeImage(cake);
 
   const [variant, setVariant] = useState(cake.variants[0]);
   const [message, setMessage] = useState("");
@@ -132,7 +134,7 @@ function ProductPage() {
 
       <div className="grid gap-8 md:grid-cols-2 md:gap-12">
         <div>
-          <CakeZoom src={cakeImage(cake)} alt={cake.name} representative={!cake.hasRealImage} />
+          <ProductGallery slug={cake.slug} fallback={cakeImage(cake)} alt={cake.name} />
         </div>
 
         <div>
@@ -282,7 +284,7 @@ function ProductPage() {
                 unitPriceSnapshot: variant.price,
                 qty: 1,
                 message: message || undefined,
-                image: cakeImage(cake),
+                image: snapshotImage,
                 modifiers: selectedMods,
               })}
               className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
@@ -332,6 +334,40 @@ function ModifierQtyRow({ m, qty, setQty }: { m: Modifier; qty: number; setQty: 
           <Plus className="h-3.5 w-3.5" />
         </button>
       </div>
+    </div>
+  );
+}
+
+function ProductGallery({ slug, fallback, alt }: { slug: string; fallback: string; alt: string }) {
+  const { data: imagesMap } = useProductImages();
+  const images = galleryFor(imagesMap, slug);
+  const sources = images.length > 0 ? images.map((i) => ({ url: i.public_url, alt: i.alt_text ?? alt })) : [{ url: fallback, alt }];
+  const [active, setActive] = useState(0);
+  const current = sources[Math.min(active, sources.length - 1)];
+  return (
+    <div>
+      <div className="aspect-square overflow-hidden rounded-2xl border border-border bg-muted">
+        <img
+          src={current.url}
+          alt={current.alt}
+          className="h-full w-full object-cover"
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
+        />
+      </div>
+      {sources.length > 1 && (
+        <div className="mt-3 grid grid-cols-5 gap-2">
+          {sources.map((s, i) => (
+            <button
+              key={s.url + i}
+              onClick={() => setActive(i)}
+              className={`aspect-square overflow-hidden rounded-lg border ${i === active ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
+              aria-label={`Image ${i + 1}`}
+            >
+              <img src={s.url} alt={s.alt} className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

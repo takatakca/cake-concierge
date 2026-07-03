@@ -38,6 +38,7 @@ import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
 import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authenticated.admin.refunds'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated.admin.payments'
+import { Route as AuthenticatedAdminImagesRouteImport } from './routes/_authenticated.admin.images'
 import { Route as AuthenticatedAdminDisputesRouteImport } from './routes/_authenticated.admin.disputes'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as AuthenticatedAdminOrdersOrderIdRouteImport } from './routes/_authenticated.admin.orders.$orderId'
@@ -190,6 +191,12 @@ const AuthenticatedAdminPaymentsRoute =
     path: '/payments',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminImagesRoute =
+  AuthenticatedAdminImagesRouteImport.update({
+    id: '/images',
+    path: '/images',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminDisputesRoute =
   AuthenticatedAdminDisputesRouteImport.update({
     id: '/disputes',
@@ -233,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/login/phone': typeof LoginPhoneRoute
   '/cakes/': typeof CakesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
+  '/admin/images': typeof AuthenticatedAdminImagesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
@@ -265,6 +273,7 @@ export interface FileRoutesByTo {
   '/login/phone': typeof LoginPhoneRoute
   '/cakes': typeof CakesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
+  '/admin/images': typeof AuthenticatedAdminImagesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
@@ -300,6 +309,7 @@ export interface FileRoutesById {
   '/login/phone': typeof LoginPhoneRoute
   '/cakes/': typeof CakesIndexRoute
   '/_authenticated/admin/disputes': typeof AuthenticatedAdminDisputesRoute
+  '/_authenticated/admin/images': typeof AuthenticatedAdminImagesRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/login/phone'
     | '/cakes/'
     | '/admin/disputes'
+    | '/admin/images'
     | '/admin/payments'
     | '/admin/refunds'
     | '/admin/security'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/login/phone'
     | '/cakes'
     | '/admin/disputes'
+    | '/admin/images'
     | '/admin/payments'
     | '/admin/refunds'
     | '/admin/security'
@@ -401,6 +413,7 @@ export interface FileRouteTypes {
     | '/login/phone'
     | '/cakes/'
     | '/_authenticated/admin/disputes'
+    | '/_authenticated/admin/images'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/refunds'
     | '/_authenticated/admin/security'
@@ -637,6 +650,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/images': {
+      id: '/_authenticated/admin/images'
+      path: '/images'
+      fullPath: '/admin/images'
+      preLoaderRoute: typeof AuthenticatedAdminImagesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/disputes': {
       id: '/_authenticated/admin/disputes'
       path: '/disputes'
@@ -663,6 +683,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminDisputesRoute: typeof AuthenticatedAdminDisputesRoute
+  AuthenticatedAdminImagesRoute: typeof AuthenticatedAdminImagesRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminRefundsRoute: typeof AuthenticatedAdminRefundsRoute
   AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
@@ -672,6 +693,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminDisputesRoute: AuthenticatedAdminDisputesRoute,
+  AuthenticatedAdminImagesRoute: AuthenticatedAdminImagesRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
   AuthenticatedAdminRefundsRoute: AuthenticatedAdminRefundsRoute,
   AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
