@@ -2,11 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import type { Cake } from "@/data/mock";
 import { cakeImage, cakePriceFor, getBakery, PLACEHOLDER_IMAGE } from "@/data/mock";
+import { primaryImageFor, useProductImages } from "@/lib/product-images";
 
 export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: string }) {
   const bakery = getBakery(cake.bakerySlug);
   const { price, size } = cakePriceFor(cake, categorySlug);
   const hasMultiple = cake.variants.length > 1 && !categorySlug;
+  const { data: imagesMap } = useProductImages();
+  const src = primaryImageFor(imagesMap, cake.slug) ?? cakeImage(cake);
   return (
     <Link
       to="/cakes/$slug"
@@ -15,7 +18,7 @@ export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: st
     >
       <div className="aspect-square overflow-hidden bg-muted">
         <img
-          src={cakeImage(cake)}
+          src={src}
           alt={cake.name}
           loading="lazy"
           onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
