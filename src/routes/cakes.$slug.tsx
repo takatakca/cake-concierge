@@ -337,3 +337,37 @@ function ModifierQtyRow({ m, qty, setQty }: { m: Modifier; qty: number; setQty: 
     </div>
   );
 }
+
+function ProductGallery({ slug, fallback, alt }: { slug: string; fallback: string; alt: string }) {
+  const { data: imagesMap } = useProductImages();
+  const images = galleryFor(imagesMap, slug);
+  const sources = images.length > 0 ? images.map((i) => ({ url: i.public_url, alt: i.alt_text ?? alt })) : [{ url: fallback, alt }];
+  const [active, setActive] = useState(0);
+  const current = sources[Math.min(active, sources.length - 1)];
+  return (
+    <div>
+      <div className="aspect-square overflow-hidden rounded-2xl border border-border bg-muted">
+        <img
+          src={current.url}
+          alt={current.alt}
+          className="h-full w-full object-cover"
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
+        />
+      </div>
+      {sources.length > 1 && (
+        <div className="mt-3 grid grid-cols-5 gap-2">
+          {sources.map((s, i) => (
+            <button
+              key={s.url + i}
+              onClick={() => setActive(i)}
+              className={`aspect-square overflow-hidden rounded-lg border ${i === active ? "border-primary ring-2 ring-primary/30" : "border-border"}`}
+              aria-label={`Image ${i + 1}`}
+            >
+              <img src={s.url} alt={s.alt} className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
