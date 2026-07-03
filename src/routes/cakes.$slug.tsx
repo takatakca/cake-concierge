@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Clock, ShieldCheck, Truck, Star, AlertCircle, Minus, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { cakeImage, getBakery, getCake } from "@/data/mock";
+import { cakeImage, getBakery, getCake, PLACEHOLDER_IMAGE } from "@/data/mock";
 import { modifiersByGroup, type Modifier } from "@/data/modifiers";
 import { useCart, type CartModifier } from "@/store/cart";
-import { CakeZoom } from "@/components/site/CakeZoom";
+import { primaryImageFor, useProductImages, galleryFor } from "@/lib/product-images";
 
 const SITE_ORIGIN = "https://sweet-dash-now.lovable.app";
 
