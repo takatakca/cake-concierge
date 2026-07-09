@@ -228,6 +228,38 @@ function AdminImagesPage() {
         </div>
       </div>
 
+      <details open className="mb-6 rounded-2xl border border-border bg-card p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">Diagnostic (admin only)</summary>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="space-y-1">
+            <p><span className="text-muted-foreground">User:</span> {user?.email ?? "—"} <span className="text-xs text-muted-foreground">({user?.id ?? "no id"})</span></p>
+            <p><span className="text-muted-foreground">Roles:</span> {roles.length ? roles.join(", ") : "—"} {isAdmin && <span className="ml-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-700">admin</span>}</p>
+            <p className="flex items-center gap-2"><span className={`inline-block h-2 w-2 rounded-full ${dot(diag.bucket)}`} /> Storage bucket <code className="text-xs">{PRODUCT_IMAGES_BUCKET}</code>: {diag.bucket}{diag.bucketMsg && <span className="text-red-600"> — {diag.bucketMsg}</span>}</p>
+            <p className="flex items-center gap-2"><span className={`inline-block h-2 w-2 rounded-full ${dot(diag.read)}`} /> product_images read: {diag.read}{diag.readMsg && <span className="text-red-600"> — {diag.readMsg}</span>}</p>
+            <p className="flex items-center gap-2"><span className={`inline-block h-2 w-2 rounded-full ${dot(diag.write)}`} /> product_images write: {diag.write}{diag.writeMsg && <span className="text-red-600"> — {diag.writeMsg}</span>}</p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-medium">Selected file</p>
+            {pendingFile ? (
+              <p className="text-xs"><code>{pendingFile.name}</code> · {fmtBytes(pendingFile.size)} · {pendingFile.type || "unknown"}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Aucun fichier sélectionné.</p>
+            )}
+            <p className="mt-2 font-medium">Last upload</p>
+            {diag.lastUpload ? (
+              <div className="text-xs">
+                <p><code>{diag.lastUpload.name}</code> · {fmtBytes(diag.lastUpload.size)} · {diag.lastUpload.type}</p>
+                <p>Status: <span className="font-mono">{diag.lastUpload.status}</span></p>
+                {diag.lastUpload.error && <p className="mt-1 whitespace-pre-wrap break-words rounded bg-red-500/10 p-2 font-mono text-red-700">{diag.lastUpload.error}</p>}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Aucune tentative.</p>
+            )}
+          </div>
+        </div>
+      </details>
+
+
       <div className="grid gap-6 md:grid-cols-[280px_1fr]">
         <aside className="rounded-2xl border border-border bg-card p-3">
           <input
