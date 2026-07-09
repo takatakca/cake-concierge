@@ -154,13 +154,13 @@ function AdminImagesPage() {
   };
 
   const setPrimary = async (img: ProductImage) => {
-    // Clear existing primary first (unique index)
     const { error: clearErr } = await supabase
       .from("product_images")
       .update({ is_primary: false })
       .eq("product_slug", img.product_slug)
       .eq("is_primary", true);
     if (clearErr) {
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `setPrimary clear: ${clearErr.message}` }));
       toast.error(clearErr.message);
       return;
     }
@@ -168,8 +168,11 @@ function AdminImagesPage() {
       .from("product_images")
       .update({ is_primary: true })
       .eq("id", img.id);
-    if (error) toast.error(error.message);
-    else {
+    if (error) {
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `setPrimary: ${error.message}` }));
+      toast.error(error.message);
+    } else {
+      setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined }));
       toast.success("Image principale mise à jour.");
       invalidate();
     }
@@ -177,10 +180,14 @@ function AdminImagesPage() {
 
   const deleteImage = async (img: ProductImage) => {
     if (!confirm("Supprimer cette image ?")) return;
-    await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove([img.storage_path]);
+    const rm = await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove([img.storage_path]);
+    if (rm.error) setDiag((d) => ({ ...d, bucket: "error", bucketMsg: `remove: ${rm.error!.message}` }));
     const { error } = await supabase.from("product_images").delete().eq("id", img.id);
-    if (error) toast.error(error.message);
-    else {
+    if (error) {
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `delete: ${error.message}` }));
+      toast.error(error.message);
+    } else {
+      setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined }));
       toast.success("Image supprimée.");
       invalidate();
     }
@@ -195,9 +202,19 @@ function AdminImagesPage() {
     const a = supabase.from("product_images").update({ sort_order: other.sort_order }).eq("id", img.id);
     const b = supabase.from("product_images").update({ sort_order: img.sort_order }).eq("id", other.id);
     const [ra, rb] = await Promise.all([a, b]);
-    if (ra.error || rb.error) toast.error(ra.error?.message ?? rb.error?.message ?? "Erreur");
-    else invalidate();
+    if (ra.error || rb.error) {
+      const msg = ra.error?.message ?? rb.error?.message ?? "Erreur";
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `move: ${msg}` }));
+      toast.error(msg);
+    } else {
+      setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined }));
+      invalidate();
+    }
   };
+
+  const fmtBytes = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(2)} MB`);
+  const dot = (s: DiagState["bucket"]) =>
+    s === "ok" ? "bg-emerald-500" : s === "error" ? "bg-red-500" : s === "skipped" ? "bg-amber-500" : "bg-muted-foreground/40";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
