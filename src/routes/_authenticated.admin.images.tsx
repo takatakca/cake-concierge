@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -13,19 +13,46 @@ import {
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Star, Trash2, Upload } from "lucide-react";
 
+type DiagState = {
+  bucket: "unknown" | "ok" | "error";
+  bucketMsg?: string;
+  read: "unknown" | "ok" | "error";
+  readMsg?: string;
+  write: "unknown" | "ok" | "error" | "skipped";
+  writeMsg?: string;
+  lastUpload?: { name: string; size: number; type: string; status: string; error?: string };
+};
+
 export const Route = createFileRoute("/_authenticated/admin/images")({
   head: () => ({ meta: [{ title: "Admin — Images produits | Sucré" }] }),
   component: AdminImagesPage,
 });
 
 function AdminImagesPage() {
-  const { isAdmin, loading } = useAuth();
+  const { isAdmin, loading, user, roles } = useAuth();
   const [selectedSlug, setSelectedSlug] = useState<string>(cakes[0]?.slug ?? "");
   const [search, setSearch] = useState("");
   const { data: imagesMap, refetch, isFetching } = useProductImages();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [pendingFile, setPendingFile] = useState<{ name: string; size: number; type: string } | null>(null);
+  const [diag, setDiag] = useState<DiagState>({ bucket: "unknown", read: "unknown", write: "unknown" });
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    (async () => {
+      // Bucket probe: list root of the bucket (admin should have list policy)
+      const b = await supabase.storage.from(PRODUCT_IMAGES_BUCKET).list("", { limit: 1 });
+      const bucket: DiagState["bucket"] = b.error ? "error" : "ok";
+      const bucketMsg = b.error?.message;
+      // Read probe: select 1 row from product_images
+      const r = await supabase.from("product_images").select("id").limit(1);
+      const read: DiagState["read"] = r.error ? "error" : "ok";
+      const readMsg = r.error?.message;
+      setDiag((d) => ({ ...d, bucket, bucketMsg, read, readMsg }));
+    })();
+  }, [isAdmin]);
 
   const filteredCakes = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -52,34 +79,54 @@ function AdminImagesPage() {
 
   const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0 || !selectedSlug) return;
+    const first = files[0];
+    setPendingFile({ name: first.name, size: first.size, type: first.type });
+    setDiag((d) => ({
+      ...d,
+      lastUpload: { name: first.name, size: first.size, type: first.type, status: "starting" },
+      write: "unknown",
+      writeMsg: undefined,
+    }));
     setUploading(true);
     try {
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) {
           toast.error(`${file.name} n'est pas une image.`);
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "rejected", error: "not an image" } }));
           continue;
         }
         if (file.size > 8 * 1024 * 1024) {
           toast.error(`${file.name} dépasse 8 Mo.`);
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "rejected", error: "> 8 MB" } }));
           continue;
         }
         const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
         const key = `${selectedSlug}/${crypto.randomUUID()}.${ext}`;
 
+        setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "uploading to storage" } }));
         const { error: upErr } = await supabase.storage
           .from(PRODUCT_IMAGES_BUCKET)
           .upload(key, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
-        if (upErr) throw upErr;
+        if (upErr) {
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "storage upload failed", error: upErr.message } }));
+          throw upErr;
+        }
 
+        setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "signing URL" } }));
         const { data: signed, error: sErr } = await supabase.storage
           .from(PRODUCT_IMAGES_BUCKET)
           .createSignedUrl(key, SIGNED_URL_TTL_SECONDS);
-        if (sErr || !signed) throw sErr ?? new Error("Signed URL missing");
+        if (sErr || !signed) {
+          const msg = sErr?.message ?? "Signed URL missing";
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "sign URL failed", error: msg } }));
+          throw sErr ?? new Error(msg);
+        }
 
         const existing = imagesMap?.[selectedSlug] ?? [];
         const nextSort = existing.length;
         const makePrimary = existing.length === 0;
 
+        setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "inserting product_images row" } }));
         const { error: insErr } = await supabase.from("product_images").insert({
           product_slug: selectedSlug,
           storage_path: key,
@@ -88,11 +135,16 @@ function AdminImagesPage() {
           is_primary: makePrimary,
           sort_order: nextSort,
         });
-        if (insErr) throw insErr;
+        if (insErr) {
+          setDiag((d) => ({ ...d, write: "error", writeMsg: insErr.message, lastUpload: { name: file.name, size: file.size, type: file.type, status: "DB insert failed", error: insErr.message } }));
+          throw insErr;
+        }
+        setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined, lastUpload: { name: file.name, size: file.size, type: file.type, status: "done" } }));
       }
       toast.success("Image(s) téléchargée(s).");
       invalidate();
       if (fileRef.current) fileRef.current.value = "";
+      setPendingFile(null);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       toast.error(`Échec du téléchargement : ${msg}`);
@@ -102,13 +154,13 @@ function AdminImagesPage() {
   };
 
   const setPrimary = async (img: ProductImage) => {
-    // Clear existing primary first (unique index)
     const { error: clearErr } = await supabase
       .from("product_images")
       .update({ is_primary: false })
       .eq("product_slug", img.product_slug)
       .eq("is_primary", true);
     if (clearErr) {
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `setPrimary clear: ${clearErr.message}` }));
       toast.error(clearErr.message);
       return;
     }
@@ -116,8 +168,11 @@ function AdminImagesPage() {
       .from("product_images")
       .update({ is_primary: true })
       .eq("id", img.id);
-    if (error) toast.error(error.message);
-    else {
+    if (error) {
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `setPrimary: ${error.message}` }));
+      toast.error(error.message);
+    } else {
+      setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined }));
       toast.success("Image principale mise à jour.");
       invalidate();
     }
@@ -125,10 +180,14 @@ function AdminImagesPage() {
 
   const deleteImage = async (img: ProductImage) => {
     if (!confirm("Supprimer cette image ?")) return;
-    await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove([img.storage_path]);
+    const rm = await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove([img.storage_path]);
+    if (rm.error) setDiag((d) => ({ ...d, bucket: "error", bucketMsg: `remove: ${rm.error!.message}` }));
     const { error } = await supabase.from("product_images").delete().eq("id", img.id);
-    if (error) toast.error(error.message);
-    else {
+    if (error) {
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `delete: ${error.message}` }));
+      toast.error(error.message);
+    } else {
+      setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined }));
       toast.success("Image supprimée.");
       invalidate();
     }
@@ -143,9 +202,19 @@ function AdminImagesPage() {
     const a = supabase.from("product_images").update({ sort_order: other.sort_order }).eq("id", img.id);
     const b = supabase.from("product_images").update({ sort_order: img.sort_order }).eq("id", other.id);
     const [ra, rb] = await Promise.all([a, b]);
-    if (ra.error || rb.error) toast.error(ra.error?.message ?? rb.error?.message ?? "Erreur");
-    else invalidate();
+    if (ra.error || rb.error) {
+      const msg = ra.error?.message ?? rb.error?.message ?? "Erreur";
+      setDiag((d) => ({ ...d, write: "error", writeMsg: `move: ${msg}` }));
+      toast.error(msg);
+    } else {
+      setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined }));
+      invalidate();
+    }
   };
+
+  const fmtBytes = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(2)} MB`);
+  const dot = (s: string) =>
+    s === "ok" ? "bg-emerald-500" : s === "error" ? "bg-red-500" : s === "skipped" ? "bg-amber-500" : "bg-muted-foreground/40";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -158,6 +227,38 @@ function AdminImagesPage() {
           </p>
         </div>
       </div>
+
+      <details open className="mb-6 rounded-2xl border border-border bg-card p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">Diagnostic (admin only)</summary>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="space-y-1">
+            <p><span className="text-muted-foreground">User:</span> {user?.email ?? "—"} <span className="text-xs text-muted-foreground">({user?.id ?? "no id"})</span></p>
+            <p><span className="text-muted-foreground">Roles:</span> {roles.length ? roles.join(", ") : "—"} {isAdmin && <span className="ml-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-700">admin</span>}</p>
+            <p className="flex items-center gap-2"><span className={`inline-block h-2 w-2 rounded-full ${dot(diag.bucket)}`} /> Storage bucket <code className="text-xs">{PRODUCT_IMAGES_BUCKET}</code>: {diag.bucket}{diag.bucketMsg && <span className="text-red-600"> — {diag.bucketMsg}</span>}</p>
+            <p className="flex items-center gap-2"><span className={`inline-block h-2 w-2 rounded-full ${dot(diag.read)}`} /> product_images read: {diag.read}{diag.readMsg && <span className="text-red-600"> — {diag.readMsg}</span>}</p>
+            <p className="flex items-center gap-2"><span className={`inline-block h-2 w-2 rounded-full ${dot(diag.write)}`} /> product_images write: {diag.write}{diag.writeMsg && <span className="text-red-600"> — {diag.writeMsg}</span>}</p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-medium">Selected file</p>
+            {pendingFile ? (
+              <p className="text-xs"><code>{pendingFile.name}</code> · {fmtBytes(pendingFile.size)} · {pendingFile.type || "unknown"}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Aucun fichier sélectionné.</p>
+            )}
+            <p className="mt-2 font-medium">Last upload</p>
+            {diag.lastUpload ? (
+              <div className="text-xs">
+                <p><code>{diag.lastUpload.name}</code> · {fmtBytes(diag.lastUpload.size)} · {diag.lastUpload.type}</p>
+                <p>Status: <span className="font-mono">{diag.lastUpload.status}</span></p>
+                {diag.lastUpload.error && <p className="mt-1 whitespace-pre-wrap break-words rounded bg-red-500/10 p-2 font-mono text-red-700">{diag.lastUpload.error}</p>}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Aucune tentative.</p>
+            )}
+          </div>
+        </div>
+      </details>
+
 
       <div className="grid gap-6 md:grid-cols-[280px_1fr]">
         <aside className="rounded-2xl border border-border bg-card p-3">
