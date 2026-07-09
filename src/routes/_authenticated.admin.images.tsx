@@ -79,34 +79,54 @@ function AdminImagesPage() {
 
   const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0 || !selectedSlug) return;
+    const first = files[0];
+    setPendingFile({ name: first.name, size: first.size, type: first.type });
+    setDiag((d) => ({
+      ...d,
+      lastUpload: { name: first.name, size: first.size, type: first.type, status: "starting" },
+      write: "unknown",
+      writeMsg: undefined,
+    }));
     setUploading(true);
     try {
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) {
           toast.error(`${file.name} n'est pas une image.`);
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "rejected", error: "not an image" } }));
           continue;
         }
         if (file.size > 8 * 1024 * 1024) {
           toast.error(`${file.name} dépasse 8 Mo.`);
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "rejected", error: "> 8 MB" } }));
           continue;
         }
         const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
         const key = `${selectedSlug}/${crypto.randomUUID()}.${ext}`;
 
+        setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "uploading to storage" } }));
         const { error: upErr } = await supabase.storage
           .from(PRODUCT_IMAGES_BUCKET)
           .upload(key, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
-        if (upErr) throw upErr;
+        if (upErr) {
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "storage upload failed", error: upErr.message } }));
+          throw upErr;
+        }
 
+        setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "signing URL" } }));
         const { data: signed, error: sErr } = await supabase.storage
           .from(PRODUCT_IMAGES_BUCKET)
           .createSignedUrl(key, SIGNED_URL_TTL_SECONDS);
-        if (sErr || !signed) throw sErr ?? new Error("Signed URL missing");
+        if (sErr || !signed) {
+          const msg = sErr?.message ?? "Signed URL missing";
+          setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "sign URL failed", error: msg } }));
+          throw sErr ?? new Error(msg);
+        }
 
         const existing = imagesMap?.[selectedSlug] ?? [];
         const nextSort = existing.length;
         const makePrimary = existing.length === 0;
 
+        setDiag((d) => ({ ...d, lastUpload: { name: file.name, size: file.size, type: file.type, status: "inserting product_images row" } }));
         const { error: insErr } = await supabase.from("product_images").insert({
           product_slug: selectedSlug,
           storage_path: key,
@@ -115,11 +135,16 @@ function AdminImagesPage() {
           is_primary: makePrimary,
           sort_order: nextSort,
         });
-        if (insErr) throw insErr;
+        if (insErr) {
+          setDiag((d) => ({ ...d, write: "error", writeMsg: insErr.message, lastUpload: { name: file.name, size: file.size, type: file.type, status: "DB insert failed", error: insErr.message } }));
+          throw insErr;
+        }
+        setDiag((d) => ({ ...d, write: "ok", writeMsg: undefined, lastUpload: { name: file.name, size: file.size, type: file.type, status: "done" } }));
       }
       toast.success("Image(s) téléchargée(s).");
       invalidate();
       if (fileRef.current) fileRef.current.value = "";
+      setPendingFile(null);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       toast.error(`Échec du téléchargement : ${msg}`);
