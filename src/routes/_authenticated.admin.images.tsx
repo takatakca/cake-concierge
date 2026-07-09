@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -12,6 +12,16 @@ import {
 } from "@/lib/product-images";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Star, Trash2, Upload } from "lucide-react";
+
+type DiagState = {
+  bucket: "unknown" | "ok" | "error";
+  bucketMsg?: string;
+  read: "unknown" | "ok" | "error";
+  readMsg?: string;
+  write: "unknown" | "ok" | "error" | "skipped";
+  writeMsg?: string;
+  lastUpload?: { name: string; size: number; type: string; status: string; error?: string };
+};
 
 export const Route = createFileRoute("/_authenticated/admin/images")({
   head: () => ({ meta: [{ title: "Admin — Images produits | Sucré" }] }),
