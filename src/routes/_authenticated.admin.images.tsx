@@ -213,7 +213,7 @@ function AdminImagesPage() {
   };
 
   const fmtBytes = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(2)} MB`);
-  const dot = (s: DiagState["bucket"]) =>
+  const dot = (s: string) =>
     s === "ok" ? "bg-emerald-500" : s === "error" ? "bg-red-500" : s === "skipped" ? "bg-amber-500" : "bg-muted-foreground/40";
 
   return (
