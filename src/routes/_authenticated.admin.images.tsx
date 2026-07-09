@@ -29,13 +29,30 @@ export const Route = createFileRoute("/_authenticated/admin/images")({
 });
 
 function AdminImagesPage() {
-  const { isAdmin, loading } = useAuth();
+  const { isAdmin, loading, user, roles } = useAuth();
   const [selectedSlug, setSelectedSlug] = useState<string>(cakes[0]?.slug ?? "");
   const [search, setSearch] = useState("");
   const { data: imagesMap, refetch, isFetching } = useProductImages();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [pendingFile, setPendingFile] = useState<{ name: string; size: number; type: string } | null>(null);
+  const [diag, setDiag] = useState<DiagState>({ bucket: "unknown", read: "unknown", write: "unknown" });
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    (async () => {
+      // Bucket probe: list root of the bucket (admin should have list policy)
+      const b = await supabase.storage.from(PRODUCT_IMAGES_BUCKET).list("", { limit: 1 });
+      const bucket: DiagState["bucket"] = b.error ? "error" : "ok";
+      const bucketMsg = b.error?.message;
+      // Read probe: select 1 row from product_images
+      const r = await supabase.from("product_images").select("id").limit(1);
+      const read: DiagState["read"] = r.error ? "error" : "ok";
+      const readMsg = r.error?.message;
+      setDiag((d) => ({ ...d, bucket, bucketMsg, read, readMsg }));
+    })();
+  }, [isAdmin]);
 
   const filteredCakes = useMemo(() => {
     const q = search.trim().toLowerCase();
