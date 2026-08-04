@@ -136,13 +136,18 @@ export type Database = {
       }
       deliveries: {
         Row: {
+          courier_instructions: string | null
           courier_name: string | null
           courier_phone: string | null
           created_at: string
           eta: string | null
+          failure_reason: string | null
           fee_cents: number | null
           id: string
+          is_test: boolean
           order_id: string
+          provider: string
+          quote_id: string | null
           raw: Json | null
           status: string | null
           tracking_url: string | null
@@ -151,13 +156,18 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          courier_instructions?: string | null
           courier_name?: string | null
           courier_phone?: string | null
           created_at?: string
           eta?: string | null
+          failure_reason?: string | null
           fee_cents?: number | null
           id?: string
+          is_test?: boolean
           order_id: string
+          provider?: string
+          quote_id?: string | null
           raw?: Json | null
           status?: string | null
           tracking_url?: string | null
@@ -166,13 +176,18 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          courier_instructions?: string | null
           courier_name?: string | null
           courier_phone?: string | null
           created_at?: string
           eta?: string | null
+          failure_reason?: string | null
           fee_cents?: number | null
           id?: string
+          is_test?: boolean
           order_id?: string
+          provider?: string
+          quote_id?: string | null
           raw?: Json | null
           status?: string | null
           tracking_url?: string | null
@@ -188,7 +203,71 @@ export type Database = {
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "deliveries_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_quotes"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      delivery_addresses: {
+        Row: {
+          city: string
+          country: string
+          created_at: string
+          id: string
+          is_default: boolean
+          label: string | null
+          lat: number | null
+          lng: number | null
+          notes: string | null
+          phone: string
+          postal_code: string
+          province: string
+          street: string
+          unit: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          city: string
+          country?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string | null
+          lat?: number | null
+          lng?: number | null
+          notes?: string | null
+          phone: string
+          postal_code: string
+          province: string
+          street: string
+          unit?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string
+          country?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          label?: string | null
+          lat?: number | null
+          lng?: number | null
+          notes?: string | null
+          phone?: string
+          postal_code?: string
+          province?: string
+          street?: string
+          unit?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       delivery_events: {
         Row: {
@@ -219,6 +298,84 @@ export type Database = {
           status?: string | null
         }
         Relationships: []
+      }
+      delivery_quotes: {
+        Row: {
+          bakery_id: string | null
+          created_at: string
+          currency: string
+          dropoff_address: string
+          dropoff_eta: string | null
+          expires_at: string
+          fee_cents: number
+          id: string
+          is_test: boolean
+          order_id: string | null
+          order_value_cents: number
+          pickup_address: string
+          pickup_eta: string | null
+          provider: string
+          provider_quote_id: string | null
+          raw: Json | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          bakery_id?: string | null
+          created_at?: string
+          currency?: string
+          dropoff_address: string
+          dropoff_eta?: string | null
+          expires_at?: string
+          fee_cents?: number
+          id?: string
+          is_test?: boolean
+          order_id?: string | null
+          order_value_cents?: number
+          pickup_address: string
+          pickup_eta?: string | null
+          provider?: string
+          provider_quote_id?: string | null
+          raw?: Json | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          bakery_id?: string | null
+          created_at?: string
+          currency?: string
+          dropoff_address?: string
+          dropoff_eta?: string | null
+          expires_at?: string
+          fee_cents?: number
+          id?: string
+          is_test?: boolean
+          order_id?: string | null
+          order_value_cents?: number
+          pickup_address?: string
+          pickup_eta?: string | null
+          provider?: string
+          provider_quote_id?: string | null
+          raw?: Json | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_quotes_bakery_id_fkey"
+            columns: ["bakery_id"]
+            isOneToOne: false
+            referencedRelation: "bakeries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_quotes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       disputes: {
         Row: {
@@ -410,6 +567,7 @@ export type Database = {
           delivery_lat: number | null
           delivery_lng: number | null
           delivery_notes: string | null
+          delivery_quote_id: string | null
           discount_cents: number
           id: string
           idempotency_key: string | null
@@ -422,6 +580,7 @@ export type Database = {
           tax_cents: number
           tip_cents: number
           total_cents: number
+          tracking_token: string
           updated_at: string
           user_id: string
         }
@@ -437,6 +596,7 @@ export type Database = {
           delivery_lat?: number | null
           delivery_lng?: number | null
           delivery_notes?: string | null
+          delivery_quote_id?: string | null
           discount_cents?: number
           id?: string
           idempotency_key?: string | null
@@ -449,6 +609,7 @@ export type Database = {
           tax_cents?: number
           tip_cents?: number
           total_cents?: number
+          tracking_token?: string
           updated_at?: string
           user_id: string
         }
@@ -464,6 +625,7 @@ export type Database = {
           delivery_lat?: number | null
           delivery_lng?: number | null
           delivery_notes?: string | null
+          delivery_quote_id?: string | null
           discount_cents?: number
           id?: string
           idempotency_key?: string | null
@@ -476,6 +638,7 @@ export type Database = {
           tax_cents?: number
           tip_cents?: number
           total_cents?: number
+          tracking_token?: string
           updated_at?: string
           user_id?: string
         }
@@ -485,6 +648,13 @@ export type Database = {
             columns: ["bakery_id"]
             isOneToOne: false
             referencedRelation: "bakeries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_delivery_quote_id_fkey"
+            columns: ["delivery_quote_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_quotes"
             referencedColumns: ["id"]
           },
         ]
