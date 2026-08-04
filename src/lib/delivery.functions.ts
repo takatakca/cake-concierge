@@ -235,7 +235,7 @@ export async function runCreateDelivery(
     quote_id: order.delivery_quote_id ?? null,
     status: enabled ? "courier_requested" : "delivery_pending",
     courier_instructions: CAKE_COURIER_INSTRUCTIONS,
-  } as Record<string, unknown>;
+  };
 
   if (!enabled) {
     const { data: created, error: insErr } = await supabaseAdmin
