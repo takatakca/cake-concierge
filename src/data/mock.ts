@@ -6,6 +6,12 @@ import cheesecake from "@/assets/cake-cheesecake.jpg";
 import cupcakes from "@/assets/cake-cupcakes.jpg";
 import fruit from "@/assets/cake-fruit.jpg";
 import vegan from "@/assets/cake-vegan.jpg";
+import catCannoli from "@/assets/cat-cannoli.jpg";
+import catViennoiseries from "@/assets/cat-viennoiseries.jpg";
+import catPizzaFroide from "@/assets/cat-pizza-froide.jpg";
+import catBiscotti from "@/assets/cat-biscotti.jpg";
+import catPain from "@/assets/cat-pain.jpg";
+import catPatisseries from "@/assets/cat-patisseries.jpg";
 import { uuidFromKey } from "@/data/catalogIds";
 
 export const HERO_IMAGE = heroCake;
@@ -43,16 +49,16 @@ export const categories: Category[] = [
   { slug: "gateaux-10", name: 'Gâteaux 10"', blurb: "Pour 16 à 20 personnes.", image: heroCake },
   { slug: "gateaux-fromage", name: "Gâteaux au fromage", blurb: "Crémeux, riches, classiques.", image: cheesecake },
   { slug: "gateaux-fromage-10", name: 'Gâteaux au fromage 10"', blurb: "Format familial.", image: cheesecake },
-  { slug: "patisseries", name: "Pâtisseries", blurb: "Cannolis, lobster tails, et plus.", image: fruit },
-  { slug: "viennoiseries", name: "Viennoiseries", blurb: "Croissants et brioches du matin.", image: cupcakes },
+  { slug: "patisseries", name: "Pâtisseries", blurb: "Cannolis, lobster tails, et plus.", image: catPatisseries },
+  { slug: "viennoiseries", name: "Viennoiseries", blurb: "Croissants et brioches du matin.", image: catViennoiseries },
   { slug: "cupcakes", name: "Cupcakes", blurb: "Petites bouchées de bonheur.", image: cupcakes },
-  { slug: "biscuits-biscotti", name: "Biscuits & Biscotti", blurb: "Croquants à tremper dans le café.", image: vegan },
-  { slug: "pizza-froide", name: "Pizza Froide", blurb: "Style italien, prête à servir.", image: fruit },
+  { slug: "biscuits-biscotti", name: "Biscuits & Biscotti", blurb: "Croquants à tremper dans le café.", image: catBiscotti },
+  { slug: "pizza-froide", name: "Pizza Froide", blurb: "Style italien, prête à servir.", image: catPizzaFroide },
   { slug: "gateaux-fetes", name: "Gâteaux des fêtes", blurb: "Pour les grandes occasions.", image: wedding },
   { slug: "fete-meres", name: "Fête des Mères 2026", blurb: "Catalogue spécial Fête des Mères.", image: heroCake },
   { slug: "fete-peres", name: "Fête des Pères", blurb: "Pour gâter Papa.", image: chocolate },
-  { slug: "signature", name: "Signature Creations", blurb: "Nos créations exclusives.", image: wedding },
-  { slug: "pain", name: "Pain", blurb: "Pains artisanaux frais.", image: cupcakes },
+  { slug: "signature", name: "Signature Creations", blurb: "Nos créations exclusives.", image: catCannoli },
+  { slug: "pain", name: "Pain", blurb: "Pains artisanaux frais.", image: catPain },
   { slug: "sauces", name: "Sauces & Marinades", blurb: "Maison, prêtes à emporter.", image: vegan },
 ];
 

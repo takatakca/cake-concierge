@@ -1,11 +1,21 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { z } from "zod";
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { CakeCard } from "@/components/site/CakeCard";
-import { cakes, categories, cakesInCategory } from "@/data/mock";
+import { cakes, categories } from "@/data/mock";
+import { FiltersPanel, matches, minPrice, type Filters } from "@/components/site/ProductFilters";
 
-const search = z.object({ category: z.string().optional() });
+const search = z.object({
+  category: z.string().optional(),
+  q: z.string().optional(),
+  size: z.string().optional(),
+  type: z.string().optional(),
+  maxPrice: z.number().optional(),
+  sameDay: z.boolean().optional(),
+});
+
+type S = z.infer<typeof search>;
 
 export const Route = createFileRoute("/cakes/")({
   validateSearch: search,
@@ -21,14 +31,33 @@ export const Route = createFileRoute("/cakes/")({
 });
 
 function CakesPage() {
-  const { category } = Route.useSearch();
-  const [q, setQ] = useState("");
-  const list = category ? cakesInCategory(category) : cakes;
-  const active = categories.find((c) => c.slug === category);
-  const filtered = useMemo(
-    () => (q ? list.filter((c) => c.name.toLowerCase().includes(q.toLowerCase())) : list),
-    [list, q],
-  );
+  const sp = Route.useSearch();
+  const navigate = useNavigate({ from: "/cakes" });
+  const [drawer, setDrawer] = useState(false);
+
+  const filters: Filters = {
+    q: sp.q ?? "",
+    category: sp.category,
+    size: sp.size,
+    type: sp.type,
+    maxPrice: sp.maxPrice,
+    sameDay: sp.sameDay,
+  };
+
+  const priceMax = useMemo(() => Math.ceil(cakes.reduce((a, c) => Math.max(a, minPrice(c)), 0) / 5) * 5, []);
+  const active = categories.find((c) => c.slug === sp.category);
+
+  const patch = (p: Partial<Filters>) =>
+    navigate({
+      search: (prev: S) => ({ ...prev, ...p, q: p.q !== undefined ? p.q || undefined : prev.q }),
+    });
+
+  const clear = () => navigate({ search: {} });
+
+  const filtered = useMemo(() => cakes.filter((c) => matches(c, filters)), [filters]);
+
+  const activeCount =
+    (filters.size ? 1 : 0) + (filters.type ? 1 : 0) + (filters.maxPrice != null ? 1 : 0) + (filters.sameDay ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -40,27 +69,98 @@ function CakesPage() {
         </p>
       </div>
 
-      <div className="mt-6 flex max-w-md items-center gap-2 rounded-full border border-border bg-card px-4 py-2 shadow-card">
-        <Search className="h-4 w-4 text-muted-foreground" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher votre gâteau" className="w-full bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground" />
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="flex w-full max-w-md items-center gap-2 rounded-full border border-border bg-card px-4 py-2 shadow-card">
+          <Search className="h-4 w-4 text-muted-foreground" />
+          <input
+            value={filters.q}
+            onChange={(e) => patch({ q: e.target.value })}
+            placeholder="Rechercher un gâteau, une saveur, une catégorie…"
+            aria-label="Rechercher un produit"
+            className="w-full bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
+          />
+          {filters.q && (
+            <button onClick={() => patch({ q: "" })} aria-label="Effacer la recherche">
+              <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setDrawer(true)}
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium md:hidden"
+        >
+          <SlidersHorizontal className="h-4 w-4" /> Filtres{activeCount > 0 && ` (${activeCount})`}
+        </button>
       </div>
 
       <div className="-mx-4 mt-6 overflow-x-auto px-4">
         <div className="flex w-max gap-2 pb-2">
-          <Link to="/cakes" className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${!category ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}>Tout</Link>
+          <Link
+            to="/cakes"
+            search={(prev: S) => ({ ...prev, category: undefined })}
+            className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${!sp.category ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}
+          >
+            Tout
+          </Link>
           {categories.map((c) => (
-            <Link key={c.slug} to="/cakes" search={{ category: c.slug }} className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${category === c.slug ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}>
+            <Link
+              key={c.slug}
+              to="/cakes"
+              search={(prev: S) => ({ ...prev, category: c.slug })}
+              className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${sp.category === c.slug ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}
+            >
               {c.name}
             </Link>
           ))}
         </div>
       </div>
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {filtered.map((c) => <CakeCard key={c.slug} cake={c} categorySlug={category} />)}
+      <div className="mt-6 grid gap-6 md:grid-cols-[240px_1fr]">
+        <aside className="hidden rounded-2xl border border-border bg-card p-4 md:block md:h-fit">
+          <FiltersPanel filters={filters} priceMax={priceMax} onChange={patch} onClear={clear} />
+        </aside>
+
+        <div>
+          <p className="mb-3 text-xs text-muted-foreground">
+            {filtered.length} produit{filtered.length > 1 ? "s" : ""}
+          </p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((c) => (
+              <CakeCard key={c.slug} cake={c} categorySlug={sp.category} />
+            ))}
+          </div>
+          {filtered.length === 0 && (
+            <div className="mt-12 text-center">
+              <p className="text-sm text-muted-foreground">Aucun produit pour cette recherche.</p>
+              <button onClick={clear} className="mt-3 rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
+                Effacer les filtres
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {filtered.length === 0 && <p className="mt-12 text-center text-sm text-muted-foreground">Aucun produit pour cette recherche.</p>}
+      {drawer && (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Filtres">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-border bg-background p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-display text-xl">Filtres</h2>
+              <button onClick={() => setDrawer(false)} aria-label="Fermer les filtres">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <FiltersPanel filters={filters} priceMax={priceMax} onChange={patch} onClear={clear} />
+            <button
+              onClick={() => setDrawer(false)}
+              className="mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+            >
+              Voir {filtered.length} produits
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
