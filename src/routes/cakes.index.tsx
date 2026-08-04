@@ -15,6 +15,8 @@ const search = z.object({
   sameDay: z.boolean().optional(),
 });
 
+type S = z.infer<typeof search>;
+
 export const Route = createFileRoute("/cakes/")({
   validateSearch: search,
   head: () => ({
@@ -47,7 +49,7 @@ function CakesPage() {
 
   const patch = (p: Partial<Filters>) =>
     navigate({
-      search: (prev) => ({ ...prev, ...p, q: p.q !== undefined ? p.q || undefined : prev.q }),
+      search: (prev: S) => ({ ...prev, ...p, q: p.q !== undefined ? p.q || undefined : prev.q }),
     });
 
   const clear = () => navigate({ search: {} });
@@ -96,7 +98,7 @@ function CakesPage() {
         <div className="flex w-max gap-2 pb-2">
           <Link
             to="/cakes"
-            search={(prev) => ({ ...prev, category: undefined })}
+            search={(prev: S) => ({ ...prev, category: undefined })}
             className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${!sp.category ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}
           >
             Tout
@@ -105,7 +107,7 @@ function CakesPage() {
             <Link
               key={c.slug}
               to="/cakes"
-              search={(prev) => ({ ...prev, category: c.slug })}
+              search={(prev: S) => ({ ...prev, category: c.slug })}
               className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${sp.category === c.slug ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}
             >
               {c.name}
