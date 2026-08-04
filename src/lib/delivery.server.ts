@@ -80,7 +80,7 @@ export function mapUberStatus(status?: string | null): string {
     case "cancelled":
       return "cancelled";
     case "returned":
-ăă      return "returned";
+      return "returned";
     case "failed":
       return "failed";
     default:
