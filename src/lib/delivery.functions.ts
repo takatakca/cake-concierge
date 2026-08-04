@@ -302,7 +302,7 @@ export async function logDeliveryEvent(
     delivery_id: deliveryId,
     event_type: eventType,
     status,
-    payload,
+    payload: payload as never,
   });
 }
 
