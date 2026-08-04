@@ -6,6 +6,12 @@ import cheesecake from "@/assets/cake-cheesecake.jpg";
 import cupcakes from "@/assets/cake-cupcakes.jpg";
 import fruit from "@/assets/cake-fruit.jpg";
 import vegan from "@/assets/cake-vegan.jpg";
+import catCannoli from "@/assets/cat-cannoli.jpg";
+import catViennoiseries from "@/assets/cat-viennoiseries.jpg";
+import catPizzaFroide from "@/assets/cat-pizza-froide.jpg";
+import catBiscotti from "@/assets/cat-biscotti.jpg";
+import catPain from "@/assets/cat-pain.jpg";
+import catPatisseries from "@/assets/cat-patisseries.jpg";
 import { uuidFromKey } from "@/data/catalogIds";
 
 export const HERO_IMAGE = heroCake;
