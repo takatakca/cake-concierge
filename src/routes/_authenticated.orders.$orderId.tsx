@@ -57,7 +57,7 @@ function OrderDetailPage() {
         productId: cake.id,
         cakeSlug: cake.slug,
         name: cake.name,
-        bakeryId: cake.bakeryId,
+        bakeryId: bakeries.find((b) => b.slug === cake.bakerySlug)?.id ?? DEFAULT_BAKERY_ID,
         bakerySlug: cake.bakerySlug,
         variantId: variant.id,
         size: variant.size,
