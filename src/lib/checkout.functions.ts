@@ -332,6 +332,9 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         client_secret: null as string | null,
         status: order.status,
         stripe_configured: false,
+        delivery_fee_cents,
+        quote_id,
+        tracking_token: order.tracking_token as string,
       };
     }
 
