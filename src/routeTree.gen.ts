@@ -41,9 +41,11 @@ import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated.admin.payments'
 import { Route as AuthenticatedAdminImagesRouteImport } from './routes/_authenticated.admin.images'
 import { Route as AuthenticatedAdminDisputesRouteImport } from './routes/_authenticated.admin.disputes'
+import { Route as AuthenticatedAdminDeliveriesIndexRouteImport } from './routes/_authenticated.admin.deliveries.index'
 import { Route as ApiPublicWebhooksUberRouteImport } from './routes/api/public/webhooks/uber'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as AuthenticatedAdminOrdersOrderIdRouteImport } from './routes/_authenticated.admin.orders.$orderId'
+import { Route as AuthenticatedAdminDeliveriesDeliveryIdRouteImport } from './routes/_authenticated.admin.deliveries.$deliveryId'
 
 const ZonesRoute = ZonesRouteImport.update({
   id: '/zones',
@@ -210,6 +212,12 @@ const AuthenticatedAdminDisputesRoute =
     path: '/disputes',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminDeliveriesIndexRoute =
+  AuthenticatedAdminDeliveriesIndexRouteImport.update({
+    id: '/deliveries/',
+    path: '/deliveries/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const ApiPublicWebhooksUberRoute = ApiPublicWebhooksUberRouteImport.update({
   id: '/api/public/webhooks/uber',
   path: '/api/public/webhooks/uber',
@@ -224,6 +232,12 @@ const AuthenticatedAdminOrdersOrderIdRoute =
   AuthenticatedAdminOrdersOrderIdRouteImport.update({
     id: '/orders/$orderId',
     path: '/orders/$orderId',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminDeliveriesDeliveryIdRoute =
+  AuthenticatedAdminDeliveriesDeliveryIdRouteImport.update({
+    id: '/deliveries/$deliveryId',
+    path: '/deliveries/$deliveryId',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 
@@ -259,9 +273,11 @@ export interface FileRoutesByFullPath {
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
+  '/admin/deliveries/': typeof AuthenticatedAdminDeliveriesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -293,9 +309,11 @@ export interface FileRoutesByTo {
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
+  '/admin/deliveries': typeof AuthenticatedAdminDeliveriesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -331,9 +349,11 @@ export interface FileRoutesById {
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
+  '/_authenticated/admin/deliveries/': typeof AuthenticatedAdminDeliveriesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -369,9 +389,11 @@ export interface FileRouteTypes {
     | '/admin/webhooks'
     | '/admin/system/checkout-test'
     | '/admin/'
+    | '/admin/deliveries/$deliveryId'
     | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/uber'
+    | '/admin/deliveries/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -403,9 +425,11 @@ export interface FileRouteTypes {
     | '/admin/webhooks'
     | '/admin/system/checkout-test'
     | '/admin'
+    | '/admin/deliveries/$deliveryId'
     | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/uber'
+    | '/admin/deliveries'
   id:
     | '__root__'
     | '/'
@@ -440,9 +464,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/webhooks'
     | '/admin/system/checkout-test'
     | '/_authenticated/admin/'
+    | '/_authenticated/admin/deliveries/$deliveryId'
     | '/_authenticated/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/uber'
+    | '/_authenticated/admin/deliveries/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -694,6 +720,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDisputesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/deliveries/': {
+      id: '/_authenticated/admin/deliveries/'
+      path: '/deliveries'
+      fullPath: '/admin/deliveries/'
+      preLoaderRoute: typeof AuthenticatedAdminDeliveriesIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/api/public/webhooks/uber': {
       id: '/api/public/webhooks/uber'
       path: '/api/public/webhooks/uber'
@@ -715,6 +748,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminOrdersOrderIdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/deliveries/$deliveryId': {
+      id: '/_authenticated/admin/deliveries/$deliveryId'
+      path: '/deliveries/$deliveryId'
+      fullPath: '/admin/deliveries/$deliveryId'
+      preLoaderRoute: typeof AuthenticatedAdminDeliveriesDeliveryIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
@@ -726,7 +766,9 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
   AuthenticatedAdminWebhooksRoute: typeof AuthenticatedAdminWebhooksRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminDeliveriesDeliveryIdRoute: typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   AuthenticatedAdminOrdersOrderIdRoute: typeof AuthenticatedAdminOrdersOrderIdRoute
+  AuthenticatedAdminDeliveriesIndexRoute: typeof AuthenticatedAdminDeliveriesIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
@@ -737,7 +779,11 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
   AuthenticatedAdminWebhooksRoute: AuthenticatedAdminWebhooksRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminDeliveriesDeliveryIdRoute:
+    AuthenticatedAdminDeliveriesDeliveryIdRoute,
   AuthenticatedAdminOrdersOrderIdRoute: AuthenticatedAdminOrdersOrderIdRoute,
+  AuthenticatedAdminDeliveriesIndexRoute:
+    AuthenticatedAdminDeliveriesIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =

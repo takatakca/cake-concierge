@@ -1,0 +1,172 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { getOrderDetail } from "@/lib/delivery.functions";
+import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
+import { useCart } from "@/store/cart";
+import { cakes } from "@/data/mock";
+
+export const Route = createFileRoute("/_authenticated/orders/$orderId")({
+  head: () => ({
+    meta: [
+      { title: "Détail de commande — Sucré" },
+      { name: "description", content: "Articles, paiement, préparation et livraison de votre commande Sucré." },
+      { property: "og:title", content: "Détail de commande — Sucré" },
+      { property: "og:description", content: "Suivez votre commande de gâteau du four à votre porte." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: OrderDetailPage,
+});
+
+function OrderDetailPage() {
+  const { orderId } = Route.useParams();
+  const navigate = useNavigate();
+  const fetchDetail = useServerFn(getOrderDetail);
+  const { add } = useCart();
+  const [data, setData] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchDetail({ data: { order_id: orderId } })
+      .then(setData)
+      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
+  }, [fetchDetail, orderId]);
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+        <h1 className="font-display text-3xl">Commande introuvable</h1>
+        <p className="mt-3 text-sm text-muted-foreground">Cette commande n'existe pas ou ne vous appartient pas.</p>
+        <Link to="/account" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Mon compte</Link>
+      </div>
+    );
+  }
+  if (!data) return <div className="mx-auto max-w-3xl px-4 py-16 text-sm text-muted-foreground">Chargement…</div>;
+
+  const { order, items, bakery, delivery, payment, events } = data;
+
+  const reorder = () => {
+    let added = 0;
+    for (const it of items) {
+      const cake = cakes.find((c) => c.id === it.product_id);
+      if (!cake) continue;
+      const variant = cake.variants.find((v) => v.size === it.variant_snapshot) ?? cake.variants[0];
+      add({
+        productId: cake.id,
+        cakeSlug: cake.slug,
+        name: cake.name,
+        bakeryId: cake.bakeryId,
+        bakerySlug: cake.bakerySlug,
+        variantId: variant.id,
+        size: variant.size,
+        price: variant.price,
+        unitPriceSnapshot: variant.price,
+        qty: it.quantity,
+        image: cake.image,
+        modifiers: [],
+      });
+      added++;
+    }
+    if (added > 0) void navigate({ to: "/cart" });
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-12">
+      <p className="text-xs uppercase tracking-widest text-muted-foreground">Commande</p>
+      <h1 className="font-display text-4xl">#{order.short_ref}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {new Date(order.created_at).toLocaleString("fr-CA")}{bakery?.name ? ` · ${bakery.name}` : ""}
+      </p>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        <Stat label="Paiement" value={payment?.status ? payment.status : order.status === "pending_payment" ? "En attente" : "—"} />
+        <Stat label="Pâtisserie" value={orderStatusLabel(order.status)} />
+        <Stat label="Livraison" value={deliveryStatusLabel(delivery?.status)} />
+      </div>
+
+      {delivery?.is_test && (
+        <p className="mt-3 rounded-xl bg-muted px-4 py-2 text-xs text-muted-foreground">
+          Livraison en mode test — le coursier réel n'est pas encore activé.
+        </p>
+      )}
+
+      <h2 className="mt-10 font-display text-xl">Articles</h2>
+      <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-card">
+        {items.map((it: any) => (
+          <li key={it.id} className="flex justify-between gap-4 p-4 text-sm">
+            <div>
+              <p className="font-medium">{it.name_snapshot}</p>
+              <p className="text-xs text-muted-foreground">{it.variant_snapshot ?? "Format standard"} · ×{it.quantity}</p>
+              {it.modifiers?.length > 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {it.modifiers.map((m: any) => `${m.label_snapshot}${m.quantity > 1 ? `×${m.quantity}` : ""}`).join(", ")}
+                </p>
+              )}
+              {it.message && <p className="mt-1 text-xs italic">« {it.message} »</p>}
+            </div>
+            <p className="font-semibold">{((it.unit_price_cents * it.quantity) / 100).toFixed(2)} $</p>
+          </li>
+        ))}
+      </ul>
+
+      <dl className="mt-4 space-y-1.5 rounded-2xl border border-border bg-card p-4 text-sm">
+        <Row k="Sous-total" v={order.subtotal_cents} />
+        <Row k="Livraison" v={order.delivery_fee_cents} />
+        <Row k="Frais de service" v={order.service_fee_cents} />
+        <Row k="Taxes" v={order.tax_cents} />
+        {order.tip_cents > 0 && <Row k="Pourboire" v={order.tip_cents} />}
+        {order.discount_cents > 0 && <Row k="Rabais" v={-order.discount_cents} />}
+        <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
+          <dt>Total</dt><dd>{(order.total_cents / 100).toFixed(2)} {order.currency}</dd>
+        </div>
+      </dl>
+
+      <h2 className="mt-10 font-display text-xl">Livraison</h2>
+      <div className="mt-3 rounded-2xl border border-border bg-card p-4 text-sm">
+        <p>{order.delivery_address ?? "—"}</p>
+        {order.delivery_notes && <p className="mt-1 text-xs text-muted-foreground">{order.delivery_notes}</p>}
+        {delivery?.eta && <p className="mt-2">Arrivée estimée : {new Date(delivery.eta).toLocaleString("fr-CA")}</p>}
+        {delivery?.failure_reason && <p className="mt-2 text-destructive">{delivery.failure_reason}</p>}
+        {order.tracking_token && (
+          <Link to="/track/$token" params={{ token: order.tracking_token }} className="mt-3 inline-block text-primary underline">
+            Page de suivi publique
+          </Link>
+        )}
+      </div>
+
+      <h2 className="mt-10 font-display text-xl">Chronologie</h2>
+      <ul className="mt-3 space-y-2 text-sm">
+        {events.length === 0 && <li className="text-muted-foreground">Aucun évènement.</li>}
+        {events.map((e: any) => (
+          <li key={e.id} className="flex justify-between gap-3 rounded-xl border border-border bg-card p-3">
+            <span>{orderStatusLabel(e.to_status) !== "—" ? orderStatusLabel(e.to_status) : e.event_type}</span>
+            <span className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString("fr-CA")}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-10 flex flex-wrap gap-3">
+        <button onClick={reorder} className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
+          Recommander
+        </button>
+        <Link to="/contact" className="rounded-full border border-border px-6 py-3 text-sm font-semibold">
+          Besoin d'aide ?
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 font-medium">{value}</p>
+    </div>
+  );
+}
+function Row({ k, v }: { k: string; v: number }) {
+  return <div className="flex justify-between"><dt className="text-muted-foreground">{k}</dt><dd>{(v / 100).toFixed(2)} $</dd></div>;
+}
