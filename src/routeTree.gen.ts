@@ -40,6 +40,7 @@ import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated.admin.payments'
 import { Route as AuthenticatedAdminImagesRouteImport } from './routes/_authenticated.admin.images'
 import { Route as AuthenticatedAdminDisputesRouteImport } from './routes/_authenticated.admin.disputes'
+import { Route as ApiPublicWebhooksUberRouteImport } from './routes/api/public/webhooks/uber'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as AuthenticatedAdminOrdersOrderIdRouteImport } from './routes/_authenticated.admin.orders.$orderId'
 
@@ -203,6 +204,11 @@ const AuthenticatedAdminDisputesRoute =
     path: '/disputes',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicWebhooksUberRoute = ApiPublicWebhooksUberRouteImport.update({
+  id: '/api/public/webhooks/uber',
+  path: '/api/public/webhooks/uber',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -317,6 +325,7 @@ export interface FileRoutesById {
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -353,6 +362,7 @@ export interface FileRouteTypes {
     | '/admin/system/checkout-test'
     | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/uber'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -386,6 +396,7 @@ export interface FileRouteTypes {
     | '/admin/system/checkout-test'
     | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/uber'
   id:
     | '__root__'
     | '/'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/admin/system/checkout-test'
     | '/_authenticated/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/uber'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -443,6 +455,7 @@ export interface RootRouteChildren {
   ZonesRoute: typeof ZonesRoute
   AdminSystemCheckoutTestRoute: typeof AdminSystemCheckoutTestRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
+  ApiPublicWebhooksUberRoute: typeof ApiPublicWebhooksUberRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -664,6 +677,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDisputesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/webhooks/uber': {
+      id: '/api/public/webhooks/uber'
+      path: '/api/public/webhooks/uber'
+      fullPath: '/api/public/webhooks/uber'
+      preLoaderRoute: typeof ApiPublicWebhooksUberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/stripe': {
       id: '/api/public/webhooks/stripe'
       path: '/api/public/webhooks/stripe'
@@ -774,6 +794,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZonesRoute: ZonesRoute,
   AdminSystemCheckoutTestRoute: AdminSystemCheckoutTestRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
+  ApiPublicWebhooksUberRoute: ApiPublicWebhooksUberRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
