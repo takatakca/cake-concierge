@@ -310,11 +310,21 @@ export async function logDeliveryEvent(
 /* Vendor order flow                                                    */
 /* ------------------------------------------------------------------ */
 
-const VENDOR_ACTIONS = {
-  accept: "preparing",
-  reject: "cancelled",
-  preparing: "preparing",
-  ready: "ready_for_pickup",
+// Vendor actions that move the ORDER state machine.
+const VENDOR_ORDER_ACTIONS = {
+  accept: { next: "preparing", from: ["vendor_pending", "paid"] },
+  reject: { next: "cancelled", from: ["vendor_pending", "paid", "preparing"] },
+  preparing: { next: "preparing", from: ["vendor_pending", "preparing"] },
+  ready: { next: "ready_for_pickup", from: ["preparing"] },
+} as const;
+
+// Vendor actions that move the DELIVERY state machine (courier lifecycle).
+const VENDOR_DELIVERY_ACTIONS = {
+  courier_requested: "courier_requested",
+  courier_assigned: "courier_assigned",
+  picked_up: "picked_up",
+  delivered: "delivered",
+  failed: "failed",
 } as const;
 
 export const vendorUpdateOrder = createServerFn({ method: "POST" })
@@ -323,26 +333,85 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
     z
       .object({
         order_id: z.string().uuid(),
-        action: z.enum(["accept", "reject", "preparing", "ready"]),
+        action: z.enum([
+          "accept",
+          "reject",
+          "preparing",
+          "ready",
+          "courier_requested",
+          "courier_assigned",
+          "picked_up",
+          "delivered",
+          "failed",
+        ]),
         reason: z.string().max(300).nullable().optional(),
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const next = VENDOR_ACTIONS[data.action];
 
-    // RLS restricts UPDATE to the bakery owner or an admin.
+    // RLS restricts visibility/update to the bakery owner, staff or an admin.
+    const { data: current, error: readErr } = await supabase
+      .from("orders")
+      .select("id,status,bakery_id,delivery_address,customer_name,customer_phone,delivery_notes,delivery_quote_id,paid_at")
+      .eq("id", data.order_id)
+      .single();
+    if (readErr || !current) throw new Error("Commande introuvable");
+
+    /* ---- Courier-lifecycle actions ---- */
+    if (data.action in VENDOR_DELIVERY_ACTIONS) {
+      const { applyDeliveryStatus } = await import("@/lib/delivery-ops.server");
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: delivery } = await supabaseAdmin
+        .from("deliveries")
+        .select("id,status")
+        .eq("order_id", data.order_id)
+        .maybeSingle();
+      if (!delivery) throw new Error("Aucune livraison pour cette commande — marquez d'abord « prête ».");
+      if (["delivered", "cancelled"].includes(delivery.status ?? "")) {
+        throw new Error("Cette livraison est déjà terminée.");
+      }
+      const next = VENDOR_DELIVERY_ACTIONS[data.action as keyof typeof VENDOR_DELIVERY_ACTIONS];
+      const result = await applyDeliveryStatus({
+        orderId: data.order_id,
+        deliveryId: delivery.id,
+        internalStatus: next,
+        eventType: `vendor.${data.action}`,
+        actorId: userId,
+        patch: next === "failed" ? { failure_reason: data.reason ?? "signalé par le pâtissier" } : {},
+      });
+      return { status: result.orderStatus ?? current.status, delivery_status: next, dispatched: false };
+    }
+
+    /* ---- Order-lifecycle actions ---- */
+    const rule = VENDOR_ORDER_ACTIONS[data.action as keyof typeof VENDOR_ORDER_ACTIONS];
+    if (!(rule.from as readonly string[]).includes(current.status)) {
+      throw new Error(`Action impossible depuis l'état « ${current.status} ».`);
+    }
+    if (data.action === "ready" && !current.paid_at) {
+      throw new Error("La commande doit être payée avant d'être prête pour ramassage.");
+    }
+
     const { data: updated, error } = await supabase
       .from("orders")
-      .update({ status: next, ...(data.action === "reject" ? { cancelled_at: new Date().toISOString() } : {}) })
+      .update({
+        status: rule.next as never,
+        ...(data.action === "reject" ? { cancelled_at: new Date().toISOString() } : {}),
+      })
       .eq("id", data.order_id)
       .select("id,status,bakery_id,delivery_address,customer_name,customer_phone,delivery_notes,delivery_quote_id")
       .single();
     if (error || !updated) throw new Error(error?.message ?? "Mise à jour refusée");
 
+    await logDeliveryEvent(data.order_id, null, `vendor.${data.action}`, null, {
+      actor_id: userId,
+      to_status: updated.status,
+      reason: data.reason ?? null,
+    });
+
     if (data.action === "ready") {
-      // Attempts courier dispatch; stays a local "delivery_pending" row while the flag is off.
+      // Dispatch attempt — stays a local "delivery_pending" row while the flag is off.
       try {
         const result = await runCreateDelivery(updated as never, userId);
         return { status: updated.status, delivery: result.delivery, dispatched: result.dispatched };
@@ -353,6 +422,33 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
     }
     return { status: updated.status, delivery: null, dispatched: false };
   });
+
+/** Orders visible to the current vendor/admin, with their delivery state. */
+export const vendorListOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ bakery_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: orders, error } = await context.supabase
+      .from("orders")
+      .select("id,status,total_cents,created_at,customer_name,delivery_address,scheduled_for,paid_at")
+      .eq("bakery_id", data.bakery_id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error(error.message);
+
+    const ids = (orders ?? []).map((o) => o.id);
+    if (ids.length === 0) return { orders: [], deliveries: {} as Record<string, string> };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: deliveries } = await supabaseAdmin
+      .from("deliveries")
+      .select("order_id,status")
+      .in("order_id", ids);
+    const map: Record<string, string> = {};
+    for (const d of deliveries ?? []) map[d.order_id] = d.status ?? "";
+    return { orders: orders ?? [], deliveries: map };
+  });
+
 
 /* ------------------------------------------------------------------ */
 /* Tracking                                                             */
@@ -577,3 +673,182 @@ export const deliveryProviderStatus = createServerFn({ method: "GET" }).handler(
     webhook_configured: !!process.env["UBER_WEBHOOK_SECRET"],
   };
 });
+
+/* ------------------------------------------------------------------ */
+/* Authenticated order detail (owner / bakery / admin via RLS)          */
+/* ------------------------------------------------------------------ */
+
+export const getOrderDetail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ order_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    // RLS decides visibility: customer, bakery owner/staff, admin/support.
+    const { data: order, error } = await context.supabase
+      .from("orders")
+      .select("*")
+      .eq("id", data.order_id)
+      .maybeSingle();
+    if (error || !order) throw new Error("Commande introuvable");
+
+    const { data: items } = await context.supabase
+      .from("order_items")
+      .select("id,name_snapshot,variant_snapshot,unit_price_cents,quantity,message,product_id")
+      .eq("order_id", order.id);
+
+    const itemIds = (items ?? []).map((i) => i.id);
+    const { data: mods } = itemIds.length
+      ? await context.supabase
+          .from("order_item_modifiers")
+          .select("order_item_id,label_snapshot,unit_price_cents,quantity")
+          .in("order_item_id", itemIds)
+      : { data: [] as any[] };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data: bakery }, { data: delivery }, { data: payment }, { data: events }] = await Promise.all([
+      supabaseAdmin.from("bakeries").select("name,area,slug").eq("id", order.bakery_id).maybeSingle(),
+      supabaseAdmin
+        .from("deliveries")
+        .select("status,provider,is_test,tracking_url,courier_name,eta,fee_cents,failure_reason")
+        .eq("order_id", order.id)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("payments")
+        .select("status,amount_cents,receipt_url,payment_method_type,created_at")
+        .eq("order_id", order.id)
+        .order("created_at", { ascending: false })
+        .maybeSingle(),
+      supabaseAdmin
+        .from("order_events")
+        .select("id,event_type,from_status,to_status,created_at")
+        .eq("order_id", order.id)
+        .order("created_at", { ascending: true })
+        .limit(100),
+    ]);
+
+    return {
+      order: {
+        id: order.id,
+        short_ref: order.id.slice(0, 8).toUpperCase(),
+        status: order.status,
+        created_at: order.created_at,
+        scheduled_for: order.scheduled_for,
+        delivery_address: order.delivery_address,
+        delivery_notes: order.delivery_notes,
+        customer_name: order.customer_name,
+        customer_phone: order.customer_phone,
+        subtotal_cents: order.subtotal_cents,
+        delivery_fee_cents: order.delivery_fee_cents,
+        service_fee_cents: order.service_fee_cents,
+        tax_cents: order.tax_cents,
+        tip_cents: order.tip_cents,
+        discount_cents: order.discount_cents,
+        total_cents: order.total_cents,
+        currency: order.currency,
+        tracking_token: order.tracking_token,
+        bakery_id: order.bakery_id,
+      },
+      items: (items ?? []).map((i) => ({
+        ...i,
+        modifiers: (mods ?? []).filter((m: any) => m.order_item_id === i.id),
+      })),
+      bakery: bakery ?? null,
+      delivery: delivery ?? null,
+      payment: payment ?? null,
+      events: events ?? [],
+    };
+  });
+
+/* ------------------------------------------------------------------ */
+/* Admin delivery screens                                               */
+/* ------------------------------------------------------------------ */
+
+export const adminDeliveriesList = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z
+      .object({
+        status: z.string().max(40).nullable().optional(),
+        provider: z.string().max(40).nullable().optional(),
+        order_id: z.string().max(60).nullable().optional(),
+        since: z.string().datetime().nullable().optional(),
+      })
+      .parse(input ?? {}),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context as never);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { readUberCreds, uberDispatchEnabled } = await import("@/lib/delivery.server");
+
+    let q = supabaseAdmin
+      .from("deliveries")
+      .select(
+        "id,order_id,provider,is_test,status,tracking_url,courier_name,fee_cents,eta,created_at,failure_reason,uber_delivery_id,quote_id",
+      )
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (data.status) q = q.eq("status", data.status);
+    if (data.provider) q = q.eq("provider", data.provider);
+    if (data.since) q = q.gte("created_at", data.since);
+    if (data.order_id) q = q.ilike("order_id", `${data.order_id}%`);
+
+    const { data: deliveries, error } = await q;
+    if (error) throw new Error(error.message);
+
+    const ids = (deliveries ?? []).map((d) => d.order_id);
+    const { data: orders } = ids.length
+      ? await supabaseAdmin.from("orders").select("id,status,customer_name,total_cents").in("id", ids)
+      : { data: [] as any[] };
+
+    return {
+      deliveries: deliveries ?? [],
+      orders: orders ?? [],
+      integration: {
+        credentials_configured: !!readUberCreds(),
+        dispatch_enabled: uberDispatchEnabled(),
+        webhook_configured: !!process.env["UBER_WEBHOOK_SECRET"],
+      },
+    };
+  });
+
+export const adminDeliveryById = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ delivery_id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context as never);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: delivery } = await supabaseAdmin
+      .from("deliveries")
+      .select("*")
+      .eq("id", data.delivery_id)
+      .maybeSingle();
+    if (!delivery) throw new Error("Livraison introuvable");
+
+    const [{ data: order }, { data: events }, { data: quotes }, { data: bakery }] = await Promise.all([
+      supabaseAdmin.from("orders").select("*").eq("id", delivery.order_id).maybeSingle(),
+      supabaseAdmin
+        .from("delivery_events")
+        .select("*")
+        .eq("order_id", delivery.order_id)
+        .order("created_at", { ascending: true }),
+      supabaseAdmin
+        .from("delivery_quotes")
+        .select("*")
+        .eq("id", delivery.quote_id ?? "00000000-0000-0000-0000-000000000000")
+        .maybeSingle(),
+      supabaseAdmin.from("bakeries").select("name,pickup_address,area").eq("id", (await supabaseAdmin.from("orders").select("bakery_id").eq("id", delivery.order_id).maybeSingle()).data?.bakery_id ?? "00000000-0000-0000-0000-000000000000").maybeSingle(),
+    ]);
+
+    const { readUberCreds, uberDispatchEnabled } = await import("@/lib/delivery.server");
+    return {
+      delivery,
+      order: order ?? null,
+      bakery: bakery ?? null,
+      quote: quotes ?? null,
+      events: events ?? [],
+      integration: {
+        credentials_configured: !!readUberCreds(),
+        dispatch_enabled: uberDispatchEnabled(),
+        webhook_configured: !!process.env["UBER_WEBHOOK_SECRET"],
+      },
+    };
+  });

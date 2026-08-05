@@ -114,7 +114,9 @@ const CheckoutInput = z.object({
   tip_cents: z.number().int().min(0).max(50_000).default(0),
   items: z.array(LineInput).min(1).max(50),
   idempotency_key: z.string().min(8).max(80),
+  delivery_quote_id: z.string().uuid().nullable().optional(),
 });
+
 
 export const prepareCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -237,13 +239,32 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     if (subtotal <= 0) throw new Error("Empty cart");
 
     const pricing = await loadPricingConfig();
-    const delivery_fee_cents = pricing.deliveryFeeCents;
     const service_fee_cents = pricing.serviceFeeCents;
+
+    // Delivery fee comes from a server-issued quote when one is supplied.
+    // The client may only pass a quote id — never a price.
+    let delivery_fee_cents = pricing.deliveryFeeCents;
+    let quote_id: string | null = null;
+    if (data.delivery_quote_id) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: quote } = await supabaseAdmin
+        .from("delivery_quotes")
+        .select("id,user_id,bakery_id,fee_cents,expires_at,order_id")
+        .eq("id", data.delivery_quote_id)
+        .maybeSingle();
+      if (!quote) throw new Error("Estimation de livraison introuvable");
+      if (quote.user_id && quote.user_id !== userId) throw new Error("Estimation de livraison invalide");
+      if (quote.bakery_id && quote.bakery_id !== data.bakery_id) throw new Error("Estimation de livraison invalide");
+      if (Date.parse(quote.expires_at) <= Date.now()) throw new Error("QUOTE_EXPIRED");
+      delivery_fee_cents = quote.fee_cents;
+      quote_id = quote.id;
+    }
+
     const taxBase = subtotal + (pricing.taxAppliesToDelivery ? delivery_fee_cents : 0);
     const tax_cents = Math.round(taxBase * pricing.taxRate);
     const tip_cents = data.tip_cents;
     const total_cents = subtotal + delivery_fee_cents + service_fee_cents + tax_cents + tip_cents;
-    slog("checkout.priced", { user_id: userId, bakery_id: data.bakery_id, subtotal, tax_cents, total_cents, region: pricing.taxRegion, provider: pricing.deliveryProvider });
+    slog("checkout.priced", { user_id: userId, bakery_id: data.bakery_id, subtotal, tax_cents, total_cents, region: pricing.taxRegion, provider: pricing.deliveryProvider, quote_id });
 
     // Insert order
     const { data: order, error: oErr } = await supabase
@@ -265,10 +286,17 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         delivery_notes: data.delivery_notes ?? null,
         scheduled_for: data.scheduled_for ?? null,
         idempotency_key: data.idempotency_key,
+        delivery_quote_id: quote_id,
       })
       .select()
       .single();
     if (oErr || !order) throw new Error(oErr?.message ?? "Order creation failed");
+
+    if (quote_id) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("delivery_quotes").update({ order_id: order.id }).eq("id", quote_id);
+    }
+
 
     const { data: insertedItems, error: itemsErr } = await supabase
       .from("order_items")
@@ -304,6 +332,9 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         client_secret: null as string | null,
         status: order.status,
         stripe_configured: false,
+        delivery_fee_cents,
+        quote_id,
+        tracking_token: order.tracking_token as string,
       };
     }
 
@@ -369,5 +400,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       client_secret: intent.client_secret,
       status: order.status,
       stripe_configured: true,
+      delivery_fee_cents,
+      quote_id,
+      tracking_token: order.tracking_token as string,
     };
   });
