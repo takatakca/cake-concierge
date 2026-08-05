@@ -33,6 +33,7 @@ import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
 import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated.vendor'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
 import { Route as AdminSystemCheckoutTestRouteImport } from './routes/admin.system.checkout-test'
 import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated.admin.webhooks'
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
@@ -163,6 +164,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AdminSystemCheckoutTestRoute = AdminSystemCheckoutTestRouteImport.update({
   id: '/admin/system/checkout-test',
   path: '/admin/system/checkout-test',
@@ -252,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
@@ -273,7 +280,6 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
@@ -286,6 +292,7 @@ export interface FileRoutesByTo {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
@@ -323,6 +330,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/uber': typeof ApiPublicWebhooksUberRoute
@@ -360,6 +368,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/admin/system/checkout-test'
+    | '/admin/'
     | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/uber'
@@ -381,7 +390,6 @@ export interface FileRouteTypes {
     | '/signup'
     | '/zones'
     | '/account'
-    | '/admin'
     | '/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
@@ -394,6 +402,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/admin/system/checkout-test'
+    | '/admin'
     | '/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/uber'
@@ -430,6 +439,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/security'
     | '/_authenticated/admin/webhooks'
     | '/admin/system/checkout-test'
+    | '/_authenticated/admin/'
     | '/_authenticated/admin/orders/$orderId'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/uber'
@@ -628,6 +638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/admin/system/checkout-test': {
       id: '/admin/system/checkout-test'
       path: '/admin/system/checkout-test'
@@ -708,6 +725,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminRefundsRoute: typeof AuthenticatedAdminRefundsRoute
   AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
   AuthenticatedAdminWebhooksRoute: typeof AuthenticatedAdminWebhooksRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminOrdersOrderIdRoute: typeof AuthenticatedAdminOrdersOrderIdRoute
 }
 
@@ -718,6 +736,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminRefundsRoute: AuthenticatedAdminRefundsRoute,
   AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
   AuthenticatedAdminWebhooksRoute: AuthenticatedAdminWebhooksRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminOrdersOrderIdRoute: AuthenticatedAdminOrdersOrderIdRoute,
 }
 
