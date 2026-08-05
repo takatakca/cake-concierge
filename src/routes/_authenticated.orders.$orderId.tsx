@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getOrderDetail } from "@/lib/delivery.functions";
 import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
 import { useCart } from "@/store/cart";
-import { cakes } from "@/data/mock";
+import { cakes, bakeries, DEFAULT_BAKERY_ID } from "@/data/mock";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
   head: () => ({
