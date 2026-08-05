@@ -114,7 +114,9 @@ const CheckoutInput = z.object({
   tip_cents: z.number().int().min(0).max(50_000).default(0),
   items: z.array(LineInput).min(1).max(50),
   idempotency_key: z.string().min(8).max(80),
+  delivery_quote_id: z.string().uuid().nullable().optional(),
 });
+
 
 export const prepareCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
