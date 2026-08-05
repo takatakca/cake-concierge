@@ -400,5 +400,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       client_secret: intent.client_secret,
       status: order.status,
       stripe_configured: true,
+      delivery_fee_cents,
+      quote_id,
+      tracking_token: order.tracking_token as string,
     };
   });
