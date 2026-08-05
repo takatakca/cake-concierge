@@ -27,6 +27,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CakesIndexRouteImport } from './routes/cakes.index'
+import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as LoginPhoneRouteImport } from './routes/login.phone'
 import { Route as CakesSlugRouteImport } from './routes/cakes.$slug'
 import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
@@ -35,6 +36,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
 import { Route as AdminSystemCheckoutTestRouteImport } from './routes/admin.system.checkout-test'
+import { Route as AuthenticatedOrdersOrderIdRouteImport } from './routes/_authenticated.orders.$orderId'
 import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated.admin.webhooks'
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
 import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authenticated.admin.refunds'
@@ -136,6 +138,11 @@ const CakesIndexRoute = CakesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CakesRoute,
 } as any)
+const TrackTokenRoute = TrackTokenRouteImport.update({
+  id: '/track/$token',
+  path: '/track/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginPhoneRoute = LoginPhoneRouteImport.update({
   id: '/phone',
   path: '/phone',
@@ -176,6 +183,12 @@ const AdminSystemCheckoutTestRoute = AdminSystemCheckoutTestRouteImport.update({
   path: '/admin/system/checkout-test',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedOrdersOrderIdRoute =
+  AuthenticatedOrdersOrderIdRouteImport.update({
+    id: '/orders/$orderId',
+    path: '/orders/$orderId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminWebhooksRoute =
   AuthenticatedAdminWebhooksRouteImport.update({
     id: '/webhooks',
@@ -264,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
+  '/track/$token': typeof TrackTokenRoute
   '/cakes/': typeof CakesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
@@ -271,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
@@ -300,6 +315,7 @@ export interface FileRoutesByTo {
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
+  '/track/$token': typeof TrackTokenRoute
   '/cakes': typeof CakesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
@@ -307,6 +323,7 @@ export interface FileRoutesByTo {
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
@@ -340,6 +357,7 @@ export interface FileRoutesById {
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
   '/login/phone': typeof LoginPhoneRoute
+  '/track/$token': typeof TrackTokenRoute
   '/cakes/': typeof CakesIndexRoute
   '/_authenticated/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/_authenticated/admin/images': typeof AuthenticatedAdminImagesRoute
@@ -347,6 +365,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
+  '/_authenticated/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
   '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
@@ -380,6 +399,7 @@ export interface FileRouteTypes {
     | '/bakeries/$slug'
     | '/cakes/$slug'
     | '/login/phone'
+    | '/track/$token'
     | '/cakes/'
     | '/admin/disputes'
     | '/admin/images'
@@ -387,6 +407,7 @@ export interface FileRouteTypes {
     | '/admin/refunds'
     | '/admin/security'
     | '/admin/webhooks'
+    | '/orders/$orderId'
     | '/admin/system/checkout-test'
     | '/admin/'
     | '/admin/deliveries/$deliveryId'
@@ -416,6 +437,7 @@ export interface FileRouteTypes {
     | '/bakeries/$slug'
     | '/cakes/$slug'
     | '/login/phone'
+    | '/track/$token'
     | '/cakes'
     | '/admin/disputes'
     | '/admin/images'
@@ -423,6 +445,7 @@ export interface FileRouteTypes {
     | '/admin/refunds'
     | '/admin/security'
     | '/admin/webhooks'
+    | '/orders/$orderId'
     | '/admin/system/checkout-test'
     | '/admin'
     | '/admin/deliveries/$deliveryId'
@@ -455,6 +478,7 @@ export interface FileRouteTypes {
     | '/bakeries/$slug'
     | '/cakes/$slug'
     | '/login/phone'
+    | '/track/$token'
     | '/cakes/'
     | '/_authenticated/admin/disputes'
     | '/_authenticated/admin/images'
@@ -462,6 +486,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/refunds'
     | '/_authenticated/admin/security'
     | '/_authenticated/admin/webhooks'
+    | '/_authenticated/orders/$orderId'
     | '/admin/system/checkout-test'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/deliveries/$deliveryId'
@@ -489,6 +514,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   ZonesRoute: typeof ZonesRoute
+  TrackTokenRoute: typeof TrackTokenRoute
   AdminSystemCheckoutTestRoute: typeof AdminSystemCheckoutTestRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
   ApiPublicWebhooksUberRoute: typeof ApiPublicWebhooksUberRoute
@@ -622,6 +648,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CakesIndexRouteImport
       parentRoute: typeof CakesRoute
     }
+    '/track/$token': {
+      id: '/track/$token'
+      path: '/track/$token'
+      fullPath: '/track/$token'
+      preLoaderRoute: typeof TrackTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login/phone': {
       id: '/login/phone'
       path: '/phone'
@@ -677,6 +710,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/system/checkout-test'
       preLoaderRoute: typeof AdminSystemCheckoutTestRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/orders/$orderId': {
+      id: '/_authenticated/orders/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof AuthenticatedOrdersOrderIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/webhooks': {
       id: '/_authenticated/admin/webhooks'
@@ -793,12 +833,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedVendorRoute: typeof AuthenticatedVendorRoute
+  AuthenticatedOrdersOrderIdRoute: typeof AuthenticatedOrdersOrderIdRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedVendorRoute: AuthenticatedVendorRoute,
+  AuthenticatedOrdersOrderIdRoute: AuthenticatedOrdersOrderIdRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -857,6 +899,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   ZonesRoute: ZonesRoute,
+  TrackTokenRoute: TrackTokenRoute,
   AdminSystemCheckoutTestRoute: AdminSystemCheckoutTestRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
   ApiPublicWebhooksUberRoute: ApiPublicWebhooksUberRoute,
