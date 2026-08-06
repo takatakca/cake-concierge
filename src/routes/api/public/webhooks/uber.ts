@@ -148,7 +148,7 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
             await supabaseAdmin
               .from("webhook_events")
               .update({ status: "ignored", error: "no matching delivery for provider id" })
-              .eq("id", logged!.id);
+              .eq("id", auditId ?? "");
             slog("unmatched_delivery", { provider_delivery_id: providerDeliveryId });
             // 200 so the provider does not retry forever on unknown deliveries.
             return new Response(JSON.stringify({ ok: true, matched: false }), {
@@ -177,7 +177,7 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
             },
           });
 
-          await supabaseAdmin.from("webhook_events").update({ status: "processed" }).eq("id", logged!.id);
+          await supabaseAdmin.from("webhook_events").update({ status: "processed" }).eq("id", auditId ?? "");
           slog("processed", { event_id: eventId, order_id: delivery.order_id, status: internal });
           return new Response(JSON.stringify({ ok: true }), {
             status: 200,
@@ -186,7 +186,7 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
         } catch (e: any) {
           const message = String(e?.message ?? e).slice(0, 1000);
           slog("processing_error", { event_id: eventId, error: message });
-          await supabaseAdmin.from("webhook_events").update({ status: "failed", error: message }).eq("id", logged!.id);
+          await supabaseAdmin.from("webhook_events").update({ status: "failed", error: message }).eq("id", auditId ?? "");
           // 500 asks the provider to retry; idempotency makes the retry safe.
           return new Response("Processing error", { status: 500 });
         }
