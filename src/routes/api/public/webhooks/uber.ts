@@ -85,22 +85,25 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
         const eventId: string | null = evt?.id ?? evt?.event_id ?? null;
         const eventType: string | null = evt?.kind ?? evt?.event_type ?? evt?.status ?? "delivery.status";
 
-        // Idempotency — already-processed events return 200 without re-applying.
+        // Idempotency — an event we already settled returns 200 without re-applying.
         if (eventId) {
           const { data: prior } = await supabaseAdmin
             .from("webhook_events")
             .select("id,status")
             .eq("provider", "uber")
             .eq("event_id", eventId)
-            .maybeSingle();
-          if (prior?.status === "processed") {
-            slog("duplicate", { event_id: eventId });
+            .order("created_at", { ascending: false })
+            .limit(1);
+          const priorStatus = prior?.[0]?.status;
+          if (priorStatus === "processed" || priorStatus === "ignored") {
+            slog("duplicate", { event_id: eventId, prior_status: priorStatus });
             return new Response(JSON.stringify({ ok: true, duplicate: true }), {
               status: 200,
               headers: { "content-type": "application/json" },
             });
           }
         }
+
 
         const providerDeliveryId: string | null =
           evt?.delivery_id ?? evt?.data?.id ?? evt?.id ?? null;
@@ -114,7 +117,7 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
               .maybeSingle()
           : { data: null };
 
-        const { data: logged } = await supabaseAdmin
+        const { data: logged, error: logErr } = await supabaseAdmin
           .from("webhook_events")
           .insert({
             provider: "uber",
@@ -126,14 +129,26 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
             related_order_id: delivery?.order_id ?? null,
           })
           .select("id")
-          .single();
+          .maybeSingle();
+
+        // A unique-constraint collision here means a concurrent duplicate delivery
+        // of the same event — acknowledge it instead of retrying.
+        if (logErr && eventId) {
+          slog("duplicate_insert", { event_id: eventId, error: logErr.message });
+          return new Response(JSON.stringify({ ok: true, duplicate: true }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        const auditId = logged?.id ?? null;
+
 
         try {
           if (!delivery) {
             await supabaseAdmin
               .from("webhook_events")
               .update({ status: "ignored", error: "no matching delivery for provider id" })
-              .eq("id", logged!.id);
+              .eq("id", auditId ?? "");
             slog("unmatched_delivery", { provider_delivery_id: providerDeliveryId });
             // 200 so the provider does not retry forever on unknown deliveries.
             return new Response(JSON.stringify({ ok: true, matched: false }), {
@@ -162,7 +177,7 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
             },
           });
 
-          await supabaseAdmin.from("webhook_events").update({ status: "processed" }).eq("id", logged!.id);
+          await supabaseAdmin.from("webhook_events").update({ status: "processed" }).eq("id", auditId ?? "");
           slog("processed", { event_id: eventId, order_id: delivery.order_id, status: internal });
           return new Response(JSON.stringify({ ok: true }), {
             status: 200,
@@ -171,7 +186,7 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
         } catch (e: any) {
           const message = String(e?.message ?? e).slice(0, 1000);
           slog("processing_error", { event_id: eventId, error: message });
-          await supabaseAdmin.from("webhook_events").update({ status: "failed", error: message }).eq("id", logged!.id);
+          await supabaseAdmin.from("webhook_events").update({ status: "failed", error: message }).eq("id", auditId ?? "");
           // 500 asks the provider to retry; idempotency makes the retry safe.
           return new Response("Processing error", { status: 500 });
         }
