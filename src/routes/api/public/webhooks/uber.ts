@@ -85,22 +85,25 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
         const eventId: string | null = evt?.id ?? evt?.event_id ?? null;
         const eventType: string | null = evt?.kind ?? evt?.event_type ?? evt?.status ?? "delivery.status";
 
-        // Idempotency — already-processed events return 200 without re-applying.
+        // Idempotency — an event we already settled returns 200 without re-applying.
         if (eventId) {
           const { data: prior } = await supabaseAdmin
             .from("webhook_events")
             .select("id,status")
             .eq("provider", "uber")
             .eq("event_id", eventId)
-            .maybeSingle();
-          if (prior?.status === "processed") {
-            slog("duplicate", { event_id: eventId });
+            .order("created_at", { ascending: false })
+            .limit(1);
+          const priorStatus = prior?.[0]?.status;
+          if (priorStatus === "processed" || priorStatus === "ignored") {
+            slog("duplicate", { event_id: eventId, prior_status: priorStatus });
             return new Response(JSON.stringify({ ok: true, duplicate: true }), {
               status: 200,
               headers: { "content-type": "application/json" },
             });
           }
         }
+
 
         const providerDeliveryId: string | null =
           evt?.delivery_id ?? evt?.data?.id ?? evt?.id ?? null;
