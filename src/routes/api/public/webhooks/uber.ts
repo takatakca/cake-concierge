@@ -117,7 +117,7 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
               .maybeSingle()
           : { data: null };
 
-        const { data: logged } = await supabaseAdmin
+        const { data: logged, error: logErr } = await supabaseAdmin
           .from("webhook_events")
           .insert({
             provider: "uber",
@@ -129,7 +129,19 @@ export const Route = createFileRoute("/api/public/webhooks/uber")({
             related_order_id: delivery?.order_id ?? null,
           })
           .select("id")
-          .single();
+          .maybeSingle();
+
+        // A unique-constraint collision here means a concurrent duplicate delivery
+        // of the same event — acknowledge it instead of retrying.
+        if (logErr && eventId) {
+          slog("duplicate_insert", { event_id: eventId, error: logErr.message });
+          return new Response(JSON.stringify({ ok: true, duplicate: true }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        const auditId = logged?.id ?? null;
+
 
         try {
           if (!delivery) {
