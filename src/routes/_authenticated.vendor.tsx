@@ -1,34 +1,79 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { vendorListOrders, vendorUpdateOrder } from "@/lib/delivery.functions";
+import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
 
 export const Route = createFileRoute("/_authenticated/vendor")({
-  head: () => ({ meta: [{ title: "Espace pâtissier — Sucré" }] }),
+  head: () => ({
+    meta: [
+      { title: "Espace pâtissier — Sucré" },
+      { name: "description", content: "Gérez vos commandes, la préparation et la remise au coursier." },
+    ],
+  }),
   component: VendorPage,
 });
 
 type Bakery = { id: string; name: string; slug: string; area: string | null };
 type Order = {
   id: string; status: string; total_cents: number; created_at: string;
-  customer_name: string | null; delivery_address: string | null; scheduled_for: string | null;
+  customer_name: string | null; delivery_address: string | null; scheduled_for: string | null; paid_at: string | null;
 };
 
-const STATUSES = ["pending_payment","paid","accepted","preparing","ready_for_pickup","out_for_delivery","delivered","cancelled","refunded"] as const;
+type ActionKey =
+  | "accept" | "reject" | "preparing" | "ready"
+  | "courier_requested" | "courier_assigned" | "picked_up" | "delivered" | "failed";
+
+const ACTION_LABEL: Record<ActionKey, string> = {
+  accept: "Accepter",
+  reject: "Refuser",
+  preparing: "En préparation",
+  ready: "Prête pour ramassage",
+  courier_requested: "Coursier demandé",
+  courier_assigned: "Coursier assigné",
+  picked_up: "Récupérée par le coursier",
+  delivered: "Livrée",
+  failed: "Échec de livraison",
+};
+
+/** Client-side mirror of the server rules — the server remains the source of truth. */
+function availableActions(order: Order, deliveryStatus: string | undefined): ActionKey[] {
+  const s = order.status;
+  const actions: ActionKey[] = [];
+  if (["vendor_pending", "paid"].includes(s)) actions.push("accept", "reject");
+  if (s === "preparing") actions.push("preparing", "ready", "reject");
+  if (s === "vendor_pending") actions.push("preparing");
+  const finished = ["delivered", "cancelled"].includes(deliveryStatus ?? "");
+  if (deliveryStatus && !finished) {
+    if (["delivery_pending", "quote_received", "courier_requested"].includes(deliveryStatus)) actions.push("courier_requested");
+    if (["courier_requested", "courier_assigned", "courier_arriving"].includes(deliveryStatus)) actions.push("courier_assigned", "picked_up");
+    if (["picked_up", "in_transit"].includes(deliveryStatus)) actions.push("delivered");
+    actions.push("failed");
+  }
+  return Array.from(new Set(actions));
+}
 
 function VendorPage() {
   const { user, isVendor, isAdmin, loading } = useAuth();
+  const listOrders = useServerFn(vendorListOrders);
+  const updateOrder = useServerFn(vendorUpdateOrder);
   const [bakeries, setBakeries] = useState<Bakery[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [deliveries, setDeliveries] = useState<Record<string, string>>({});
   const [activeBakery, setActiveBakery] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    (async () => {
+    void (async () => {
       if (isAdmin) {
         const { data } = await supabase.from("bakeries").select("id,name,slug,area");
         setBakeries((data ?? []) as Bakery[]);
-        if (data && data.length > 0 && !activeBakery) setActiveBakery(data[0].id);
+        if (data && data.length > 0) setActiveBakery((prev) => prev ?? data[0].id);
         return;
       }
       const [owned, staff] = await Promise.all([
@@ -42,23 +87,43 @@ function VendorPage() {
       const merged = [...((owned.data ?? []) as Bakery[]), ...((staffBakeries ?? []) as Bakery[])];
       const dedup = Array.from(new Map(merged.map((b) => [b.id, b])).values());
       setBakeries(dedup);
-      if (dedup.length > 0 && !activeBakery) setActiveBakery(dedup[0].id);
+      if (dedup.length > 0) setActiveBakery((prev) => prev ?? dedup[0].id);
     })();
   }, [user, isAdmin]);
 
-  useEffect(() => {
+  const refresh = useCallback(async () => {
     if (!activeBakery) return;
-    supabase
-      .from("orders")
-      .select("id,status,total_cents,created_at,customer_name,delivery_address,scheduled_for")
-      .eq("bakery_id", activeBakery)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => setOrders((data ?? []) as Order[]));
-  }, [activeBakery]);
+    try {
+      const res = await listOrders({ data: { bakery_id: activeBakery } });
+      setOrders(res.orders as Order[]);
+      setDeliveries(res.deliveries as Record<string, string>);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }, [activeBakery, listOrders]);
 
-  const updateStatus = async (orderId: string, status: string) => {
-    await supabase.from("orders").update({ status: status as typeof STATUSES[number] }).eq("id", orderId);
-    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const run = async (orderId: string, action: ActionKey) => {
+    setBusy(`${orderId}:${action}`);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await updateOrder({ data: { order_id: orderId, action, reason: null } });
+      const r = res as { dispatched?: boolean; delivery?: unknown; error?: string };
+      if (action === "ready") {
+        setNotice(r.dispatched
+          ? "Coursier réel demandé auprès d'Uber Direct."
+          : "Livraison créée en mode local — le dispatch réel est désactivé (ENABLE_UBER_DIRECT=false).");
+      }
+      if (r.error) setError(r.error);
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
   };
 
   if (loading) return <div className="mx-auto max-w-6xl px-4 py-12">Chargement…</div>;
@@ -91,29 +156,60 @@ function VendorPage() {
             ))}
           </div>
 
-          <h2 className="mt-8 font-display text-xl">Commandes</h2>
+          {error && <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+          {notice && <p className="mt-4 rounded-xl border border-border bg-accent/40 p-3 text-sm">{notice}</p>}
+
+          <div className="mt-8 flex items-center justify-between">
+            <h2 className="font-display text-xl">Commandes</h2>
+            <button onClick={() => void refresh()} className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold">Rafraîchir</button>
+          </div>
+
           {orders.length === 0 ? (
             <p className="mt-4 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Aucune commande pour le moment.</p>
           ) : (
             <div className="mt-4 space-y-3">
-              {orders.map((o) => (
-                <div key={o.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="font-medium">#{o.id.slice(0, 8)} — {o.customer_name ?? "Client"}</p>
-                      <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("fr-CA")}</p>
-                      {o.delivery_address && <p className="mt-1 text-xs">{o.delivery_address}</p>}
-                      {o.scheduled_for && <p className="mt-1 text-xs text-primary">Pour le {new Date(o.scheduled_for).toLocaleString("fr-CA")}</p>}
+              {orders.map((o) => {
+                const dStatus = deliveries[o.id];
+                const actions = availableActions(o, dStatus);
+                return (
+                  <div key={o.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-medium">#{o.id.slice(0, 8).toUpperCase()} — {o.customer_name ?? "Client"}</p>
+                        <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("fr-CA")}</p>
+                        {o.delivery_address && <p className="mt-1 text-xs">{o.delivery_address}</p>}
+                        {o.scheduled_for && <p className="mt-1 text-xs text-primary">Pour le {new Date(o.scheduled_for).toLocaleString("fr-CA")}</p>}
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">{(o.total_cents / 100).toFixed(2)} CAD</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{orderStatusLabel(o.status)}</p>
+                        <p className="text-xs text-muted-foreground">Livraison : {deliveryStatusLabel(dStatus)}</p>
+                        {!o.paid_at && <p className="mt-1 text-xs text-destructive">Paiement non confirmé</p>}
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-semibold">{(o.total_cents / 100).toFixed(2)} CAD</p>
-                      <select value={o.status} onChange={(e) => updateStatus(o.id, e.target.value)} className="mt-2 rounded-lg border border-border bg-background px-2 py-1 text-xs">
-                        {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </div>
+
+                    {actions.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                        {actions.map((a) => (
+                          <button
+                            key={a}
+                            onClick={() => void run(o.id, a)}
+                            disabled={busy !== null || (a === "ready" && !o.paid_at)}
+                            title={a === "ready" && !o.paid_at ? "La commande doit être payée d'abord" : undefined}
+                            className={`rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-40 ${
+                              a === "reject" || a === "failed"
+                                ? "border border-destructive/40 text-destructive"
+                                : "bg-primary text-primary-foreground"
+                            }`}
+                          >
+                            {busy === `${o.id}:${a}` ? "…" : ACTION_LABEL[a]}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </>
