@@ -1,41 +1,90 @@
 import { Link } from "@tanstack/react-router";
+import { ShieldCheck, Truck, Store } from "lucide-react";
+
+const COLUMNS = [
+  {
+    title: "Commander",
+    links: [
+      { to: "/cakes", label: "Tous les produits" },
+      { to: "/cakes", label: "Gâteaux", search: { category: "gateaux-8" } },
+      { to: "/cakes", label: "Pâtisseries", search: { category: "patisseries" } },
+      { to: "/cakes", label: "Cupcakes", search: { category: "cupcakes" } },
+      { to: "/guides/livraison-le-jour-meme", label: "Livraison le jour même" },
+    ],
+  },
+  {
+    title: "Aide",
+    links: [
+      { to: "/how-it-works", label: "Comment ça marche" },
+      { to: "/suivi", label: "Suivre une commande" },
+      { to: "/faq", label: "FAQ" },
+      { to: "/guides", label: "Guides" },
+      { to: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    title: "Pâtisseries",
+    links: [
+      { to: "/for-bakeries", label: "Devenir partenaire" },
+      { to: "/login", label: "Connexion partenaire" },
+      { to: "/zones", label: "Zones de livraison" },
+    ],
+  },
+  {
+    title: "Entreprise",
+    links: [
+      { to: "/about", label: "Nous connaître" },
+      { to: "/faq", label: "Conditions" },
+      { to: "/faq", label: "Confidentialité" },
+      { to: "/faq", label: "Remboursements" },
+      { to: "/faq", label: "Accessibilité" },
+    ],
+  },
+] as const;
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-border/60 bg-secondary/40">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-4">
+    <footer className="mt-24 border-t border-border/60 bg-secondary/40 pb-20 sm:pb-0">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-6">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">S</span>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">S</span>
             <span className="font-display text-xl">Sucré<span className="text-primary">.</span></span>
           </div>
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
-            La marketplace de gâteaux artisanaux livrés le jour même par Uber Direct.
+            La marketplace de gâteaux artisanaux du Grand Montréal — commandez auprès de pâtisseries locales, suivez
+            votre livraison, ou passez en succursale.
           </p>
-        </div>
-        <div>
-          <h4 className="text-sm font-semibold">Boutique</h4>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/cakes" className="hover:text-foreground">Commander en ligne</Link></li>
-            <li><Link to="/bakeries" className="hover:text-foreground">Succursales</Link></li>
-            <li><Link to="/devis" className="hover:text-foreground">Obtenir un devis</Link></li>
-            <li><Link to="/zones" className="hover:text-foreground">Zones de livraison</Link></li>
+          <ul className="mt-4 space-y-1.5 text-xs text-muted-foreground">
+            <li className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> Paiement sécurisé</li>
+            <li className="flex items-center gap-2"><Truck className="h-3.5 w-3.5 text-primary" /> Suivi de livraison</li>
+            <li className="flex items-center gap-2"><Store className="h-3.5 w-3.5 text-primary" /> Pâtisseries locales</li>
           </ul>
         </div>
-        <div>
-          <h4 className="text-sm font-semibold">Entreprise</h4>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/about" className="hover:text-foreground">Nous connaître</Link></li>
-            <li><Link to="/for-bakeries" className="hover:text-foreground">Pour les pâtisseries</Link></li>
-            <li><Link to="/faq" className="hover:text-foreground">FAQ</Link></li>
-            <li><Link to="/contact" className="hover:text-foreground">Contact</Link></li>
-          </ul>
-        </div>
+
+        {COLUMNS.map((col) => (
+          <div key={col.title}>
+            <h4 className="text-sm font-semibold">{col.title}</h4>
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+              {col.links.map((l) => (
+                <li key={`${col.title}-${l.label}`}>
+                  <Link
+                    to={l.to}
+                    search={(l as { search?: Record<string, string> }).search ?? {}}
+                    className="hover:text-foreground"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
       <div className="border-t border-border/60">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} Sucré Marketplace</p>
-          <p>Livraison assurée par Uber Direct</p>
+          <p>Livraison assurée par Uber Direct · Frais et délais confirmés au paiement</p>
         </div>
       </div>
     </footer>
