@@ -102,6 +102,6 @@ export function Reveal({ children, delay = 0, className, y = 16 }: RevealProps) 
 }
 
 /** Stagger helper for lists. */
-export function stagger(index: number, step = MOTION.stagger) {
+export function stagger(index: number, step: number = MOTION.stagger) {
   return index * step;
 }
