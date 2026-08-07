@@ -1,106 +1,232 @@
-import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Menu, X, User } from "lucide-react";
-import { useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  ShoppingBag,
+  Menu,
+  X,
+  User,
+  MapPin,
+  Search,
+  Truck,
+  Home,
+  Cake,
+  LifeBuoy,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/store/cart";
 import { useAuth } from "@/hooks/use-auth";
+import { usePrefersReducedMotion } from "@/lib/motion";
+import { readDeliveryAddress } from "@/lib/delivery-address";
 
 const nav = [
-  { to: "/", label: "Accueil" },
   { to: "/cakes", label: "Commander" },
-  { to: "/bakeries", label: "Succursales" },
-  { to: "/devis", label: "Obtenir un devis" },
-  { to: "/zones", label: "Zones de livraison" },
-  { to: "/faq", label: "FAQ" },
+  { to: "/bakeries", label: "Pâtisseries" },
+  { to: "/how-it-works", label: "Comment ça marche" },
+  { to: "/devis", label: "Gâteaux personnalisés" },
+  { to: "/guides", label: "Guides" },
 ] as const;
+
+const ANNOUNCEMENTS = [
+  "Livraison de gâteaux le jour même dans le Grand Montréal",
+  "Suivi du livreur en direct",
+  "Gâteaux personnalisés sur mesure",
+  "Cueillette en succursale disponible",
+];
+
+function AnnouncementBar() {
+  const reduced = usePrefersReducedMotion();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") setI((v) => (v + 1) % ANNOUNCEMENTS.length);
+    }, 4500);
+    return () => clearInterval(id);
+  }, [reduced]);
+  return (
+    <div className="bg-primary text-primary-foreground">
+      <div className="mx-auto flex h-9 max-w-7xl items-center justify-center px-4">
+        <p key={i} className="truncate text-center text-[12px] font-medium animate-fade-in" aria-live="polite">
+          {reduced ? ANNOUNCEMENTS[0] : ANNOUNCEMENTS[i]}
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export function SiteHeader() {
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
   const { user } = useAuth();
   const [mobile, setMobile] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [address, setAddress] = useState<string | null>(null);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const overHero = pathname === "/";
   const count = lines.reduce((n, l) => n + l.qty, 0);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setAddress(readDeliveryAddress()?.label ?? null);
+    const sync = () => setAddress(readDeliveryAddress()?.label ?? null);
+    window.addEventListener("sucre:address", sync);
+    return () => window.removeEventListener("sucre:address", sync);
+  }, [pathname]);
+
+  const solid = scrolled || !overHero || mobile;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">S</span>
-          <span className="font-display text-xl tracking-tight">Sucré<span className="text-primary">.</span></span>
-        </Link>
-
-        <nav className="hidden items-center gap-6 lg:flex">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="text-sm text-muted-foreground transition hover:text-foreground"
-              activeProps={{ className: "text-foreground font-medium" }}
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <Link
-            to="/cakes"
-            className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:inline-flex"
-          >
-            Commander en ligne
-          </Link>
-          <Link
-            to={user ? "/account" : "/login"}
-            className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium sm:inline-flex"
-            aria-label={user ? "Mon compte" : "Se connecter"}
-          >
-            <User className="h-4 w-4" />
-            <span className="hidden md:inline">{user ? "Compte" : "Connexion"}</span>
-          </Link>
-          <button
-            onClick={() => setOpen(true)}
-            className="relative inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium transition hover:shadow-card"
-            aria-label="Ouvrir le panier"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            {count > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
-                {count}
+    <>
+      <div className="sticky top-0 z-40">
+        <AnnouncementBar />
+        <header
+          className={
+            "border-b transition-colors duration-300 " +
+            (solid
+              ? "border-border/60 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75"
+              : "border-transparent bg-transparent")
+          }
+        >
+          <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4">
+            <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label="Sucré, accueil">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">
+                S
               </span>
-            )}
-          </button>
-          <button
-            className="rounded-full border border-border bg-card p-2 lg:hidden"
-            onClick={() => setMobile((v) => !v)}
-            aria-label="Menu"
-          >
-            {mobile ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
+              <span className="hidden font-display text-xl tracking-tight sm:inline">
+                Sucré<span className="text-primary">.</span>
+              </span>
+            </Link>
+
+            <div className="flex min-w-0 items-center justify-center gap-2">
+              <Link
+                to="/cakes"
+                className="hidden max-w-[220px] items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-2 text-xs text-muted-foreground transition hover:text-foreground xl:inline-flex"
+              >
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span className="truncate">{address ?? "Adresse de livraison"}</span>
+              </Link>
+              <nav className="hidden items-center gap-5 lg:flex">
+                {nav.map((n) => (
+                  <Link
+                    key={n.to}
+                    to={n.to}
+                    className="whitespace-nowrap text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
+                    activeProps={{ className: "text-foreground font-medium" }}
+                  >
+                    {n.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                to="/cakes"
+                className="hidden rounded-full border border-border bg-card p-2 text-muted-foreground transition hover:text-foreground md:inline-flex"
+                aria-label="Rechercher un produit"
+              >
+                <Search className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/cakes"
+                className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:inline-flex"
+              >
+                Commander
+              </Link>
+              <Link
+                to={user ? "/account" : "/login"}
+                className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium sm:inline-flex"
+                aria-label={user ? "Mon compte" : "Se connecter"}
+              >
+                <User className="h-4 w-4" />
+                <span className="hidden md:inline">{user ? "Compte" : "Connexion"}</span>
+              </Link>
+              <button
+                onClick={() => setOpen(true)}
+                className="relative inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium transition hover:shadow-card"
+                aria-label={`Ouvrir le panier${count ? ` (${count} article${count > 1 ? "s" : ""})` : ""}`}
+              >
+                <ShoppingBag className="h-4 w-4" />
+                {count > 0 && (
+                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                    {count}
+                  </span>
+                )}
+              </button>
+              <button
+                className="rounded-full border border-border bg-card p-2 lg:hidden"
+                onClick={() => setMobile((v) => !v)}
+                aria-expanded={mobile}
+                aria-label="Menu"
+              >
+                {mobile ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {mobile && (
+            <div className="border-t border-border/60 bg-background lg:hidden">
+              <nav className="mx-auto flex max-w-7xl flex-col p-4">
+                <Link to="/cakes" onClick={() => setMobile(false)} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm hover:bg-muted">
+                  <MapPin className="h-4 w-4 text-primary" /> {address ?? "Choisir une adresse de livraison"}
+                </Link>
+                {nav.map((n) => (
+                  <Link key={n.to} to={n.to} onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
+                    {n.label}
+                  </Link>
+                ))}
+                <Link to="/zones" onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
+                  Zones de livraison
+                </Link>
+                <Link to="/faq" onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
+                  FAQ
+                </Link>
+                <Link to="/contact" onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
+                  Contact
+                </Link>
+                <Link
+                  to={user ? "/account" : "/login"}
+                  onClick={() => setMobile(false)}
+                  className="mt-2 rounded-lg bg-primary px-3 py-3 text-center text-sm font-semibold text-primary-foreground"
+                >
+                  {user ? "Mon compte" : "Connexion"}
+                </Link>
+              </nav>
+            </div>
+          )}
+        </header>
       </div>
 
-      {mobile && (
-        <div className="border-t border-border/60 bg-background lg:hidden">
-          <nav className="mx-auto flex max-w-7xl flex-col p-4">
-            {nav.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                onClick={() => setMobile(false)}
-                className="rounded-lg px-3 py-3 text-sm hover:bg-muted"
-              >
-                {n.label}
-              </Link>
-            ))}
+      {/* Mobile sticky bottom navigation */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        aria-label="Navigation principale mobile"
+      >
+        <div className="grid grid-cols-4">
+          {[
+            { to: "/", label: "Accueil", Icon: Home },
+            { to: "/cakes", label: "Commander", Icon: Cake },
+            { to: "/suivi", label: "Suivi", Icon: Truck },
+            { to: "/faq", label: "Aide", Icon: LifeBuoy },
+          ].map(({ to, label, Icon }) => (
             <Link
-              to="/contact"
-              onClick={() => setMobile(false)}
-              className="rounded-lg px-3 py-3 text-sm hover:bg-muted"
+              key={to}
+              to={to}
+              activeOptions={{ exact: to === "/" }}
+              className="flex flex-col items-center gap-1 py-2 text-[11px] text-muted-foreground"
+              activeProps={{ className: "text-primary font-medium" }}
             >
-              Contact
+              <Icon className="h-4 w-4" />
+              {label}
             </Link>
-          </nav>
+          ))}
         </div>
-      )}
-    </header>
+      </nav>
+    </>
   );
 }
