@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZonesRouteImport } from './routes/zones'
+import { Route as SuiviRouteImport } from './routes/suivi'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LoginRouteImport } from './routes/login'
@@ -26,9 +27,14 @@ import { Route as BakeriesRouteImport } from './routes/bakeries'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as CakesIndexRouteImport } from './routes/cakes.index'
 import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as LoginPhoneRouteImport } from './routes/login.phone'
+import { Route as GuidesTaillesDeGateauxRouteImport } from './routes/guides.tailles-de-gateaux'
+import { Route as GuidesLivraisonLeJourMemeRouteImport } from './routes/guides.livraison-le-jour-meme'
+import { Route as GuidesGateauPersonnaliseRouteImport } from './routes/guides.gateau-personnalise'
+import { Route as GuidesConservationRouteImport } from './routes/guides.conservation'
 import { Route as CakesSlugRouteImport } from './routes/cakes.$slug'
 import { Route as BakeriesSlugRouteImport } from './routes/bakeries.$slug'
 import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated.vendor'
@@ -52,6 +58,11 @@ import { Route as AuthenticatedAdminDeliveriesDeliveryIdRouteImport } from './ro
 const ZonesRoute = ZonesRouteImport.update({
   id: '/zones',
   path: '/zones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuiviRoute = SuiviRouteImport.update({
+  id: '/suivi',
+  path: '/suivi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -133,6 +144,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CakesIndexRoute = CakesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -147,6 +163,28 @@ const LoginPhoneRoute = LoginPhoneRouteImport.update({
   id: '/phone',
   path: '/phone',
   getParentRoute: () => LoginRoute,
+} as any)
+const GuidesTaillesDeGateauxRoute = GuidesTaillesDeGateauxRouteImport.update({
+  id: '/guides/tailles-de-gateaux',
+  path: '/guides/tailles-de-gateaux',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesLivraisonLeJourMemeRoute =
+  GuidesLivraisonLeJourMemeRouteImport.update({
+    id: '/guides/livraison-le-jour-meme',
+    path: '/guides/livraison-le-jour-meme',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesGateauPersonnaliseRoute =
+  GuidesGateauPersonnaliseRouteImport.update({
+    id: '/guides/gateau-personnalise',
+    path: '/guides/gateau-personnalise',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesConservationRoute = GuidesConservationRouteImport.update({
+  id: '/guides/conservation',
+  path: '/guides/conservation',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CakesSlugRoute = CakesSlugRouteImport.update({
   id: '/$slug',
@@ -270,15 +308,21 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/suivi': typeof SuiviRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
+  '/guides/conservation': typeof GuidesConservationRoute
+  '/guides/gateau-personnalise': typeof GuidesGateauPersonnaliseRoute
+  '/guides/livraison-le-jour-meme': typeof GuidesLivraisonLeJourMemeRoute
+  '/guides/tailles-de-gateaux': typeof GuidesTaillesDeGateauxRoute
   '/login/phone': typeof LoginPhoneRoute
   '/track/$token': typeof TrackTokenRoute
   '/cakes/': typeof CakesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -309,14 +353,20 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/suivi': typeof SuiviRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
+  '/guides/conservation': typeof GuidesConservationRoute
+  '/guides/gateau-personnalise': typeof GuidesGateauPersonnaliseRoute
+  '/guides/livraison-le-jour-meme': typeof GuidesLivraisonLeJourMemeRoute
+  '/guides/tailles-de-gateaux': typeof GuidesTaillesDeGateauxRoute
   '/login/phone': typeof LoginPhoneRoute
   '/track/$token': typeof TrackTokenRoute
   '/cakes': typeof CakesIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -350,15 +400,21 @@ export interface FileRoutesById {
   '/login': typeof LoginRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/suivi': typeof SuiviRoute
   '/zones': typeof ZonesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/vendor': typeof AuthenticatedVendorRoute
   '/bakeries/$slug': typeof BakeriesSlugRoute
   '/cakes/$slug': typeof CakesSlugRoute
+  '/guides/conservation': typeof GuidesConservationRoute
+  '/guides/gateau-personnalise': typeof GuidesGateauPersonnaliseRoute
+  '/guides/livraison-le-jour-meme': typeof GuidesLivraisonLeJourMemeRoute
+  '/guides/tailles-de-gateaux': typeof GuidesTaillesDeGateauxRoute
   '/login/phone': typeof LoginPhoneRoute
   '/track/$token': typeof TrackTokenRoute
   '/cakes/': typeof CakesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/_authenticated/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/_authenticated/admin/images': typeof AuthenticatedAdminImagesRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -392,15 +448,21 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/suivi'
     | '/zones'
     | '/account'
     | '/admin'
     | '/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
+    | '/guides/conservation'
+    | '/guides/gateau-personnalise'
+    | '/guides/livraison-le-jour-meme'
+    | '/guides/tailles-de-gateaux'
     | '/login/phone'
     | '/track/$token'
     | '/cakes/'
+    | '/guides/'
     | '/admin/disputes'
     | '/admin/images'
     | '/admin/payments'
@@ -431,14 +493,20 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/suivi'
     | '/zones'
     | '/account'
     | '/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
+    | '/guides/conservation'
+    | '/guides/gateau-personnalise'
+    | '/guides/livraison-le-jour-meme'
+    | '/guides/tailles-de-gateaux'
     | '/login/phone'
     | '/track/$token'
     | '/cakes'
+    | '/guides'
     | '/admin/disputes'
     | '/admin/images'
     | '/admin/payments'
@@ -471,15 +539,21 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/signup'
+    | '/suivi'
     | '/zones'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/vendor'
     | '/bakeries/$slug'
     | '/cakes/$slug'
+    | '/guides/conservation'
+    | '/guides/gateau-personnalise'
+    | '/guides/livraison-le-jour-meme'
+    | '/guides/tailles-de-gateaux'
     | '/login/phone'
     | '/track/$token'
     | '/cakes/'
+    | '/guides/'
     | '/_authenticated/admin/disputes'
     | '/_authenticated/admin/images'
     | '/_authenticated/admin/payments'
@@ -513,8 +587,14 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  SuiviRoute: typeof SuiviRoute
   ZonesRoute: typeof ZonesRoute
+  GuidesConservationRoute: typeof GuidesConservationRoute
+  GuidesGateauPersonnaliseRoute: typeof GuidesGateauPersonnaliseRoute
+  GuidesLivraisonLeJourMemeRoute: typeof GuidesLivraisonLeJourMemeRoute
+  GuidesTaillesDeGateauxRoute: typeof GuidesTaillesDeGateauxRoute
   TrackTokenRoute: typeof TrackTokenRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   AdminSystemCheckoutTestRoute: typeof AdminSystemCheckoutTestRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
   ApiPublicWebhooksUberRoute: typeof ApiPublicWebhooksUberRoute
@@ -527,6 +607,13 @@ declare module '@tanstack/react-router' {
       path: '/zones'
       fullPath: '/zones'
       preLoaderRoute: typeof ZonesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suivi': {
+      id: '/suivi'
+      path: '/suivi'
+      fullPath: '/suivi'
+      preLoaderRoute: typeof SuiviRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -641,6 +728,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cakes/': {
       id: '/cakes/'
       path: '/'
@@ -661,6 +755,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/login/phone'
       preLoaderRoute: typeof LoginPhoneRouteImport
       parentRoute: typeof LoginRoute
+    }
+    '/guides/tailles-de-gateaux': {
+      id: '/guides/tailles-de-gateaux'
+      path: '/guides/tailles-de-gateaux'
+      fullPath: '/guides/tailles-de-gateaux'
+      preLoaderRoute: typeof GuidesTaillesDeGateauxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/livraison-le-jour-meme': {
+      id: '/guides/livraison-le-jour-meme'
+      path: '/guides/livraison-le-jour-meme'
+      fullPath: '/guides/livraison-le-jour-meme'
+      preLoaderRoute: typeof GuidesLivraisonLeJourMemeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/gateau-personnalise': {
+      id: '/guides/gateau-personnalise'
+      path: '/guides/gateau-personnalise'
+      fullPath: '/guides/gateau-personnalise'
+      preLoaderRoute: typeof GuidesGateauPersonnaliseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/conservation': {
+      id: '/guides/conservation'
+      path: '/guides/conservation'
+      fullPath: '/guides/conservation'
+      preLoaderRoute: typeof GuidesConservationRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/cakes/$slug': {
       id: '/cakes/$slug'
@@ -898,8 +1020,14 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  SuiviRoute: SuiviRoute,
   ZonesRoute: ZonesRoute,
+  GuidesConservationRoute: GuidesConservationRoute,
+  GuidesGateauPersonnaliseRoute: GuidesGateauPersonnaliseRoute,
+  GuidesLivraisonLeJourMemeRoute: GuidesLivraisonLeJourMemeRoute,
+  GuidesTaillesDeGateauxRoute: GuidesTaillesDeGateauxRoute,
   TrackTokenRoute: TrackTokenRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   AdminSystemCheckoutTestRoute: AdminSystemCheckoutTestRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
   ApiPublicWebhooksUberRoute: ApiPublicWebhooksUberRoute,
@@ -907,13 +1035,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
