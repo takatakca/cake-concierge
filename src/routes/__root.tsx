@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CartDrawer } from "@/components/site/CartDrawer";
+import { AssistanceMenu } from "@/components/site/AssistanceMenu";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -122,6 +123,8 @@ function RootComponent() {
         </main>
         <SiteFooter />
         <CartDrawer />
+        <AssistanceMenu />
+
       </div>
       <Toaster position="top-center" richColors closeButton />
     </QueryClientProvider>
