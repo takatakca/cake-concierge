@@ -13,7 +13,9 @@ import {
   VendorSection,
   TrustStrip,
 } from "@/components/home/Sections";
+import { HomeSearch } from "@/components/home/HomeSearch";
 import { Reveal } from "@/lib/motion";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,8 +52,10 @@ function Index() {
   return (
     <>
       <Hero />
+      <HomeSearch />
       <TrustStrip />
       <CategoryRail />
+
       <ProductRails />
       <OrderJourney />
       <TrackerPreview />

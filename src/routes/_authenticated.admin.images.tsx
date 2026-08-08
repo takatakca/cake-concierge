@@ -54,14 +54,40 @@ function AdminImagesPage() {
     })();
   }, [isAdmin]);
 
+  const [onlyMissing, setOnlyMissing] = useState(false);
+
+  // Catalogue visual completeness — computed only from real DB rows.
+  const stats = useMemo(() => {
+    const total = cakes.length;
+    let withImage = 0;
+    let onlyOne = 0;
+    let gallery = 0;
+    let missingAlt = 0;
+    let missingPrimary = 0;
+    for (const c of cakes) {
+      const list = imagesMap?.[c.slug] ?? [];
+      if (list.length === 0) continue;
+      withImage++;
+      if (list.length === 1) onlyOne++;
+      else gallery++;
+      if (list.some((i) => !i.alt_text || !i.alt_text.trim())) missingAlt++;
+      if (!list.some((i) => i.is_primary)) missingPrimary++;
+    }
+    return { total, withImage, missing: total - withImage, onlyOne, gallery, missingAlt, missingPrimary };
+  }, [imagesMap]);
+
   const filteredCakes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return cakes;
-    return cakes.filter((c) => c.name.toLowerCase().includes(q) || c.slug.includes(q));
-  }, [search]);
+    return cakes.filter((c) => {
+      if (onlyMissing && (imagesMap?.[c.slug]?.length ?? 0) > 0) return false;
+      if (!q) return true;
+      return c.name.toLowerCase().includes(q) || c.slug.includes(q);
+    });
+  }, [search, onlyMissing, imagesMap]);
 
   const selectedCake = cakes.find((c) => c.slug === selectedSlug);
   const images: ProductImage[] = imagesMap?.[selectedSlug] ?? [];
+
 
   if (loading) return <div className="mx-auto max-w-6xl px-4 py-12">Chargement…</div>;
   if (!isAdmin) {
@@ -260,6 +286,43 @@ function AdminImagesPage() {
       </details>
 
 
+      <section className="mb-6 rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-xl">Complétude visuelle du catalogue</h2>
+          <p className="text-sm font-semibold">
+            {stats.withImage} / {stats.total} produits complétés
+          </p>
+        </div>
+        <div
+          className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={stats.total}
+          aria-valuenow={stats.withImage}
+          aria-label="Progression des images produits"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-all"
+            style={{ width: `${stats.total ? (stats.withImage / stats.total) * 100 : 0}%` }}
+          />
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { k: "Avec image", v: stats.withImage },
+            { k: "Sans image", v: stats.missing },
+            { k: "Une seule image", v: stats.onlyOne },
+            { k: "Avec galerie", v: stats.gallery },
+            { k: "Texte alt manquant", v: stats.missingAlt },
+            { k: "Sans image principale", v: stats.missingPrimary },
+          ].map((s) => (
+            <div key={s.k} className="rounded-xl border border-border p-3">
+              <dt className="text-[11px] text-muted-foreground">{s.k}</dt>
+              <dd className="mt-0.5 text-lg font-semibold">{s.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <div className="grid gap-6 md:grid-cols-[280px_1fr]">
         <aside className="rounded-2xl border border-border bg-card p-3">
           <input
@@ -268,6 +331,11 @@ function AdminImagesPage() {
             placeholder="Rechercher un produit…"
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
           />
+          <label className="mt-2 flex items-center gap-2 px-1 text-xs text-muted-foreground">
+            <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
+            Afficher seulement les produits sans image
+          </label>
+
           <div className="mt-3 max-h-[70vh] space-y-1 overflow-y-auto">
             {filteredCakes.map((c) => {
               const count = imagesMap?.[c.slug]?.length ?? 0;

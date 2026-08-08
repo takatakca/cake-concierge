@@ -9,7 +9,7 @@ import {
   Truck,
   Home,
   Cake,
-  LifeBuoy,
+
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCart } from "@/store/cart";
@@ -126,12 +126,13 @@ export function SiteHeader() {
 
             <div className="flex shrink-0 items-center gap-2">
               <Link
-                to="/cakes"
+                to="/recherche"
                 className="hidden rounded-full border border-border bg-card p-2 text-muted-foreground transition hover:text-foreground md:inline-flex"
-                aria-label="Rechercher un produit"
+                aria-label="Recherche intelligente"
               >
                 <Search className="h-4 w-4" />
               </Link>
+
               <Link
                 to="/cakes"
                 className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:inline-flex"
@@ -210,10 +211,11 @@ export function SiteHeader() {
         <div className="grid grid-cols-4">
           {[
             { to: "/", label: "Accueil", Icon: Home },
+            { to: "/recherche", label: "Recherche", Icon: Search },
             { to: "/cakes", label: "Commander", Icon: Cake },
             { to: "/suivi", label: "Suivi", Icon: Truck },
-            { to: "/faq", label: "Aide", Icon: LifeBuoy },
           ].map(({ to, label, Icon }) => (
+
             <Link
               key={to}
               to={to}
