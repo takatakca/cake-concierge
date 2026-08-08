@@ -9,7 +9,7 @@ import {
   Truck,
   Home,
   Cake,
-  LifeBuoy,
+
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCart } from "@/store/cart";

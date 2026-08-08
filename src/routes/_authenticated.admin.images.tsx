@@ -54,14 +54,40 @@ function AdminImagesPage() {
     })();
   }, [isAdmin]);
 
+  const [onlyMissing, setOnlyMissing] = useState(false);
+
+  // Catalogue visual completeness — computed only from real DB rows.
+  const stats = useMemo(() => {
+    const total = cakes.length;
+    let withImage = 0;
+    let onlyOne = 0;
+    let gallery = 0;
+    let missingAlt = 0;
+    let missingPrimary = 0;
+    for (const c of cakes) {
+      const list = imagesMap?.[c.slug] ?? [];
+      if (list.length === 0) continue;
+      withImage++;
+      if (list.length === 1) onlyOne++;
+      else gallery++;
+      if (list.some((i) => !i.alt_text || !i.alt_text.trim())) missingAlt++;
+      if (!list.some((i) => i.is_primary)) missingPrimary++;
+    }
+    return { total, withImage, missing: total - withImage, onlyOne, gallery, missingAlt, missingPrimary };
+  }, [imagesMap]);
+
   const filteredCakes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return cakes;
-    return cakes.filter((c) => c.name.toLowerCase().includes(q) || c.slug.includes(q));
-  }, [search]);
+    return cakes.filter((c) => {
+      if (onlyMissing && (imagesMap?.[c.slug]?.length ?? 0) > 0) return false;
+      if (!q) return true;
+      return c.name.toLowerCase().includes(q) || c.slug.includes(q);
+    });
+  }, [search, onlyMissing, imagesMap]);
 
   const selectedCake = cakes.find((c) => c.slug === selectedSlug);
   const images: ProductImage[] = imagesMap?.[selectedSlug] ?? [];
+
 
   if (loading) return <div className="mx-auto max-w-6xl px-4 py-12">Chargement…</div>;
   if (!isAdmin) {
