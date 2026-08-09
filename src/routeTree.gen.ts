@@ -19,6 +19,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ForBakeriesRouteImport } from './routes/for-bakeries'
+import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DevisRouteImport } from './routes/devis'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -105,6 +106,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const ForBakeriesRoute = ForBakeriesRouteImport.update({
   id: '/for-bakeries',
   path: '/for-bakeries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavorisRoute = FavorisRouteImport.update({
+  id: '/favoris',
+  path: '/favoris',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
+  '/favoris': typeof FavorisRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -361,6 +368,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
+  '/favoris': typeof FavorisRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -410,6 +418,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
+  '/favoris': typeof FavorisRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/devis'
     | '/faq'
+    | '/favoris'
     | '/for-bakeries'
     | '/forgot-password'
     | '/how-it-works'
@@ -507,6 +517,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/devis'
     | '/faq'
+    | '/favoris'
     | '/for-bakeries'
     | '/forgot-password'
     | '/how-it-works'
@@ -555,6 +566,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/devis'
     | '/faq'
+    | '/favoris'
     | '/for-bakeries'
     | '/forgot-password'
     | '/how-it-works'
@@ -605,6 +617,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DevisRoute: typeof DevisRoute
   FaqRoute: typeof FaqRoute
+  FavorisRoute: typeof FavorisRoute
   ForBakeriesRoute: typeof ForBakeriesRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -696,6 +709,13 @@ declare module '@tanstack/react-router' {
       path: '/for-bakeries'
       fullPath: '/for-bakeries'
       preLoaderRoute: typeof ForBakeriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoris': {
+      id: '/favoris'
+      path: '/favoris'
+      fullPath: '/favoris'
+      preLoaderRoute: typeof FavorisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -1054,6 +1074,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DevisRoute: DevisRoute,
   FaqRoute: FaqRoute,
+  FavorisRoute: FavorisRoute,
   ForBakeriesRoute: ForBakeriesRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   HowItWorksRoute: HowItWorksRoute,
