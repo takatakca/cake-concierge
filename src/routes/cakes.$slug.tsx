@@ -300,6 +300,35 @@ function ProductPage() {
           </ul>
         </div>
       </div>
+
+      <ProductRecommendations cake={cake} />
+    </div>
+  );
+}
+
+function ProductRecommendations({ cake }: { cake: Parameters<typeof similarProducts>[0] }) {
+  const similar = similarProducts(cake, 4);
+  const extras = complements(cake, 4);
+  if (similar.length === 0 && extras.length === 0) return null;
+  return (
+    <div className="mt-16 space-y-12">
+      {similar.length > 0 && (
+        <section>
+          <h2 className="font-display text-2xl">Vous aimerez aussi</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{similar[0].reason}</p>
+          <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {similar.map((r) => <CakeCard key={r.cake.slug} cake={r.cake} />)}
+          </div>
+        </section>
+      )}
+      {extras.length > 0 && (
+        <section>
+          <h2 className="font-display text-2xl">Parfait avec votre commande</h2>
+          <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {extras.map((r) => <CakeCard key={r.cake.slug} cake={r.cake} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
