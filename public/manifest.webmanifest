@@ -1,0 +1,16 @@
+{
+  "name": "Sucré — Livraison de gâteaux le jour même",
+  "short_name": "Sucré",
+  "description": "Gâteaux, pâtisseries et desserts frais livrés le jour même dans le Grand Montréal.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fdf8f2",
+  "theme_color": "#8f1d33",
+  "lang": "fr-CA",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
