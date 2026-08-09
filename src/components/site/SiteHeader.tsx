@@ -208,11 +208,12 @@ export function SiteHeader() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
         aria-label="Navigation principale mobile"
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {[
             { to: "/", label: "Accueil", Icon: Home },
             { to: "/recherche", label: "Recherche", Icon: Search },
             { to: "/cakes", label: "Commander", Icon: Cake },
+            { to: "/favoris", label: "Favoris", Icon: Heart },
             { to: "/suivi", label: "Suivi", Icon: Truck },
           ].map(({ to, label, Icon }) => (
 
