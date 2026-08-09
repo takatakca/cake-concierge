@@ -5,6 +5,10 @@ import { cakeImage, getBakery, getCake, PLACEHOLDER_IMAGE } from "@/data/mock";
 import { modifiersByGroup, type Modifier } from "@/data/modifiers";
 import { useCart, type CartModifier } from "@/store/cart";
 import { primaryImageFor, useProductImages, galleryFor } from "@/lib/product-images";
+import { similarProducts, complements } from "@/lib/recommendations";
+import { CakeCard } from "@/components/site/CakeCard";
+import { recordView } from "@/lib/recently-viewed";
+import { useEffect } from "react";
 
 const SITE_ORIGIN = "https://sweet-dash-now.lovable.app";
 
