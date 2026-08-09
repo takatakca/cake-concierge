@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZonesRouteImport } from './routes/zones'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as SuiviRouteImport } from './routes/suivi'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -59,6 +60,11 @@ import { Route as AuthenticatedAdminDeliveriesDeliveryIdRouteImport } from './ro
 const ZonesRoute = ZonesRouteImport.update({
   id: '/zones',
   path: '/zones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuiviRoute = SuiviRouteImport.update({
@@ -316,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
+  '/support': typeof SupportRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -362,6 +369,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
+  '/support': typeof SupportRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/vendor': typeof AuthenticatedVendorRoute
@@ -410,6 +418,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
+  '/support': typeof SupportRoute
   '/zones': typeof ZonesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -459,6 +468,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/suivi'
+    | '/support'
     | '/zones'
     | '/account'
     | '/admin'
@@ -505,6 +515,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/suivi'
+    | '/support'
     | '/zones'
     | '/account'
     | '/vendor'
@@ -552,6 +563,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/suivi'
+    | '/support'
     | '/zones'
     | '/_authenticated/account'
     | '/_authenticated/admin'
@@ -601,6 +613,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SuiviRoute: typeof SuiviRoute
+  SupportRoute: typeof SupportRoute
   ZonesRoute: typeof ZonesRoute
   GuidesConservationRoute: typeof GuidesConservationRoute
   GuidesGateauPersonnaliseRoute: typeof GuidesGateauPersonnaliseRoute
@@ -620,6 +633,13 @@ declare module '@tanstack/react-router' {
       path: '/zones'
       fullPath: '/zones'
       preLoaderRoute: typeof ZonesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/suivi': {
@@ -1042,6 +1062,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SuiviRoute: SuiviRoute,
+  SupportRoute: SupportRoute,
   ZonesRoute: ZonesRoute,
   GuidesConservationRoute: GuidesConservationRoute,
   GuidesGateauPersonnaliseRoute: GuidesGateauPersonnaliseRoute,
@@ -1056,13 +1077,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
