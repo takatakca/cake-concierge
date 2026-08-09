@@ -16,7 +16,7 @@ export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: st
       params={{ slug: cake.slug }}
       className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-soft"
     >
-      <div className="aspect-square overflow-hidden bg-muted">
+      <div className="relative aspect-square overflow-hidden bg-muted">
         <img
           src={src}
           alt={cake.name}
@@ -24,7 +24,14 @@ export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: st
           onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         />
+        <FavoriteButton slug={cake.slug} name={cake.name} className="absolute right-2 top-2 shadow-card" />
+        {cake.sameDay && (
+          <span className="absolute left-2 top-2 rounded-full bg-primary/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground shadow-card">
+            Aujourd'hui
+          </span>
+        )}
       </div>
+
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-display text-lg leading-tight">{cake.name}</h3>
         {bakery && <p className="mt-0.5 text-xs text-muted-foreground">{bakery.name}</p>}
