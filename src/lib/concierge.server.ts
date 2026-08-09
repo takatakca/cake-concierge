@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { cakes, cakePriceFor, bakeries } from "@/data/mock";
-import { COULIS, ACCESSORIES } from "@/data/modifiers";
+import { modifiers } from "@/data/modifiers";
 
 const ENDPOINT = "https://ai.gateway.lovable.dev/v1/responses";
 const MODEL = "openai/gpt-5.6-sol";
