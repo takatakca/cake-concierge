@@ -104,6 +104,11 @@ function ProductPage() {
   const { data: imagesMap } = useProductImages();
   const snapshotImage = primaryImageFor(imagesMap, cake.slug) ?? cakeImage(cake);
 
+  useEffect(() => {
+    recordView(cake.slug);
+    track("product_viewed", { slug: cake.slug });
+  }, [cake.slug]);
+
   const [variant, setVariant] = useState(cake.variants[0]);
   const [message, setMessage] = useState("");
   const [mods, setMods] = useState<ModSelection>({});
