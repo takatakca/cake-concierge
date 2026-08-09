@@ -115,6 +115,13 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "cv11";
+    /* Warm bakery ambience: soft light pools + a faint paper grain so no
+       surface reads as a flat, generated block of colour. */
+    background-image:
+      radial-gradient(60rem 32rem at 12% -8%, color-mix(in oklab, var(--accent) 55%, transparent), transparent 65%),
+      radial-gradient(48rem 28rem at 92% 6%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 60%),
+      radial-gradient(52rem 34rem at 50% 108%, color-mix(in oklab, var(--cream) 90%, transparent), transparent 60%);
+    background-attachment: fixed;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
@@ -122,3 +129,28 @@
     letter-spacing: -0.02em;
   }
 }
+
+@utility surface-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+@utility glow-warm {
+  background-image: radial-gradient(38rem 22rem at 20% 0%, color-mix(in oklab, var(--accent) 60%, transparent), transparent 70%);
+}
+
+@utility glow-berry {
+  background-image: radial-gradient(34rem 20rem at 85% 10%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%);
+}
+
+/* Editorial section band — keeps long pages from feeling like flat AI blocks. */
+@utility band-warm {
+  background-image:
+    radial-gradient(42rem 24rem at 10% 10%, color-mix(in oklab, var(--accent) 45%, transparent), transparent 65%),
+    linear-gradient(180deg, color-mix(in oklab, var(--cream) 70%, transparent), transparent);
+}
+
+@utility text-glow {
+  text-shadow: 0 1px 0 color-mix(in oklab, var(--background) 70%, transparent);
+}
+

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZonesRouteImport } from './routes/zones'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as SuiviRouteImport } from './routes/suivi'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -18,6 +19,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ForBakeriesRouteImport } from './routes/for-bakeries'
+import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DevisRouteImport } from './routes/devis'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -48,6 +50,7 @@ import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
 import { Route as AuthenticatedAdminRefundsRouteImport } from './routes/_authenticated.admin.refunds'
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated.admin.payments'
+import { Route as AuthenticatedAdminKnowledgeRouteImport } from './routes/_authenticated.admin.knowledge'
 import { Route as AuthenticatedAdminImagesRouteImport } from './routes/_authenticated.admin.images'
 import { Route as AuthenticatedAdminDisputesRouteImport } from './routes/_authenticated.admin.disputes'
 import { Route as AuthenticatedAdminDeliveriesIndexRouteImport } from './routes/_authenticated.admin.deliveries.index'
@@ -59,6 +62,11 @@ import { Route as AuthenticatedAdminDeliveriesDeliveryIdRouteImport } from './ro
 const ZonesRoute = ZonesRouteImport.update({
   id: '/zones',
   path: '/zones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuiviRoute = SuiviRouteImport.update({
@@ -99,6 +107,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const ForBakeriesRoute = ForBakeriesRouteImport.update({
   id: '/for-bakeries',
   path: '/for-bakeries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavorisRoute = FavorisRouteImport.update({
+  id: '/favoris',
+  path: '/favoris',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -257,6 +270,12 @@ const AuthenticatedAdminPaymentsRoute =
     path: '/payments',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminKnowledgeRoute =
+  AuthenticatedAdminKnowledgeRouteImport.update({
+    id: '/knowledge',
+    path: '/knowledge',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminImagesRoute =
   AuthenticatedAdminImagesRouteImport.update({
     id: '/images',
@@ -308,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
+  '/favoris': typeof FavorisRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -316,6 +336,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
+  '/support': typeof SupportRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -332,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/guides/': typeof GuidesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
+  '/admin/knowledge': typeof AuthenticatedAdminKnowledgeRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
@@ -354,6 +376,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
+  '/favoris': typeof FavorisRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -362,6 +385,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
+  '/support': typeof SupportRoute
   '/zones': typeof ZonesRoute
   '/account': typeof AuthenticatedAccountRoute
   '/vendor': typeof AuthenticatedVendorRoute
@@ -377,6 +401,7 @@ export interface FileRoutesByTo {
   '/guides': typeof GuidesIndexRoute
   '/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/admin/images': typeof AuthenticatedAdminImagesRoute
+  '/admin/knowledge': typeof AuthenticatedAdminKnowledgeRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
@@ -402,6 +427,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
+  '/favoris': typeof FavorisRoute
   '/for-bakeries': typeof ForBakeriesRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -410,6 +436,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
+  '/support': typeof SupportRoute
   '/zones': typeof ZonesRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -426,6 +453,7 @@ export interface FileRoutesById {
   '/guides/': typeof GuidesIndexRoute
   '/_authenticated/admin/disputes': typeof AuthenticatedAdminDisputesRoute
   '/_authenticated/admin/images': typeof AuthenticatedAdminImagesRoute
+  '/_authenticated/admin/knowledge': typeof AuthenticatedAdminKnowledgeRoute
   '/_authenticated/admin/payments': typeof AuthenticatedAdminPaymentsRoute
   '/_authenticated/admin/refunds': typeof AuthenticatedAdminRefundsRoute
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
@@ -451,6 +479,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/devis'
     | '/faq'
+    | '/favoris'
     | '/for-bakeries'
     | '/forgot-password'
     | '/how-it-works'
@@ -459,6 +488,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/suivi'
+    | '/support'
     | '/zones'
     | '/account'
     | '/admin'
@@ -475,6 +505,7 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/admin/disputes'
     | '/admin/images'
+    | '/admin/knowledge'
     | '/admin/payments'
     | '/admin/refunds'
     | '/admin/security'
@@ -497,6 +528,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/devis'
     | '/faq'
+    | '/favoris'
     | '/for-bakeries'
     | '/forgot-password'
     | '/how-it-works'
@@ -505,6 +537,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/suivi'
+    | '/support'
     | '/zones'
     | '/account'
     | '/vendor'
@@ -520,6 +553,7 @@ export interface FileRouteTypes {
     | '/guides'
     | '/admin/disputes'
     | '/admin/images'
+    | '/admin/knowledge'
     | '/admin/payments'
     | '/admin/refunds'
     | '/admin/security'
@@ -544,6 +578,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/devis'
     | '/faq'
+    | '/favoris'
     | '/for-bakeries'
     | '/forgot-password'
     | '/how-it-works'
@@ -552,6 +587,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/suivi'
+    | '/support'
     | '/zones'
     | '/_authenticated/account'
     | '/_authenticated/admin'
@@ -568,6 +604,7 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/_authenticated/admin/disputes'
     | '/_authenticated/admin/images'
+    | '/_authenticated/admin/knowledge'
     | '/_authenticated/admin/payments'
     | '/_authenticated/admin/refunds'
     | '/_authenticated/admin/security'
@@ -593,6 +630,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DevisRoute: typeof DevisRoute
   FaqRoute: typeof FaqRoute
+  FavorisRoute: typeof FavorisRoute
   ForBakeriesRoute: typeof ForBakeriesRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -601,6 +639,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SuiviRoute: typeof SuiviRoute
+  SupportRoute: typeof SupportRoute
   ZonesRoute: typeof ZonesRoute
   GuidesConservationRoute: typeof GuidesConservationRoute
   GuidesGateauPersonnaliseRoute: typeof GuidesGateauPersonnaliseRoute
@@ -620,6 +659,13 @@ declare module '@tanstack/react-router' {
       path: '/zones'
       fullPath: '/zones'
       preLoaderRoute: typeof ZonesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/suivi': {
@@ -676,6 +722,13 @@ declare module '@tanstack/react-router' {
       path: '/for-bakeries'
       fullPath: '/for-bakeries'
       preLoaderRoute: typeof ForBakeriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoris': {
+      id: '/favoris'
+      path: '/favoris'
+      fullPath: '/favoris'
+      preLoaderRoute: typeof FavorisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -888,6 +941,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPaymentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/knowledge': {
+      id: '/_authenticated/admin/knowledge'
+      path: '/knowledge'
+      fullPath: '/admin/knowledge'
+      preLoaderRoute: typeof AuthenticatedAdminKnowledgeRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/images': {
       id: '/_authenticated/admin/images'
       path: '/images'
@@ -943,6 +1003,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminDisputesRoute: typeof AuthenticatedAdminDisputesRoute
   AuthenticatedAdminImagesRoute: typeof AuthenticatedAdminImagesRoute
+  AuthenticatedAdminKnowledgeRoute: typeof AuthenticatedAdminKnowledgeRoute
   AuthenticatedAdminPaymentsRoute: typeof AuthenticatedAdminPaymentsRoute
   AuthenticatedAdminRefundsRoute: typeof AuthenticatedAdminRefundsRoute
   AuthenticatedAdminSecurityRoute: typeof AuthenticatedAdminSecurityRoute
@@ -956,6 +1017,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminDisputesRoute: AuthenticatedAdminDisputesRoute,
   AuthenticatedAdminImagesRoute: AuthenticatedAdminImagesRoute,
+  AuthenticatedAdminKnowledgeRoute: AuthenticatedAdminKnowledgeRoute,
   AuthenticatedAdminPaymentsRoute: AuthenticatedAdminPaymentsRoute,
   AuthenticatedAdminRefundsRoute: AuthenticatedAdminRefundsRoute,
   AuthenticatedAdminSecurityRoute: AuthenticatedAdminSecurityRoute,
@@ -1034,6 +1096,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DevisRoute: DevisRoute,
   FaqRoute: FaqRoute,
+  FavorisRoute: FavorisRoute,
   ForBakeriesRoute: ForBakeriesRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   HowItWorksRoute: HowItWorksRoute,
@@ -1042,6 +1105,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SuiviRoute: SuiviRoute,
+  SupportRoute: SupportRoute,
   ZonesRoute: ZonesRoute,
   GuidesConservationRoute: GuidesConservationRoute,
   GuidesGateauPersonnaliseRoute: GuidesGateauPersonnaliseRoute,

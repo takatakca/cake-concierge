@@ -5,6 +5,11 @@ import { cakeImage, getBakery, getCake, PLACEHOLDER_IMAGE } from "@/data/mock";
 import { modifiersByGroup, type Modifier } from "@/data/modifiers";
 import { useCart, type CartModifier } from "@/store/cart";
 import { primaryImageFor, useProductImages, galleryFor } from "@/lib/product-images";
+import { similarProducts, complements } from "@/lib/recommendations";
+import { CakeCard } from "@/components/site/CakeCard";
+import { recordView } from "@/lib/recently-viewed";
+import { useEffect } from "react";
+import { track } from "@/lib/analytics";
 
 const SITE_ORIGIN = "https://sweet-dash-now.lovable.app";
 
@@ -99,6 +104,11 @@ function ProductPage() {
   const add = useCart((s) => s.add);
   const { data: imagesMap } = useProductImages();
   const snapshotImage = primaryImageFor(imagesMap, cake.slug) ?? cakeImage(cake);
+
+  useEffect(() => {
+    recordView(cake.slug);
+    track("product_viewed", { slug: cake.slug });
+  }, [cake.slug]);
 
   const [variant, setVariant] = useState(cake.variants[0]);
   const [message, setMessage] = useState("");
@@ -300,6 +310,35 @@ function ProductPage() {
           </ul>
         </div>
       </div>
+
+      <ProductRecommendations cake={cake} />
+    </div>
+  );
+}
+
+function ProductRecommendations({ cake }: { cake: Parameters<typeof similarProducts>[0] }) {
+  const similar = similarProducts(cake, 4);
+  const extras = complements(cake, 4);
+  if (similar.length === 0 && extras.length === 0) return null;
+  return (
+    <div className="mt-16 space-y-12">
+      {similar.length > 0 && (
+        <section>
+          <h2 className="font-display text-2xl">Vous aimerez aussi</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{similar[0].reason}</p>
+          <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {similar.map((r) => <CakeCard key={r.cake.slug} cake={r.cake} />)}
+          </div>
+        </section>
+      )}
+      {extras.length > 0 && (
+        <section>
+          <h2 className="font-display text-2xl">Parfait avec votre commande</h2>
+          <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {extras.map((r) => <CakeCard key={r.cake.slug} cake={r.cake} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
