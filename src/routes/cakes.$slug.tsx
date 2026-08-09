@@ -9,6 +9,7 @@ import { similarProducts, complements } from "@/lib/recommendations";
 import { CakeCard } from "@/components/site/CakeCard";
 import { recordView } from "@/lib/recently-viewed";
 import { useEffect } from "react";
+import { track } from "@/lib/analytics";
 
 const SITE_ORIGIN = "https://sweet-dash-now.lovable.app";
 
