@@ -104,7 +104,7 @@ export async function askConcierge(question: string): Promise<ConciergeAnswer> {
       : "(aucun produit correspondant)",
     "",
     "### OPTIONS DISPONIBLES",
-    [...COULIS, ...ACCESSORIES].map((m) => `- ${m.label}: ${m.price.toFixed(2)} $`).join("\n"),
+    modifiers.map((m) => `- ${m.label}: ${m.price.toFixed(2)} $`).join("\n"),
     "",
     "### SUCCURSALES",
     bakeries.map((b) => `- ${b.name} (${b.area}), préparation ~${b.prepMins} min`).join("\n"),
