@@ -3,6 +3,7 @@ import { Clock } from "lucide-react";
 import type { Cake } from "@/data/mock";
 import { cakeImage, cakePriceFor, getBakery, PLACEHOLDER_IMAGE } from "@/data/mock";
 import { primaryImageFor, useProductImages } from "@/lib/product-images";
+import { FavoriteButton } from "@/components/site/FavoriteButton";
 
 export function CakeCard({ cake, categorySlug }: { cake: Cake; categorySlug?: string }) {
   const bakery = getBakery(cake.bakerySlug);
