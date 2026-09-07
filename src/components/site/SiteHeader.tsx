@@ -189,18 +189,7 @@ export function SiteHeader() {
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                 <span className="truncate">{address ?? "Adresse de livraison"}</span>
               </Link>
-              <nav className="hidden items-center gap-5 lg:flex">
-                {nav.map((n) => (
-                  <Link
-                    key={n.to}
-                    to={n.to}
-                    className="whitespace-nowrap text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
-                    activeProps={{ className: "text-foreground font-medium" }}
-                  >
-                    {n.label}
-                  </Link>
-                ))}
-              </nav>
+              <MegaNav />
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
