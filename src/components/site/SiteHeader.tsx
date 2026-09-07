@@ -26,6 +26,84 @@ const nav = [
   { to: "/guides", label: "Guides" },
 ] as const;
 
+type MegaLink = { label: string; hint?: string; to: string; search?: Record<string, string | number | boolean> };
+type Mega = { id: string; label: string; to: string; columns: { title: string; links: MegaLink[] }[] };
+
+const MEGA: Mega[] = [
+  {
+    id: "aujourdhui",
+    label: "Aujourd'hui",
+    to: "/cakes",
+    columns: [
+      {
+        title: "Livraison le jour même",
+        links: [
+          { label: "Tout ce qui part aujourd'hui", to: "/cakes", search: { sameDay: true } },
+          { label: "Chocolat", to: "/cakes", search: { sameDay: true, type: "chocolat" } },
+          { label: "Fruits", to: "/cakes", search: { sameDay: true, type: "fruits" } },
+          { label: "Cheesecakes", to: "/cakes", search: { sameDay: true, type: "fromage" } },
+        ],
+      },
+      {
+        title: "Par format",
+        links: [
+          { label: 'Gâteaux 6"', hint: "6 à 8 personnes", to: "/cakes", search: { category: "gateaux-6" } },
+          { label: 'Gâteaux 8"', hint: "10 à 12 personnes", to: "/cakes", search: { category: "gateaux-8" } },
+          { label: 'Gâteaux 10"', hint: "16 à 20 personnes", to: "/cakes", search: { category: "gateaux-10" } },
+        ],
+      },
+    ],
+  },
+  {
+    id: "occasions",
+    label: "Occasions",
+    to: "/cakes",
+    columns: [
+      {
+        title: "Célébrations",
+        links: [
+          { label: "Anniversaire", to: "/cakes", search: { q: "anniversaire" } },
+          { label: "Gâteaux des fêtes", to: "/cakes", search: { category: "gateaux-fetes" } },
+          { label: "Fête des Mères", to: "/cakes", search: { category: "fete-meres" } },
+          { label: "Fête des Pères", to: "/cakes", search: { category: "fete-peres" } },
+        ],
+      },
+      {
+        title: "Petits plaisirs",
+        links: [
+          { label: "Pâtisseries", to: "/cakes", search: { category: "patisseries" } },
+          { label: "Viennoiseries", to: "/cakes", search: { category: "viennoiseries" } },
+          { label: "Cupcakes", to: "/cakes", search: { category: "cupcakes" } },
+          { label: "Biscuits & Biscotti", to: "/cakes", search: { category: "biscuits-biscotti" } },
+        ],
+      },
+    ],
+  },
+  {
+    id: "patisseries",
+    label: "Pâtisseries",
+    to: "/bakeries",
+    columns: [
+      {
+        title: "Nos succursales",
+        links: [
+          { label: "Toutes les pâtisseries", to: "/bakeries" },
+          { label: "Comment ça marche", to: "/how-it-works" },
+          { label: "Zones de livraison", to: "/zones" },
+        ],
+      },
+      {
+        title: "Guides",
+        links: [
+          { label: "Tailles de gâteaux", to: "/guides/tailles-de-gateaux" },
+          { label: "Livraison le jour même", to: "/guides/livraison-le-jour-meme" },
+          { label: "Conservation", to: "/guides/conservation" },
+        ],
+      },
+    ],
+  },
+];
+
 const ANNOUNCEMENTS = [
   "Livraison de gâteaux le jour même dans le Grand Montréal",
   "Suivi du livreur en direct",
