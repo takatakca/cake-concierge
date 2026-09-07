@@ -26,6 +26,84 @@ const nav = [
   { to: "/guides", label: "Guides" },
 ] as const;
 
+type MegaLink = { label: string; hint?: string; to: string; search?: Record<string, string | number | boolean> };
+type Mega = { id: string; label: string; to: string; columns: { title: string; links: MegaLink[] }[] };
+
+const MEGA: Mega[] = [
+  {
+    id: "aujourdhui",
+    label: "Aujourd'hui",
+    to: "/cakes",
+    columns: [
+      {
+        title: "Livraison le jour même",
+        links: [
+          { label: "Tout ce qui part aujourd'hui", to: "/cakes", search: { sameDay: true } },
+          { label: "Chocolat", to: "/cakes", search: { sameDay: true, type: "chocolat" } },
+          { label: "Fruits", to: "/cakes", search: { sameDay: true, type: "fruits" } },
+          { label: "Cheesecakes", to: "/cakes", search: { sameDay: true, type: "fromage" } },
+        ],
+      },
+      {
+        title: "Par format",
+        links: [
+          { label: 'Gâteaux 6"', hint: "6 à 8 personnes", to: "/cakes", search: { category: "gateaux-6" } },
+          { label: 'Gâteaux 8"', hint: "10 à 12 personnes", to: "/cakes", search: { category: "gateaux-8" } },
+          { label: 'Gâteaux 10"', hint: "16 à 20 personnes", to: "/cakes", search: { category: "gateaux-10" } },
+        ],
+      },
+    ],
+  },
+  {
+    id: "occasions",
+    label: "Occasions",
+    to: "/cakes",
+    columns: [
+      {
+        title: "Célébrations",
+        links: [
+          { label: "Anniversaire", to: "/cakes", search: { q: "anniversaire" } },
+          { label: "Gâteaux des fêtes", to: "/cakes", search: { category: "gateaux-fetes" } },
+          { label: "Fête des Mères", to: "/cakes", search: { category: "fete-meres" } },
+          { label: "Fête des Pères", to: "/cakes", search: { category: "fete-peres" } },
+        ],
+      },
+      {
+        title: "Petits plaisirs",
+        links: [
+          { label: "Pâtisseries", to: "/cakes", search: { category: "patisseries" } },
+          { label: "Viennoiseries", to: "/cakes", search: { category: "viennoiseries" } },
+          { label: "Cupcakes", to: "/cakes", search: { category: "cupcakes" } },
+          { label: "Biscuits & Biscotti", to: "/cakes", search: { category: "biscuits-biscotti" } },
+        ],
+      },
+    ],
+  },
+  {
+    id: "patisseries",
+    label: "Pâtisseries",
+    to: "/bakeries",
+    columns: [
+      {
+        title: "Nos succursales",
+        links: [
+          { label: "Toutes les pâtisseries", to: "/bakeries" },
+          { label: "Comment ça marche", to: "/how-it-works" },
+          { label: "Zones de livraison", to: "/zones" },
+        ],
+      },
+      {
+        title: "Guides",
+        links: [
+          { label: "Tailles de gâteaux", to: "/guides/tailles-de-gateaux" },
+          { label: "Livraison le jour même", to: "/guides/livraison-le-jour-meme" },
+          { label: "Conservation", to: "/guides/conservation" },
+        ],
+      },
+    ],
+  },
+];
+
 const ANNOUNCEMENTS = [
   "Livraison de gâteaux le jour même dans le Grand Montréal",
   "Suivi du livreur en direct",
@@ -51,6 +129,74 @@ function AnnouncementBar() {
         </p>
       </div>
     </div>
+  );
+}
+
+/** Desktop navigation with hover/focus mega menus. Closes on Escape and blur. */
+function MegaNav() {
+  const [openId, setOpenId] = useState<string | null>(null);
+  return (
+    <nav
+      className="relative hidden items-center gap-5 lg:flex"
+      onMouseLeave={() => setOpenId(null)}
+      onKeyDown={(e) => { if (e.key === "Escape") setOpenId(null); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenId(null); }}
+      aria-label="Navigation principale"
+    >
+      {MEGA.map((m) => (
+        <div key={m.id} onMouseEnter={() => setOpenId(m.id)}>
+          <Link
+            to={m.to}
+            onFocus={() => setOpenId(m.id)}
+            aria-expanded={openId === m.id}
+            className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            activeProps={{ className: "text-foreground font-medium" }}
+          >
+            {m.label}
+          </Link>
+          {openId === m.id && (
+            <div className="absolute left-1/2 top-full z-50 w-[min(680px,90vw)] -translate-x-1/2 pt-4">
+              <div className="grid gap-6 rounded-2xl border border-border bg-card p-6 shadow-glow sm:grid-cols-2">
+                {m.columns.map((col) => (
+                  <div key={col.title}>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{col.title}</p>
+                    <ul className="mt-3 space-y-1">
+                      {col.links.map((l) => (
+                        <li key={l.label}>
+                          <Link
+                            to={l.to}
+                            search={l.search}
+                            onClick={() => setOpenId(null)}
+                            className="block rounded-lg px-2 py-2 text-sm transition hover:bg-muted"
+                          >
+                            {l.label}
+                            {l.hint && <span className="block text-xs text-muted-foreground">{l.hint}</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+      <Link
+        to="/devis"
+        className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground"
+        activeProps={{ className: "text-foreground font-medium" }}
+      >
+        Gâteau personnalisé
+      </Link>
+      <Link
+        to="/suivi"
+        className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground"
+        activeProps={{ className: "text-foreground font-medium" }}
+      >
+        Suivre
+      </Link>
+    </nav>
   );
 }
 
@@ -111,18 +257,7 @@ export function SiteHeader() {
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                 <span className="truncate">{address ?? "Adresse de livraison"}</span>
               </Link>
-              <nav className="hidden items-center gap-5 lg:flex">
-                {nav.map((n) => (
-                  <Link
-                    key={n.to}
-                    to={n.to}
-                    className="whitespace-nowrap text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded"
-                    activeProps={{ className: "text-foreground font-medium" }}
-                  >
-                    {n.label}
-                  </Link>
-                ))}
-              </nav>
+              <MegaNav />
             </div>
 
             <div className="flex shrink-0 items-center gap-2">

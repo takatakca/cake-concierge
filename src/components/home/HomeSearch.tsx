@@ -3,10 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { SmartSearchBar } from "@/components/search/SmartSearchBar";
 
 const CHIPS = [
-  "Gâteau chocolat pour 12 personnes",
-  "Cheesecake livré aujourd'hui",
-  "Quelque chose aux fraises sous 80 $",
-  "Cannolis",
+  "Chocolat",
+  "Pour 12 personnes",
+  "Aujourd'hui",
+  "Moins de 80 $",
+  "Anniversaire",
 ];
 
 /** Homepage entry point to the intelligent (and optionally vocal) search. */
@@ -20,7 +21,7 @@ export function HomeSearch() {
   };
   return (
     <section className="mx-auto max-w-3xl px-4 pt-10">
-      <h2 className="text-center font-display text-2xl sm:text-3xl">De quoi avez-vous envie aujourd'hui?</h2>
+      <h2 className="text-center font-display text-2xl sm:text-3xl">Qu'est-ce qui vous ferait plaisir?</h2>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Décrivez votre occasion, votre budget ou le nombre de personnes — nous cherchons dans le catalogue réel.
       </p>

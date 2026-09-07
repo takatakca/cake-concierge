@@ -14,6 +14,7 @@ import {
   TrustStrip,
 } from "@/components/home/Sections";
 import { HomeSearch } from "@/components/home/HomeSearch";
+import { NeedsNav } from "@/components/home/NeedsNav";
 import { Reveal } from "@/lib/motion";
 
 
@@ -54,6 +55,7 @@ function Index() {
       <Hero />
       <HomeSearch />
       <TrustStrip />
+      <NeedsNav />
       <CategoryRail />
 
       <ProductRails />
