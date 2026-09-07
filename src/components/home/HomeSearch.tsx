@@ -3,10 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { SmartSearchBar } from "@/components/search/SmartSearchBar";
 
 const CHIPS = [
-  "Gâteau chocolat pour 12 personnes",
-  "Cheesecake livré aujourd'hui",
-  "Quelque chose aux fraises sous 80 $",
-  "Cannolis",
+  "Chocolat",
+  "Pour 12 personnes",
+  "Aujourd'hui",
+  "Moins de 80 $",
+  "Anniversaire",
 ];
 
 /** Homepage entry point to the intelligent (and optionally vocal) search. */
