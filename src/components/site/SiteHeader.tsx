@@ -132,6 +132,74 @@ function AnnouncementBar() {
   );
 }
 
+/** Desktop navigation with hover/focus mega menus. Closes on Escape and blur. */
+function MegaNav() {
+  const [openId, setOpenId] = useState<string | null>(null);
+  return (
+    <nav
+      className="relative hidden items-center gap-5 lg:flex"
+      onMouseLeave={() => setOpenId(null)}
+      onKeyDown={(e) => { if (e.key === "Escape") setOpenId(null); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenId(null); }}
+      aria-label="Navigation principale"
+    >
+      {MEGA.map((m) => (
+        <div key={m.id} onMouseEnter={() => setOpenId(m.id)}>
+          <Link
+            to={m.to}
+            onFocus={() => setOpenId(m.id)}
+            aria-expanded={openId === m.id}
+            className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            activeProps={{ className: "text-foreground font-medium" }}
+          >
+            {m.label}
+          </Link>
+          {openId === m.id && (
+            <div className="absolute left-1/2 top-full z-50 w-[min(680px,90vw)] -translate-x-1/2 pt-4">
+              <div className="grid gap-6 rounded-2xl border border-border bg-card p-6 shadow-glow sm:grid-cols-2">
+                {m.columns.map((col) => (
+                  <div key={col.title}>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{col.title}</p>
+                    <ul className="mt-3 space-y-1">
+                      {col.links.map((l) => (
+                        <li key={l.label}>
+                          <Link
+                            to={l.to}
+                            search={l.search}
+                            onClick={() => setOpenId(null)}
+                            className="block rounded-lg px-2 py-2 text-sm transition hover:bg-muted"
+                          >
+                            {l.label}
+                            {l.hint && <span className="block text-xs text-muted-foreground">{l.hint}</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+      <Link
+        to="/devis"
+        className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground"
+        activeProps={{ className: "text-foreground font-medium" }}
+      >
+        Gâteau personnalisé
+      </Link>
+      <Link
+        to="/suivi"
+        className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground"
+        activeProps={{ className: "text-foreground font-medium" }}
+      >
+        Suivre
+      </Link>
+    </nav>
+  );
+}
+
 export function SiteHeader() {
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
