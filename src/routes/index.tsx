@@ -55,6 +55,7 @@ function Index() {
       <Hero />
       <HomeSearch />
       <TrustStrip />
+      <NeedsNav />
       <CategoryRail />
 
       <ProductRails />
