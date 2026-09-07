@@ -15,6 +15,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { AssistanceMenu } from "@/components/site/AssistanceMenu";
+import { QuickView } from "@/components/site/QuickView";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
