@@ -72,12 +72,12 @@ export function Hero() {
             Pâtisseries locales · Grand Montréal
           </span>
           <h1 className="mt-4 font-display text-[2.1rem] leading-[1.05] sm:text-5xl md:text-6xl">
-            Un gâteau pour aujourd'hui.
+            Le bon gâteau.
             <br />
-            <span className="italic text-primary">Livré aujourd'hui.</span>
+            <span className="italic text-primary">Au bon moment.</span>
           </h1>
           <p className="mt-5 max-w-md text-base text-muted-foreground">
-            Commandez auprès de pâtisseries locales, personnalisez votre gâteau et suivez votre livraison en direct.
+            Commandez auprès de pâtisseries locales, personnalisez votre gâteau et recevez-le le jour même.
           </p>
 
           <form
