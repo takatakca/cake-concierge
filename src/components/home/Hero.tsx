@@ -128,16 +128,20 @@ export function Hero() {
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <Link
+              to="/recherche"
+              search={{ q: "" }}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 active:scale-[0.99]"
+            >
+              <Search className="h-4 w-4" /> Trouver mon gâteau
+            </Link>
+            <Link
               to="/cakes"
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:shadow-card"
             >
               Commander maintenant <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/suivi" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold">
-              <Truck className="h-4 w-4" /> Suivre une commande
-            </Link>
-            <Link to="/devis" className="px-2 py-3 text-sm font-medium text-primary underline-offset-4 hover:underline">
-              Obtenir un devis personnalisé
+            <Link to="/suivi" className="inline-flex min-h-11 items-center gap-1.5 px-2 py-3 text-sm font-medium text-primary underline-offset-4 hover:underline">
+              <Truck className="h-4 w-4" /> Suivre ma commande
             </Link>
           </div>
         </div>
