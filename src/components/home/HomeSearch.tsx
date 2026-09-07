@@ -21,7 +21,7 @@ export function HomeSearch() {
   };
   return (
     <section className="mx-auto max-w-3xl px-4 pt-10">
-      <h2 className="text-center font-display text-2xl sm:text-3xl">De quoi avez-vous envie aujourd'hui?</h2>
+      <h2 className="text-center font-display text-2xl sm:text-3xl">Qu'est-ce qui vous ferait plaisir?</h2>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Décrivez votre occasion, votre budget ou le nombre de personnes — nous cherchons dans le catalogue réel.
       </p>
