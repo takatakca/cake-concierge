@@ -131,6 +131,7 @@ function RootComponent() {
         <SiteFooter />
         <CartDrawer />
         <AssistanceMenu />
+        <QuickView />
 
       </div>
       <Toaster position="top-center" richColors closeButton />
