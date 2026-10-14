@@ -26,8 +26,6 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Security regression tests
         run: bun test tests/
-      - name: TypeScript typecheck
-        run: bunx tsc --noEmit
       - name: Build
         run: bun run build
         env:
@@ -37,6 +35,8 @@ jobs:
           SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
+      - name: TypeScript typecheck
+        run: bunx tsc --noEmit
       - name: Upload build assets
         uses: actions/upload-artifact@v4
         with:
