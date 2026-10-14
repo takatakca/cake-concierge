@@ -27,6 +27,8 @@ The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_
 
 **Server-only secrets:** `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, optional Uber Direct credentials (`UBER_DIRECT_CUSTOMER_ID`, `UBER_DIRECT_CLIENT_ID`, `UBER_DIRECT_CLIENT_SECRET`). Inject through deployment platform, not repository files or build logs.
 
+**Live-payment release gate:** `INNTIME_ENABLE_LIVE_PAYMENTS=false` by default. A `sk_live_` or `rk_live_` Stripe secret cannot create/reopen a PaymentIntent until the hosting environment explicitly supplies `INNTIME_ENABLE_LIVE_PAYMENTS=true`. Even then, the server rejects unquoted deliveries, test Uber quotes and (for retries) quotes not bound to the current order. Do not toggle this flag until the real delivery operation, payments, refunds, signed webhooks and rollback are verified. `pk_test_` and `sk_test_` can be used for isolated test flows without this live-release flag.
+
 On the final server, verify Supabase Auth site/callback origins, webhook endpoints and RLS/migrations. Rotate any credential previously committed into `.env` history.
 
 ## Production prerequisites / rollback
