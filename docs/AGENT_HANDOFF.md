@@ -3,7 +3,7 @@
 **Last updated:** 2026-10-14
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
-**Latest code commit:** `bc1fc3b49953ce1387bedd34a5fe37ff13c718bc` (vendor authorization regression tests). **Latest worklog commit:** `dc67d46d9f06a6e6150b295cd004688c4282b7e7`. This handoff document is a subsequent commit; query GitHub HEAD for the final SHA.
+**Latest code commit:** `bc1fc3b49953ce1387bedd34a5fe37ff13c718bc` (vendor authorization regression tests). **Latest worklog commit:** `928240767b47cac8bea0f2b08c5fe9ea34ba2e1b`. This handoff document is a subsequent commit; query GitHub HEAD for the final SHA.
 
 ## Read first
 
@@ -15,7 +15,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 
 ## Currently in progress
 
-**Verified earlier CI:** run `38623051514` success for commit `42f1014d` (15 Bun tests, Vite build, strict TypeScript typecheck and artifacts). Run `38623664499` success for commit `ad01e13f` (vendor authorization guard, before the newest test addition). The **new vendor-authorization test** was added in code commit `bc1fc3b`; its run `38623758960` was still in progress at the last check. Verify run completion and any newer HEAD workflows. Cloudflare deploy remains skipped/disabled.
+**Verified earlier CI:** run `38623051514` success for commit `42f1014d` (15 Bun tests, Vite build, strict TypeScript typecheck and artifacts). Run `38623664499` success for commit `ad01e13f` (vendor authorization guard, before the newest test addition). The **new vendor-authorization test** was added in code commit `bc1fc3b`; run `38623758960` completed **success** with all 19 tests, build, TypeScript typecheck and artifact upload. Subsequent changes are documentation only; verify newer HEAD workflows. Cloudflare deploy remains skipped/disabled.
 
 ## Files changed in this session
 
@@ -53,7 +53,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 - **Last code task:** Ensure a customer with legitimate access to an order cannot act as a pâtissier or dispatch a courier.
 - **Server changes:** `src/lib/delivery.functions.ts` now checks verified bakery ownership or a platform admin role before `vendorListOrders`, `vendorUpdateOrder`, and `createDelivery`. Authorization happens before any Supabase service-role mutation or Uber API call.
 - **Reusable decision:** `src/lib/vendor-authorization.ts` exposes a fail-closed, testable decision. `tests/vendor-authorization.test.ts` covers owner, unrelated merchant, customer and admin behavior.
-- **Test state:** existing 15 regression tests and strict typecheck/build passed at CI 38623051514; newer vendor tests and build await full check on run 38623758960.
+- **Test state:** all **19 Bun regression tests**, build and strict TypeScript check passed on workflow **38623758960**, SHA **bc1fc3b49953ce1387bedd34a5fe37ff13c718bc**.
 - **Limitations:** real Supabase RLS/permissions and a real vendor/account pair have not been tested; the Supabase project linked to INNTIME remains unidentified. No live courier dispatch was executed.
 
 ## Verification actually performed
@@ -67,7 +67,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 
 ## Open risks / errors
 
-- Latest code revision `bc1fc3b` adds authorization-unit tests; its run `38623758960` was not complete at the last check. Latest fully verified vendor guard implementation was `ad01e13f` on successful run `38623664499`. Check current HEAD run; do not report production deployment without an HTTP version fingerprint.
+- Latest code revision `bc1fc3b` including vendor authorization-unit tests passed workflow `38623758960`. Later documentation commits may require their own CI validation. No production deployment has been verified.
 - Stripe event failure and recovery must be tested end-to-end with test credentials and a real isolated Supabase project; no live payment proven. A customer-owned payment recovery endpoint exists, but the actual provider/webhook callback flow is not yet exercised.
 - The webhook's audit-based duplicate gate avoids most replays but is not a distributed transactional lock; concurrency and crash-recovery hardening may still be needed.
 - Delivery quote claims after order creation may leave a cancelled audit order when another tab wins; this is intentional safety until one-transaction reservation is implemented.
@@ -86,7 +86,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 
 ## Exact next action
 
-1. Open https://github.com/takatakca/cake-concierge/actions, verify the latest HEAD run (code run `38623051514` was green; newer docs-only commits may have their own runs) and retrieve failure logs if needed.
+1. Open https://github.com/takatakca/cake-concierge/actions, verify the latest HEAD run (code run `38623758960` passed 19 tests, build and strict TypeScript; newer docs-only commits may have their own runs) and retrieve failure logs if needed.
 2. Fix any test/type/build failure and push a new commit.
 3. With the intended isolated Supabase project and Stripe test environment approved, validate a full Google login, existing-order PaymentIntent retry, signed payment success/failure/refund webhooks and correct RLS checks. Finish notification/vendor flow; update `docs/TASK_QUEUE.md` and `WORKLOG.md`.
 4. Identify production host/configuration without touching the live shop; enable deployment only when correct adapter, runtime credentials, backup and parity are validated.
