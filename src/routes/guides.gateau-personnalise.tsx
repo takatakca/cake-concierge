@@ -3,15 +3,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/guides/gateau-personnalise")({
   head: () => ({
     meta: [
-      { title: "Commander un gâteau personnalisé — guide | Sucré" },
+      { title: "Commander un gâteau personnalisé — guide | INNTIME" },
       { name: "description", content: "Comment décrire votre idée de gâteau sur mesure, recevoir une proposition et confirmer votre création avec nos pâtissiers." },
       { property: "og:title", content: "Commander un gâteau personnalisé" },
       { property: "og:description", content: "Décrivez votre idée, recevez une proposition, confirmez votre création." },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "https://sweet-dash-now.lovable.app/guides/gateau-personnalise" },
+      { property: "og:url", content: "https://inntime.ca/guides/gateau-personnalise" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://sweet-dash-now.lovable.app/guides/gateau-personnalise" }],
+    links: [{ rel: "canonical", href: "https://inntime.ca/guides/gateau-personnalise" }],
   }),
   component: Page,
 });
