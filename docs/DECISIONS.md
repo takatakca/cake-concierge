@@ -14,6 +14,8 @@
 - Never reseed production merchant products from demonstration data during checkout.
 - Remove unused server actions that trust client prices or can generate duplicate PaymentIntents; keep one server-authoritative checkout/payment preparation implementation.
 - Refund and dispute reconciliation resolves the original payment record from Stripe's charge or PaymentIntent IDs and checks update results.
+- Customer-only payment recovery reuses the original Stripe PaymentIntent (and `order:<id>` idempotency key when retrying interrupted setup) without trusting client prices or changing the order total.
+- Live `sk_live_`/`rk_live_` use requires explicit `INNTIME_ENABLE_LIVE_PAYMENTS=true`, a real courier quote, and strict order association for retries; demonstration quotes cannot authorize a live charge.
 
 ## 2026-10-14 — Release engineering
 
