@@ -30,6 +30,8 @@ The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_
 
 **Live-payment release gate:** `INNTIME_ENABLE_LIVE_PAYMENTS=false` by default. A `sk_live_` or `rk_live_` Stripe secret cannot create/reopen a PaymentIntent until the hosting environment explicitly supplies `INNTIME_ENABLE_LIVE_PAYMENTS=true`. Even then, the server rejects unquoted deliveries, test Uber quotes and (for retries) quotes not bound to the current order. Do not toggle this flag until the real delivery operation, payments, refunds, signed webhooks and rollback are verified. `pk_test_` and `sk_test_` can be used for isolated test flows without this live-release flag.
 
+For Google sign-in, enable the **Google OAuth provider** on the intended Supabase Auth project, register Google's authorized callback for the Supabase Auth endpoint, and allow the current production and staging application origins/return URLs in Supabase Auth Redirect URLs. Sign-in starts via `supabase.auth.signInWithOAuth({ provider: "google" })`, not the old Lovable OAuth broker. Verify a complete browser sign-in callback; source build alone does not prove the provider is configured.
+
 On the final server, verify Supabase Auth site/callback origins, webhook endpoints and RLS/migrations. Rotate any credential previously committed into `.env` history.
 
 ## Production prerequisites / rollback
