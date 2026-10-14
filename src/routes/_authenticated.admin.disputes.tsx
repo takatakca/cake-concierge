@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/admin/disputes")({
-  head: () => ({ meta: [{ title: "Litiges — Admin Sucré" }] }),
+  head: () => ({ meta: [{ title: "Litiges — Admin INNTIME" }] }),
   component: DisputesPage,
 });
 
