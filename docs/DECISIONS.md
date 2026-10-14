@@ -1,0 +1,27 @@
+# INNTIME.CA — Decision log
+
+## 2026-10-14 — Preserve existing code and live storefront
+
+- Use `takatakca/cake-concierge` / `main` as code source. Do not rebuild from scratch.
+- The live INNTIME storefront remains intact until target hosting, backups, payment flow and product parity are verified.
+- Do not presume Cloudflare, MochaHost, Contabo or Coolify is the current production destination.
+
+## 2026-10-14 — Money flow and safety
+
+- Server must calculate amounts and taxes; browser values are estimates.
+- Stripe signed webhook with order ID, PaymentIntent ID, exact captured amount and currency is authoritative for paid status. A PaymentIntent creation is not a payment.
+- Test keys first; no live fulfillment until payment and delivery integrations are proven.
+- Never reseed production merchant products from demonstration data during checkout.
+
+## 2026-10-14 — Release engineering
+
+- `main` is approved for non-destructive commits; force push is prohibited.
+- Use existing `bun.lock` and GitHub Actions Bun build (npm dependency resolution failed on original CI).
+- Allow Cloudflare deployment only when explicitly enabled and configured; a passing build does not establish DNS cutover.
+- `.env` is excluded from Git; previously tracked credential values must be rotated, not merely untracked.
+
+## Architectural boundaries
+
+- INNTIME retains its own customer-facing interface and brand.
+- If GROUPE TAKATAK shared identity is connected later, use strict per-tenant access, product entitlements and server-side validation; do not merge unrelated product dashboards.
+- The public shop currently advertises service terms distinct from the repository app. Treat those as unresolved business parity requirements, not approved replacements.
