@@ -3,10 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Sucré" },
-      { name: "description", content: "Contactez l'équipe Sucré : support client, partenariats, presse." },
-      { property: "og:title", content: "Contact — Sucré" },
-      { property: "og:description", content: "Joignez l'équipe Sucré." },
+      { title: "Contact — INNTIME" },
+      { name: "description", content: "Contactez l'équipe INNTIME : support client, partenariats, presse." },
+      { property: "og:title", content: "Contact — INNTIME" },
+      { property: "og:description", content: "Joignez l'équipe INNTIME." },
     ],
   }),
   component: () => (
