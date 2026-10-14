@@ -7,9 +7,9 @@ import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
 export const Route = createFileRoute("/track/$token")({
   head: () => ({
     meta: [
-      { title: "Suivi de votre gâteau — Sucré" },
+      { title: "Suivi de votre gâteau — INNTIME" },
       { name: "description", content: "Suivez en direct la préparation et la livraison de votre commande de gâteau." },
-      { property: "og:title", content: "Suivi de livraison — Sucré" },
+      { property: "og:title", content: "Suivi de livraison — INNTIME" },
       { property: "og:description", content: "Préparation, coursier et heure d'arrivée estimée en temps réel." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
