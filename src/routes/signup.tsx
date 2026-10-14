@@ -3,7 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
+import { getGoogleOAuthUrl, safeAccountRedirect } from "@/lib/google-oauth";
 import { logAuthEvent } from "@/lib/auth-log.functions";
 
 const searchSchema = z.object({
@@ -30,7 +30,7 @@ const signupSchema = z.object({
 function SignupPage() {
   const nav = useNavigate();
   const { redirect } = useSearch({ from: "/signup" });
-  const safeRedirect = redirect && redirect.startsWith("/") ? redirect : "/account";
+  const safeRedirect = safeAccountRedirect(redirect);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -40,23 +40,25 @@ function SignupPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const onGoogle = async () => {
+    if (googleLoading) return;
     setGoogleLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}${safeRedirect}`,
-    });
-    if (result.error) {
+    try {
+      const url = await getGoogleOAuthUrl(safeRedirect);
+      // Starting an OAuth redirect is NOT a successful login. The Supabase
+      // session must be established after the provider callback.
+      void logAuthEvent({
+        data: { event_type: "oauth.google.initiated", success: true },
+      }).catch(() => {});
+      window.location.assign(url);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      toast.error("Inscription Google indisponible", { description: message });
+      void logAuthEvent({
+        data: { event_type: "oauth.google.failed", success: false, metadata: { message } },
+      }).catch(() => {});
+    } finally {
       setGoogleLoading(false);
-      const msg = result.error.message || "";
-      const cancelled = /cancel|closed|popup/i.test(msg);
-      if (!cancelled) {
-        toast.error("Inscription Google échouée", { description: msg });
-        void logAuthEvent({ data: { event_type: "oauth.google.failed", success: false, metadata: { message: msg } } }).catch(() => {});
-      }
-      return;
     }
-    if (result.redirected) return;
-    void logAuthEvent({ data: { event_type: "oauth.google.success", success: true } }).catch(() => {});
-    nav({ to: safeRedirect });
   };
 
   const onSubmit = async (e: React.FormEvent) => {
