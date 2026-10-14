@@ -13,7 +13,7 @@ Update this list after every significant change. Mark a task complete only with 
 | P1 | Unstarted | Configure receipts, customer and vendor notifications (email/SMS) | Successful event-based deliveries, retries and delivery logs |
 | P1 | Unstarted | Verify Uber Direct dispatch and tracking with real test courier | Correct quote, dispatch, webhook, status, failure/refund cases |
 | P1 | Implemented; E2E pending | Customer-facing payment recovery and order confirmation UX | Authenticated existing-order retry using same idempotent Stripe intent, 10-second order polling; Stripe test card and webhook test still required |
-| P1 | Unstarted | Test tenant scoping and optional central TAKATAK Auth/entitlements integration | Merchant isolation checks and documented delegated identity model |
+| P1 | In progress | Test tenant scoping and optional central TAKATAK Auth/entitlements integration | Explicit bakery-owner/admin server guards added for vendor actions and delivery dispatch; full RLS/tenant tests and master TAKATAK identity remain outstanding |
 | P1 | In progress | Remove remaining Lovable-specific OAuth/runtime coupling safely | Login/signup now use native Supabase Google OAuth; Google provider callback setup and remaining Lovable Vite/storage dependencies not yet verified |
 | P2 | Unstarted | Accessibility, mobile, performance and full E2E browser regression | Release checklist and test results |
 | P0 | Blocked: production prerequisites | Deploy on approved adapter and verify live domain | Added `/api/public/health` with SHA; still requires HTTPS/host/DNS identification, rollback and actual order test |
