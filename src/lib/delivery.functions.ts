@@ -3,6 +3,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { hasBakeryOperatorPermission } from "@/lib/vendor-authorization";
 import { AddressSchema, CAKE_COURIER_INSTRUCTIONS, formatAddress } from "@/lib/delivery";
 
 const QUOTE_TTL_MINUTES = 10;
@@ -189,9 +190,11 @@ async function assertBakeryOperator(context: { supabase: any; userId: string }, 
       _roles: ["admin", "super_admin"],
     }),
   ]);
-  if (!bakeryResult.error && bakeryResult.data?.owner_id === context.userId) return;
-  if (!roleResult.error && roleResult.data === true) return;
-  throw new Error("Accès réservé au responsable de la pâtisserie.");
+  const ownerId = !bakeryResult.error ? bakeryResult.data?.owner_id : null;
+  const isAdmin = !roleResult.error && roleResult.data === true;
+  if (!hasBakeryOperatorPermission(ownerId, context.userId, isAdmin)) {
+    throw new Error("Accès réservé au responsable de la pâtisserie.");
+  }
 }
 
 export const createDelivery = createServerFn({ method: "POST" })
