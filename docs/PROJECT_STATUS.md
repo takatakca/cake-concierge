@@ -1,0 +1,29 @@
+# INNTIME.CA — Project status
+
+Updated 2026-10-14. Authoritative code: `takatakca/cake-concierge`, default branch `main`.
+Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits before proceeding.
+
+## Verified in GitHub
+
+- React 19 / TanStack Start / Vite 7 / TypeScript storefront with catalogue, cart, product detail and tracking pages.
+- Supabase clients, migrations, authenticated customer routes, vendor and operations dashboards.
+- Checkout recomputes prices server-side and provisions Stripe PaymentIntents; Stripe Payment Element is integrated in UI but needs configured keys and end-to-end testing.
+- Uber Direct quote and delivery lifecycle code exists. Configuration and real courier execution are NOT verified.
+- Webhook signature, timestamp, event audit, amount/currency/order/intent binding have been hardened; test suite is now wired into GitHub CI.
+- `.env` removed from branch history HEAD; secret rotation remains necessary because historical versions may contain credentials.
+- `.github/workflows/inntime.yml` builds with Bun on push; Cloudflare deploy is conditional on an explicitly configured target and credentials.
+- Prior to this session: workflow run 38611386943 passed on SHA `1471094f`. New security changes are undergoing CI verification.
+
+## Not verified / not finished
+
+- New GitHub application is not verified as serving https://inntime.ca.
+- Site content on the public domain remains the older INNTIME shop advertising one-hour delivery, Quebec-wide coverage, late hours and post-order payment.
+- The new app differs in delivery promise, fee model, product catalog and payment flow. Do not switch DNS without business parity and data migration approval.
+- No approved destination credentials, runtime secrets, production database linkage, transactional email/SMS setup or live payments have been verified.
+- Full live Stripe payment / signed webhook / recovery test, real delivery dispatch, vendor operations, and customer notification tests are outstanding.
+- Central TAKATAK identity and entitlement integration (if this vertical requires it) is not implemented and must retain tenant separation.
+- Missing guest checkout and missing demonstrated order history import from the live shop.
+
+## Release classification
+
+**Development / integration — not production cutover-ready.** A green GitHub build is a necessary check, not proof of payment readiness or live deployment. See `docs/TASK_QUEUE.md` for executable next steps and `docs/DEPLOYMENT.md` for deployment prerequisites.
