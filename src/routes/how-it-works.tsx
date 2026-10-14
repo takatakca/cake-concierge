@@ -3,15 +3,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "Comment ça marche — Sucré" },
-      { name: "description", content: "Comment fonctionne la livraison de gâteaux le jour même sur Sucré, de la commande au livreur." },
-      { property: "og:title", content: "Comment ça marche — Sucré" },
+      { title: "Comment ça marche — INNTIME" },
+      { name: "description", content: "Comment fonctionne la livraison de gâteaux le jour même sur INNTIME, de la commande au livreur." },
+      { property: "og:title", content: "Comment ça marche — INNTIME" },
       { property: "og:description", content: "Commander, personnaliser et recevoir votre gâteau le jour même via Uber Direct." },
     ],
   }),
   component: () => (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-display text-4xl">Comment Sucré fonctionne</h1>
+      <h1 className="font-display text-4xl">Comment INNTIME fonctionne</h1>
       <p className="mt-3 text-muted-foreground">
         Nous vous connectons aux meilleures pâtisseries locales et envoyons un livreur Uber dès que votre gâteau est prêt.
       </p>
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/how-it-works")({
           ["01", "Vous commandez un gâteau", "Choisissez parmi les pâtisseries locales, personnalisez format, saveur, garniture, message, et payez en ligne."],
           ["02", "La pâtisserie accepte", "Votre pâtisserie confirme la commande et commence la préparation. Vous voyez les statuts en direct."],
           ["03", "Devis de livraison", "Avant de payer, nous obtenons un devis Uber Direct en temps réel — vous voyez le coût exact et l'ETA."],
-          ["04", "Dispatch Uber Direct", "Quand le gâteau est prêt, Sucré réserve un livreur Uber, avec instructions de manipulation fragile."],
+          ["04", "Dispatch Uber Direct", "Quand le gâteau est prêt, INNTIME réserve un livreur Uber, avec instructions de manipulation fragile."],
           ["05", "Suivi en direct", "Suivez votre livreur en temps réel. Mises à jour par texto et courriel, preuve de livraison à l'arrivée."],
         ].map(([n, t, d]) => (
           <li key={n} className="flex gap-5 rounded-2xl border border-border bg-card p-5 shadow-card">
