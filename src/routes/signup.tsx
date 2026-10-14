@@ -14,8 +14,8 @@ export const Route = createFileRoute("/signup")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Créer un compte — Sucré" },
-      { name: "description", content: "Créez votre compte Sucré pour commander vos pâtisseries préférées." },
+      { title: "Créer un compte — INNTIME" },
+      { name: "description", content: "Créez votre compte INNTIME pour commander vos pâtisseries préférées." },
     ],
   }),
   component: SignupPage,
