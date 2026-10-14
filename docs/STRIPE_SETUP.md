@@ -1,3 +1,5 @@
+> **INNTIME migration note (2026-10-14):** This is a historical test-mode setup guide. The app can create PaymentIntents but does **not** yet collect or confirm payment in the checkout UI. Do not switch live payment fulfillment on until the end-to-end integration is completed, production secrets are configured on the actual host, and signed webhooks are verified. See [INNTIME_DEPLOYMENT.md](./INNTIME_DEPLOYMENT.md).
+
 # Stripe Integration Setup (Test Mode)
 
 ## Architecture
@@ -21,10 +23,10 @@
 
 ## Required Secrets
 
-To activate live PaymentIntents and webhooks, add the following via Lovable Cloud secrets:
+To activate live PaymentIntents and webhooks, add the following via your production hosting secret manager:
 
 1. **`STRIPE_SECRET_KEY`** — `sk_test_...` (use the **test** key for now). Found at https://dashboard.stripe.com/test/apikeys
-2. **`STRIPE_WEBHOOK_SECRET`** — `whsec_...`. After creating an endpoint pointing to `https://sweet-dash-now.lovable.app/api/public/webhooks/stripe` in the Stripe dashboard (Developers → Webhooks), copy the signing secret.
+2. **`STRIPE_WEBHOOK_SECRET`** — `whsec_...`. After creating an endpoint pointing to `https://inntime.ca/api/public/webhooks/stripe` in the Stripe dashboard (Developers → Webhooks), copy the signing secret.
 3. *(Later, for live)* **`STRIPE_PUBLISHABLE_KEY`** — only when wiring Stripe Elements client-side. Test publishable key is also `pk_test_...`.
 
 ### Recommended webhook events to subscribe to
