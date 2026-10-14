@@ -14,8 +14,8 @@ export const Route = createFileRoute("/login")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Connexion — Sucré" },
-      { name: "description", content: "Connectez-vous à votre compte Sucré avec Google, email, ou lien magique." },
+      { title: "Connexion — INNTIME" },
+      { name: "description", content: "Connectez-vous à votre compte INNTIME avec Google, email, ou lien magique." },
     ],
   }),
   component: LoginPage,
@@ -88,7 +88,7 @@ function LoginPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-14">
       <h1 className="font-display text-3xl">Connexion</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Accédez à votre compte Sucré.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Accédez à votre compte INNTIME.</p>
 
       <button
         onClick={onGoogle}
