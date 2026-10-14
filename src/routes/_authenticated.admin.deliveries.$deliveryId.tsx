@@ -7,7 +7,7 @@ import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
 export const Route = createFileRoute("/_authenticated/admin/deliveries/$deliveryId")({
   head: () => ({
     meta: [
-      { title: "Détail livraison — Admin Sucré" },
+      { title: "Détail livraison — Admin INNTIME" },
       { name: "description", content: "Détail opérationnel d'une livraison : ETA, évènements et charge utile fournisseur." },
     ],
   }),
