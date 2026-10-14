@@ -16,13 +16,13 @@ export const Route = createFileRoute("/recherche")({
   validateSearch: SearchParams,
   head: () => ({
     meta: [
-      { title: "Recherche intelligente de gâteaux | Sucré" },
+      { title: "Recherche intelligente de gâteaux | INNTIME" },
       {
         name: "description",
         content:
           "Décrivez ce que vous cherchez — saveur, nombre de personnes, budget, livraison aujourd'hui — et trouvez le bon gâteau dans notre catalogue réel.",
       },
-      { property: "og:title", content: "Recherche intelligente de gâteaux | Sucré" },
+      { property: "og:title", content: "Recherche intelligente de gâteaux | INNTIME" },
       { property: "og:description", content: "Trouvez le bon gâteau par saveur, portions, budget ou livraison le jour même." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
