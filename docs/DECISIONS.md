@@ -20,6 +20,7 @@
 - `main` is approved for non-destructive commits; force push is prohibited.
 - Use existing `bun.lock` and GitHub Actions Bun build (npm dependency resolution failed on original CI).
 - Allow Cloudflare deployment only when explicitly enabled and configured; a passing build does not establish DNS cutover.
+- Publish a non-sensitive SHA-bearing liveness response at `/api/public/health` for comparing the deployed release to GitHub; never mislabel it a DB/payment health certification.
 - `.env` is excluded from Git; previously tracked credential values must be rotated, not merely untracked.
 
 ## Architectural boundaries
