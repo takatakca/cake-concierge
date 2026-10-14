@@ -19,7 +19,7 @@ The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_
 3. `bun test tests/` (Stripe signature/payment ownership and live-payment release gates).
 4. `bun run build` (generates the TanStack Router route tree).
 5. `bunx tsc --noEmit` (strict TypeScript verification must follow route generation).
-5. Check GitHub Actions run conclusion, test logs and artifacts.
+6. Check GitHub Actions run conclusion, test logs and artifacts.
 6. On a deployed target, request `GET /api/public/health` and verify the `service=inntime`, `status=ok`, `check=liveness` and `version` fields; compare `version` with the expected GitHub SHA. This only tests HTTP liveness, not DB/payment readiness.
 
 ## Configuration and secrets
