@@ -5,9 +5,9 @@ import { bakeries } from "@/data/mock";
 export const Route = createFileRoute("/bakeries")({
   head: () => ({
     meta: [
-      { title: "Succursales — Sucré" },
+      { title: "Succursales — INNTIME" },
       { name: "description", content: "Nos succursales partenaires dans le Grand Montréal." },
-      { property: "og:title", content: "Succursales — Sucré" },
+      { property: "og:title", content: "Succursales — INNTIME" },
       { property: "og:description", content: "Trouvez la pâtisserie la plus proche." },
     ],
   }),
@@ -20,7 +20,7 @@ function BakeriesPage() {
       <p className="text-sm text-muted-foreground">Succursales</p>
       <h1 className="mt-1 font-display text-4xl">Nos pâtissiers, près de chez vous.</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Chaque succursale sur Sucré est sélectionnée pour la qualité, l'hygiène et la fiabilité de la préparation jour-même.
+        Chaque succursale sur INNTIME est sélectionnée pour la qualité, l'hygiène et la fiabilité de la préparation jour-même.
       </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
