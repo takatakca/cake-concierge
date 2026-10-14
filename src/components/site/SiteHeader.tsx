@@ -240,12 +240,12 @@ export function SiteHeader() {
           }
         >
           <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4">
-            <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label="Sucré, accueil">
+            <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label="INNTIME, accueil">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">
-                S
+                I
               </span>
               <span className="hidden font-display text-xl tracking-tight sm:inline">
-                Sucré<span className="text-primary">.</span>
+                INNTIME<span className="text-primary">.</span>
               </span>
             </Link>
 
