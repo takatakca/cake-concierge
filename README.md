@@ -1,0 +1,34 @@
+# INNTIME.CA — Cake concierge & delivery marketplace
+
+Production domain: https://inntime.ca · Main branch: `main`
+
+## Application
+
+Independent React 19 / TanStack Start / Vite / TypeScript application, with product catalog, cart, quote-based delivery, Supabase Auth and order data, Stripe server PaymentIntents/webhooks, courier lifecycle, merchant and admin pages. The app is in the process of being detached from its original Lovable scaffolding.
+
+**This GitHub application and the currently published `inntime.ca` storefront are not yet confirmed to share a deployment pipeline.** Never overwrite live hosting or the existing database without a backup and a verified rollback procedure.
+
+## Start development
+
+1. Install Node 22 and Bun.
+2. Copy `.env.example` to `.env` and supply your own public Supabase URL and publishable key. Store service role, Stripe and Uber secrets only on the trusted server; do not commit them.
+3. Run `bun install --frozen-lockfile`.
+4. Run `bun run dev`. Build via `bun run build`.
+
+## Deployment
+
+- `.github/workflows/inntime.yml` builds code pushed to `main`.
+- Cloudflare deployment is **off** until `INNTIME_DEPLOY_TARGET=cloudflare` and dedicated deployment credentials are configured. The app has a Cloudflare SSR adapter; a MochaHost or Coolify deployment requires a compatible runtime specification first.
+- Consult [deployment checklist](docs/INNTIME_DEPLOYMENT.md) for GitHub variables, secrets, DNS, database and the switch-over plan.
+
+## Current production constraints
+
+The app can create orders and Stripe PaymentIntents, but the payment UI does not capture funds yet. A created order is **not** a paid order. Checkout preserves the cart until verified payment completion is implemented. Real payment and dispatch must stay disabled pending live-mode verification.
+
+The marketing/catalog screens include demonstration data. Compare all product names, vendors, prices and operating promises with the actual INNTIME business before publishing the new storefront as the source of truth.
+
+## Further reading
+
+- [Agent instructions](AGENTS.md) and [work log](WORKLOG.md)
+- [Payments audit](docs/AUDIT_2026-06-02.md) and [Stripe setup](docs/STRIPE_SETUP.md)
+- [Phone OTP](docs/PHONE_OTP_SETUP.md)
