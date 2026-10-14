@@ -14,9 +14,9 @@ const FAQS = [
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — Sucré" },
+      { title: "FAQ — INNTIME" },
       { name: "description", content: "Réponses aux questions fréquentes : livraison, paiement, personnalisation, allergènes." },
-      { property: "og:title", content: "FAQ — Sucré" },
+      { property: "og:title", content: "FAQ — INNTIME" },
       { property: "og:description", content: "Tout ce que vous devez savoir avant de commander." },
     ],
   }),
