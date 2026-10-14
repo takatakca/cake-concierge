@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/account")({
-  head: () => ({ meta: [{ title: "Mon compte — Sucré" }, { name: "description", content: "Vos commandes et préférences." }] }),
+  head: () => ({ meta: [{ title: "Mon compte — INNTIME" }, { name: "description", content: "Vos commandes et préférences." }] }),
   component: AccountPage,
 });
 
