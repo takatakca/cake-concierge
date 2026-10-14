@@ -8,6 +8,8 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - React 19 / TanStack Start / Vite 7 / TypeScript storefront with catalogue, cart, product detail and tracking pages.
 - Supabase clients, migrations, authenticated customer routes, vendor and operations dashboards.
 - Checkout recomputes prices server-side and provisions Stripe PaymentIntents; Stripe Payment Element is integrated in UI but needs configured keys and end-to-end testing.
+- Customers can resume the original unpaid or declined payment directly from their authenticated order page. The server verifies ownership, immutable amount/currency, Stripe metadata and PaymentIntent ID before issuing the secret; no duplicated order is created.
+- New live-charge gate blocks production keys without `INNTIME_ENABLE_LIVE_PAYMENTS=true` and a real (non-demo) courier quote; quote/order association is also verified on resumed orders. Automated unit tests were added to CI.
 - Uber Direct quote and delivery lifecycle code exists. Configuration and real courier execution are NOT verified.
 - Webhook signature, timestamp, event audit, amount/currency/order/intent binding have been hardened; refund/dispute events now resolve the original payment instead of trusting missing metadata. The test suite is wired into GitHub CI.
 - Removed unused unsafe server functions `src/lib/orders.functions.ts` (client-supplied prices) and `src/lib/stripe.functions.ts` (duplicate non-idempotent PaymentIntent path). Checkout uses `prepareCheckout` as the sole payment preparation path.
