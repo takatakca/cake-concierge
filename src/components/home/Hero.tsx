@@ -14,7 +14,7 @@ type Status =
 
 const OPS = [
   { t: "Commande reçue", d: "Paiement confirmé", tone: "bg-accent text-accent-foreground" },
-  { t: "Pâtisserie en préparation", d: "Atelier Sucré", tone: "bg-secondary text-secondary-foreground" },
+  { t: "Pâtisserie en préparation", d: "INNTIME", tone: "bg-secondary text-secondary-foreground" },
   { t: "Livreur assigné", d: "Uber Direct", tone: "bg-card" },
   { t: "Livraison estimée", d: "dans 42 min", tone: "bg-card" },
 ];
