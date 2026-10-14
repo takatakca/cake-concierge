@@ -23,7 +23,7 @@ Independent React 19 / TanStack Start / Vite / TypeScript application, with prod
 
 ## Current production constraints
 
-The app can create orders and Stripe PaymentIntents, but the payment UI does not capture funds yet. A created order is **not** a paid order. Checkout preserves the cart until verified payment completion is implemented. Real payment and dispatch must stay disabled pending live-mode verification.
+The app can create orders and Stripe PaymentIntents and now includes a Stripe Payment Element UI gated behind a browser-safe publishable key. **This UI has not been verified in a live environment.** A created order is **not** a paid order: fulfillment requires webhook-confirmed settlement. Real payment and dispatch must remain disabled pending end-to-end validation and deployment configuration.
 
 The marketing/catalog screens include demonstration data. Compare all product names, vendors, prices and operating promises with the actual INNTIME business before publishing the new storefront as the source of truth.
 
