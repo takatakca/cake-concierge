@@ -26,7 +26,7 @@ export function assertPaymentMatchesOrder(
   if (!payment.id || payment.id !== order.stripe_payment_intent_id)
     throw new Error("Stripe PaymentIntent does not belong to this order");
   const actualAmount = requireAmountReceived ? payment.amount_received : payment.amount;
-  if (!Number.isSafeInteger(actualAmount) || actualAmount !== order.total_cents || actualAmount <= 0)
+  if (typeof actualAmount !== "number" || !Number.isSafeInteger(actualAmount) || actualAmount !== order.total_cents || actualAmount <= 0)
     throw new Error("Stripe payment amount mismatch");
   if (!payment.currency || payment.currency.toUpperCase() !== order.currency.toUpperCase())
     throw new Error("Stripe currency mismatch");
