@@ -15,7 +15,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 
 ## Currently in progress
 
-Validate the **latest** Actions run including `bun test tests/stripe-webhook-security.test.ts` and `bun run build`. These both **passed** on run `38615565000`, SHA `8ccd2e1e`, including refund/dispute reconciliation and removal of unsafe endpoints. The later order-detail auto-refresh commit `4fc38dfa` requires its own final CI check.
+Validate the **latest** Actions run including `bun test tests/stripe-webhook-security.test.ts` and `bun run build`. These both **passed** on run `38615849909`, SHA `45c817f77a`, which includes the order-detail auto-refresh, refund/dispute reconciliation, health endpoint, and removal of unsafe endpoints. The most recent changes after that SHA are documentation-only; verify latest HEAD for completeness.
 
 ## Files changed in this session
 
@@ -41,7 +41,7 @@ Validate the **latest** Actions run including `bun test tests/stripe-webhook-sec
 
 - Verified GitHub repo write permission and branch `main`; no open issues or PRs found.
 - Reviewed last development log, legacy production gaps and current source implementation.
-- Inspected successful GitHub Actions run `38615565000`, SHA `8ccd2e1e`, including passing security regression tests and build. New order polling change is not yet confirmed green.
+- Inspected successful GitHub Actions run `38615849909`, SHA `45c817f77a`, including passing security regression tests and build with order detail auto-refresh. The final handoff-doc commit is later and may have a separate queued run.
 - Verified Supabase migrations permit `payment_failed -> pending_payment -> paid` and webhook event ID has a partial unique index.
 - Verified current public domain still presents legacy INNTIME catalog, 1-hour delivery promises and post-checkout payment. Domain switch to GitHub implementation remains **unverified**.
 - Commands wired into CI: `bun install --frozen-lockfile`, `bun test tests/stripe-webhook-security.test.ts`, `bun run build`. Running these against the newest SHA must be confirmed from Actions; do not fabricate local test results.
