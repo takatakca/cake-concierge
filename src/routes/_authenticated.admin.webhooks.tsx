@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/admin/webhooks")({
-  head: () => ({ meta: [{ title: "Webhooks — Admin Sucré" }] }),
+  head: () => ({ meta: [{ title: "Webhooks — Admin INNTIME" }] }),
   component: WebhooksPage,
 });
 
