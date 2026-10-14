@@ -9,6 +9,7 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - Supabase clients, migrations, authenticated customer routes, vendor and operations dashboards.
 - Checkout recomputes prices server-side and provisions Stripe PaymentIntents; Stripe Payment Element is integrated in UI but needs configured keys and end-to-end testing.
 - Customers can resume the original unpaid or declined payment directly from their authenticated order page. The server verifies ownership, immutable amount/currency, Stripe metadata and PaymentIntent ID before issuing the secret; no duplicated order is created.
+- Login and signup now start standard Supabase Google OAuth authorization (no Lovable cloud-auth broker); actual Google provider configuration and redirect URL allowlisting must be verified in the selected Supabase project. Legacy Lovable Vite configuration remains until replaced without regressions.
 - New live-charge gate blocks production keys without `INNTIME_ENABLE_LIVE_PAYMENTS=true` and a real (non-demo) courier quote; quote/order association is also verified on resumed orders. Automated unit tests were added to CI.
 - Uber Direct quote and delivery lifecycle code exists. Configuration and real courier execution are NOT verified.
 - Webhook signature, timestamp, event audit, amount/currency/order/intent binding have been hardened; refund/dispute events now resolve the original payment instead of trusting missing metadata. The test suite is wired into GitHub CI.
