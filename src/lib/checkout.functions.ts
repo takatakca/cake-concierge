@@ -139,6 +139,9 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       let clientSecret: string | null = null;
       const paymentIntentId = existing.stripe_payment_intent_id;
       const key = process.env.STRIPE_SECRET_KEY;
+      if (key?.startsWith("sk_live_") && process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
+        throw new Error("Paiements réels non activés pour cette boutique.");
+      }
       if (key && paymentIntentId && existing.status === "pending_payment") {
         const response = await fetch(
           `https://api.stripe.com/v1/payment_intents/${encodeURIComponent(paymentIntentId)}`,
@@ -267,11 +270,12 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     // The client may only pass a quote id — never a price.
     let delivery_fee_cents = pricing.deliveryFeeCents;
     let quote_id: string | null = null;
+    let quote_is_test = false;
     if (data.delivery_quote_id) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: quote } = await supabaseAdmin
         .from("delivery_quotes")
-        .select("id,user_id,bakery_id,fee_cents,expires_at,order_id,dropoff_address,order_value_cents")
+        .select("id,user_id,bakery_id,fee_cents,expires_at,order_id,dropoff_address,order_value_cents,is_test")
         .eq("id", data.delivery_quote_id)
         .maybeSingle();
       if (!quote) throw new Error("Estimation de livraison introuvable");
@@ -287,8 +291,24 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         throw new Error("Panier modifié : recalculez les frais de livraison");
       }
       if (Date.parse(quote.expires_at) <= Date.now()) throw new Error("QUOTE_EXPIRED");
+      if (!Number.isSafeInteger(quote.fee_cents) || quote.fee_cents < 0) {
+        throw new Error("Estimation de livraison invalide");
+      }
       delivery_fee_cents = quote.fee_cents;
       quote_id = quote.id;
+      quote_is_test = quote.is_test;
+    }
+
+    // Safety gate: a real charge must never rely on a demo courier estimate,
+    // unquoted flat shipping, or an unintentionally configured live Stripe key.
+    const configuredStripeKey = process.env.STRIPE_SECRET_KEY;
+    if (configuredStripeKey?.startsWith("sk_live_")) {
+      if (process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
+        throw new Error("Paiements réels non activés pour cette boutique.");
+      }
+      if (!quote_id || quote_is_test) {
+        throw new Error("Livraison réelle indisponible : aucun paiement ne peut être encaissé.");
+      }
     }
 
     const taxBase = subtotal + (pricing.taxAppliesToDelivery ? delivery_fee_cents : 0);
