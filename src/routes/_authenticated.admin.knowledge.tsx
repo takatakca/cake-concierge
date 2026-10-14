@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/knowledge")({
-  head: () => ({ meta: [{ title: "Base de connaissances — Admin Sucré" }, { name: "description", content: "Gestion des réponses officielles du concierge." }] }),
+  head: () => ({ meta: [{ title: "Base de connaissances — Admin INNTIME" }, { name: "description", content: "Gestion des réponses officielles du concierge." }] }),
   component: AdminKnowledge,
 });
 
@@ -85,7 +85,7 @@ function AdminKnowledge() {
         <Link to="/admin" className="text-sm text-primary hover:underline">← Admin</Link>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Le Concierge Sucré ne répond qu'à partir des entrées publiées ici. Aucune information hors de cette base n'est utilisée.
+        Le Concierge INNTIME ne répond qu'à partir des entrées publiées ici. Aucune information hors de cette base n'est utilisée.
       </p>
 
       <section className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-card">
