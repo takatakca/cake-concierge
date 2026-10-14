@@ -6,10 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/support")({
   head: () => ({
     meta: [
-      { title: "Centre d'aide — Sucré" },
+      { title: "Centre d'aide — INNTIME" },
       { name: "description", content: "Réponses vérifiées sur la livraison le jour même, les tailles de gâteaux, les options et le suivi de commande." },
-      { property: "og:title", content: "Centre d'aide — Sucré" },
-      { property: "og:description", content: "Livraison, tailles, options, paiement et suivi : toutes les réponses officielles de Sucré." },
+      { property: "og:title", content: "Centre d'aide — INNTIME" },
+      { property: "og:description", content: "Livraison, tailles, options, paiement et suivi : toutes les réponses officielles de INNTIME." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -53,7 +53,7 @@ function SupportPage() {
     <div className="mx-auto max-w-4xl px-4 py-12">
       <h1 className="font-display text-3xl sm:text-4xl">Centre d'aide</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Toutes nos réponses officielles. Le Concierge Sucré s'appuie exactement sur ces mêmes informations.
+        Toutes nos réponses officielles. Le Concierge INNTIME s'appuie exactement sur ces mêmes informations.
       </p>
 
       <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
