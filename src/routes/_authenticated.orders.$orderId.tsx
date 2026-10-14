@@ -29,9 +29,32 @@ function OrderDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchDetail({ data: { order_id: orderId } })
-      .then(setData)
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
+    let disposed = false;
+    let inFlight = false;
+    let terminal = false;
+
+    const refresh = async () => {
+      if (disposed || inFlight || terminal) return;
+      inFlight = true;
+      try {
+        const next = await fetchDetail({ data: { order_id: orderId } });
+        if (disposed) return;
+        setData(next);
+        setError(null);
+        // The timeline no longer changes once a final order state is reached.
+        terminal = ["delivered", "cancelled", "refunded", "failed_delivery"].includes(next.order.status);
+      } catch (e) {
+        if (!disposed) setError((prev) => prev ?? (e instanceof Error ? e.message : String(e)));
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    void refresh();
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 10_000);
+    return () => { disposed = true; clearInterval(id); };
   }, [fetchDetail, orderId]);
 
   if (error) {
@@ -79,6 +102,7 @@ function OrderDetailPage() {
       <p className="mt-1 text-sm text-muted-foreground">
         {new Date(order.created_at).toLocaleString("fr-CA")}{bakery?.name ? ` · ${bakery.name}` : ""}
       </p>
+      <p className="mt-2 text-xs text-muted-foreground">Paiement et préparation actualisés automatiquement toutes les 10 secondes pendant votre visite.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <Stat label="Paiement" value={payment?.status ? payment.status : order.status === "pending_payment" ? "En attente" : "—"} />
