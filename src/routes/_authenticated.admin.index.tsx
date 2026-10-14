@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
-      { title: "Tableau de bord admin — Sucré" },
+      { title: "Tableau de bord admin — INNTIME" },
       { name: "description", content: "Vue d'ensemble des commandes, pâtisseries et produits." },
     ],
   }),
