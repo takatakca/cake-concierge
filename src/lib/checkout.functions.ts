@@ -124,20 +124,39 @@ export const prepareCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    // Idempotency: short-circuit if we already created this order
+    // Idempotency: reconnect a pending order to its existing PaymentIntent
+    // instead of generating a duplicate order or charging a second time.
     const { data: existing } = await supabase
       .from("orders")
-      .select("id,total_cents,stripe_payment_intent_id,status")
+      .select("id,total_cents,stripe_payment_intent_id,status,tracking_token")
       .eq("idempotency_key", data.idempotency_key)
       .maybeSingle();
 
     if (existing) {
+      let clientSecret: string | null = null;
+      const paymentIntentId = existing.stripe_payment_intent_id;
+      const key = process.env.STRIPE_SECRET_KEY;
+      if (key && paymentIntentId && existing.status === "pending_payment") {
+        const response = await fetch(
+          `https://api.stripe.com/v1/payment_intents/${encodeURIComponent(paymentIntentId)}`,
+          { headers: { authorization: `Bearer ${key}` } },
+        );
+        if (response.ok) {
+          const intent = (await response.json()) as { client_secret?: string | null; status?: string };
+          if (["requires_payment_method", "requires_confirmation", "requires_action"].includes(intent.status ?? "")) {
+            clientSecret = intent.client_secret ?? null;
+          }
+        }
+      }
       return {
         order_id: existing.id,
         total_cents: existing.total_cents,
         reused: true,
-        payment_intent_id: existing.stripe_payment_intent_id ?? null,
+        payment_intent_id: paymentIntentId ?? null,
+        client_secret: clientSecret,
         status: existing.status,
+        stripe_configured: !!key && !!clientSecret,
+        tracking_token: existing.tracking_token as string,
       };
     }
 
