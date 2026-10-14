@@ -4,9 +4,9 @@ import { Check } from "lucide-react";
 export const Route = createFileRoute("/for-bakeries")({
   head: () => ({
     meta: [
-      { title: "Vendez vos gâteaux sur Sucré — pour pâtisseries" },
-      { name: "description", content: "Rejoignez Sucré et atteignez plus de clients. Nous gérons les commandes, paiements et livraisons Uber Direct." },
-      { property: "og:title", content: "Vendre sur Sucré — pour pâtisseries" },
+      { title: "Vendez vos gâteaux sur INNTIME — pour pâtisseries" },
+      { name: "description", content: "Rejoignez INNTIME et atteignez plus de clients. Nous gérons les commandes, paiements et livraisons Uber Direct." },
+      { property: "og:title", content: "Vendre sur INNTIME — pour pâtisseries" },
       { property: "og:description", content: "Plus de clients. Moins de logistique." },
     ],
   }),
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/for-bakeries")({
       <p className="text-sm text-primary">Pour les pâtisseries</p>
       <h1 className="mt-2 font-display text-4xl md:text-5xl">Plus de clients. Moins de logistique.</h1>
       <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-        Listez vos gâteaux sur Sucré. Nous vous envoyons les commandes, gérons les paiements et dispatchons un livreur Uber dès que le gâteau est prêt. Vous cuisinez ; nous nous occupons du reste.
+        Listez vos gâteaux sur INNTIME. Nous vous envoyons les commandes, gérons les paiements et dispatchons un livreur Uber dès que le gâteau est prêt. Vous cuisinez ; nous nous occupons du reste.
       </p>
 
       <ul className="mt-10 grid gap-4 md:grid-cols-2">
