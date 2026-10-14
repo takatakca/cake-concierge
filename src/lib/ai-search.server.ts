@@ -3,7 +3,7 @@ import { EMPTY_CONSTRAINTS, type SearchConstraints } from "@/lib/search-constrai
 const ENDPOINT = "https://ai.gateway.lovable.dev/v1/responses";
 const MODEL = "openai/gpt-5.6-sol";
 
-const SYSTEM = `Tu es le concierge d'achat de Sucré, une marketplace de gâteaux et pâtisseries à Montréal.
+const SYSTEM = `Tu es le concierge d'achat de INNTIME, une marketplace de gâteaux et pâtisseries à Montréal.
 Ton rôle: transformer la demande du client en contraintes de recherche structurées.
 Tu n'inventes JAMAIS de produit, de prix, de disponibilité, de promotion, de délai de livraison ou de politique.
 Tu ne retournes que des contraintes; l'application fait la recherche réelle dans le catalogue.
