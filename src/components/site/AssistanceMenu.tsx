@@ -20,7 +20,7 @@ type Answer = {
 };
 
 /**
- * Concierge Sucré — guided shortcuts plus a grounded question box.
+ * Concierge INNTIME — guided shortcuts plus a grounded question box.
  * Answers come only from the approved knowledge base and the real catalogue;
  * the assistant never invents prices, stock or delivery promises.
  */
@@ -62,11 +62,11 @@ export function AssistanceMenu() {
       {open && (
         <div
           role="dialog"
-          aria-label="Concierge Sucré"
+          aria-label="Concierge INNTIME"
           className="max-h-[70vh] w-[min(92vw,22rem)] overflow-y-auto rounded-2xl border border-border bg-card shadow-soft animate-scale-in"
         >
           <div className="border-b border-border px-4 py-3">
-            <p className="text-sm font-semibold">Concierge Sucré</p>
+            <p className="text-sm font-semibold">Concierge INNTIME</p>
             <p className="text-xs text-muted-foreground">
               Posez une question — nous répondons à partir de nos guides et du catalogue réel.
             </p>
