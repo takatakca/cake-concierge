@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Info, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Info, RefreshCw } from "lucide-react";
 import { cartPricingSummary, lineSubtotal, useCart } from "@/store/cart";
 import { PLACEHOLDER_IMAGE } from "@/data/mock";
 import { prepareCheckout } from "@/lib/checkout.functions";
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/checkout")({
 
 function CheckoutPage() {
   const navigate = useNavigate();
-  const { lines, clear } = useCart();
+  const { lines } = useCart();
   const { user, loading: authLoading } = useAuth();
   const prepareCheckoutFn = useServerFn(prepareCheckout);
   const quoteFn = useServerFn(getDeliveryQuote);
@@ -48,6 +48,7 @@ function CheckoutPage() {
   const [now, setNow] = useState(() => Date.now());
 
   const [submitting, setSubmitting] = useState(false);
+  const idempotencyKey = useRef<string | null>(null);
   const [orderRef, setOrderRef] = useState<string | null>(null);
   const [trackingToken, setTrackingToken] = useState<string | null>(null);
   const [serverTotal, setServerTotal] = useState<number | null>(null);
@@ -102,14 +103,14 @@ function CheckoutPage() {
   if (orderRef) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="mt-4 font-display text-3xl">Commande enregistrée</h1>
+        <Info className="mx-auto h-12 w-12 text-primary" />
+        <h1 className="mt-4 font-display text-3xl">Commande créée — paiement en attente</h1>
         <p className="mt-2 text-sm text-muted-foreground">Référence : <span className="font-mono">{orderRef.slice(0, 8).toUpperCase()}</span></p>
         {serverTotal != null && <p className="mt-2 text-sm text-muted-foreground">Total validé serveur : {(serverTotal / 100).toFixed(2)} CAD</p>}
         <p className="mt-4 text-sm font-medium">
           {stripeConfigured
-            ? "Intention de paiement créée. Le module de paiement sécurisé peut maintenant être affiché."
-            : "Paiement test prêt — Stripe n’est pas encore configuré."}
+            ? "Une intention de paiement a été créée, mais le règlement n’a pas été effectué. Votre commande reste en attente jusqu’à la confirmation du paiement."
+            : "Le paiement en ligne n’est pas configuré. Cette commande demeure un brouillon non payé et ne sera pas préparée."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/orders/$orderId" params={{ orderId: orderRef }} className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Voir ma commande</Link>
@@ -144,7 +145,7 @@ function CheckoutPage() {
         scheduled_for: null,
         tip_cents: 0,
         delivery_quote_id: quote.quote_id,
-        idempotency_key: `checkout-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        idempotency_key: (idempotencyKey.current ??= crypto.randomUUID()),
         items: lines.map((line) => ({
           product_id: line.productId,
           variant_id: line.variantId,
@@ -155,7 +156,7 @@ function CheckoutPage() {
             .map((m) => ({ id: m.id, qty: m.qty })),
         })),
       } });
-      clear();
+      // Keep cart items until a verified payment succeeds; a PaymentIntent is not a payment.
       setOrderRef(response.order_id);
       setTrackingToken((response as { tracking_token?: string }).tracking_token ?? null);
       setServerTotal(response.total_cents);
@@ -274,7 +275,7 @@ function CheckoutPage() {
             disabled={!canSubmit}
             className="w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
           >
-            {submitting ? "Enregistrement…" : "Confirmer la commande (mode test)"}
+            {submitting ? "Enregistrement…" : "Créer une commande en attente de paiement"}
           </button>
           {!quote && <p className="text-center text-xs text-muted-foreground">Une estimation de livraison valide est requise avant le paiement.</p>}
           <button
