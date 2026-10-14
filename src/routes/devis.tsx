@@ -5,7 +5,7 @@ import { bakeries } from "@/data/mock";
 export const Route = createFileRoute("/devis")({
   head: () => ({
     meta: [
-      { title: "Obtenir un devis — Gâteaux personnalisés Sucré" },
+      { title: "Obtenir un devis — Gâteaux personnalisés INNTIME" },
       { name: "description", content: "Demandez un devis pour un gâteau personnalisé : anniversaire, mariage, baptême, événement d'entreprise." },
       { property: "og:title", content: "Obtenir un devis — Gâteaux personnalisés" },
       { property: "og:description", content: "Devis pour gâteaux sur mesure en quelques minutes." },
