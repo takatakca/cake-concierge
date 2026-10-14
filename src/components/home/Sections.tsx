@@ -328,7 +328,7 @@ export function VendorSection() {
             <div>
               <h2 className="font-display text-3xl md:text-4xl">Vous êtes pâtissier?</h2>
               <p className="mt-3 max-w-xl text-sm text-primary-foreground/85">
-                Rejoignez Sucré et vendez vos créations près de chez vous. Vous gardez la main sur votre production,
+                Rejoignez INNTIME et vendez vos créations près de chez vous. Vous gardez la main sur votre production,
                 nous gérons la vitrine, les commandes et la répartition de livraison.
               </p>
               <Link
