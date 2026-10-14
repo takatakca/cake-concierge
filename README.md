@@ -25,7 +25,7 @@ Independent React 19 / TanStack Start / Vite / TypeScript application, with prod
 
 The app can create orders and Stripe PaymentIntents and now includes a Stripe Payment Element UI gated behind a browser-safe publishable key. **This UI has not been verified in a live environment.** A created order is **not** a paid order: fulfillment requires webhook-confirmed settlement. Real payment and dispatch must remain disabled pending end-to-end validation and deployment configuration.
 
-The marketing/catalog screens include demonstration data. Compare all product names, vendors, prices and operating promises with the actual INNTIME business before publishing the new storefront as the source of truth.
+The marketing/catalog screens include demonstration data. Checkout does not overwrite live merchant inventory from those examples. To seed a test-only catalog, explicitly set `INNTIME_ALLOW_MOCK_CATALOG_SEED=true` on an isolated database (never in live production). Compare all product names, vendors, prices and operating promises with the actual INNTIME business before publishing the new storefront as the source of truth.
 
 ## Further reading
 
