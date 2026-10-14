@@ -19,6 +19,7 @@ The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_
 3. `bun test tests/stripe-webhook-security.test.ts`.
 4. `bun run build`.
 5. Check GitHub Actions run conclusion, test logs and artifacts.
+6. On a deployed target, request `GET /api/public/health` and verify the `service=inntime`, `status=ok`, `check=liveness` and `version` fields; compare `version` with the expected GitHub SHA. This only tests HTTP liveness, not DB/payment readiness.
 
 ## Configuration and secrets
 
