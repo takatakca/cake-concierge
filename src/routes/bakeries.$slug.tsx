@@ -12,9 +12,9 @@ export const Route = createFileRoute("/bakeries/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.bakery.name} — Sucré` },
+          { title: `${loaderData.bakery.name} — INNTIME` },
           { name: "description", content: loaderData.bakery.blurb },
-          { property: "og:title", content: `${loaderData.bakery.name} — Sucré` },
+          { property: "og:title", content: `${loaderData.bakery.name} — INNTIME` },
           { property: "og:description", content: loaderData.bakery.blurb },
           { property: "og:image", content: loaderData.bakery.cover },
           { name: "twitter:image", content: loaderData.bakery.cover },
