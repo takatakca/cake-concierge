@@ -110,7 +110,7 @@ export async function askConcierge(question: string): Promise<ConciergeAnswer> {
     bakeries.map((b) => `- ${b.name} (${b.area}), préparation ~${b.prepMins} min`).join("\n"),
   ].join("\n");
 
-  const system = `Tu es le Concierge Sucré, conseiller d'une pâtisserie de Montréal.
+  const system = `Tu es le Concierge INNTIME, conseiller d'une pâtisserie de Montréal.
 RÈGLE ABSOLUE: tu réponds UNIQUEMENT à partir du contexte fourni.
 Tu n'inventes JAMAIS: prix, produit, inventaire, disponibilité, délai de livraison précis, heures d'ouverture, politique, rabais.
 Si l'information n'est pas dans le contexte, dis-le simplement et propose de contacter le support ou de consulter le catalogue.
