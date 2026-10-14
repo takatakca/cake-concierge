@@ -1,0 +1,41 @@
+# INNTIME.CA — Deployment runbook
+
+## Current evidence
+
+GitHub repo: https://github.com/takatakca/cake-concierge, branch `main`.
+Build pipeline: `.github/workflows/inntime.yml` (Bun install, security regression tests, Vite build, artifacts).
+Existing live public domain: https://inntime.ca/ — different storefront; its deployment association with this repository has **not** been established.
+
+## Environments / strategy
+
+The app currently provides `wrangler.jsonc` and a Cloudflare Workers SSR server entry. This does not prove the production DNS or hosting is Cloudflare. Do not deploy these Worker assets to MochaHost cPanel as if they were a static PHP site. MochaHost Node deployment would need a compatible Node runtime/adapter, appropriate health endpoint, immutable artifact transfer and application restart.
+
+The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_TARGET=cloudflare` is set. For that target, configure secrets `INNTIME_CLOUDFLARE_API_TOKEN` and `INNTIME_CLOUDFLARE_ACCOUNT_ID` scoped to production and verify Worker routes separately. A successful Worker deployment alone does NOT redirect the public domain.
+
+## Build procedure
+
+1. Node.js 22 / Bun, checkout `main`.
+2. `bun install --frozen-lockfile`.
+3. `bun test tests/stripe-webhook-security.test.ts`.
+4. `bun run build`.
+5. Check GitHub Actions run conclusion, test logs and artifacts.
+
+## Configuration and secrets
+
+**Build variables (publishable only):** `INNTIME_SUPABASE_URL`, `INNTIME_SUPABASE_PUBLISHABLE_KEY`, `INNTIME_STRIPE_PUBLISHABLE_KEY`.
+
+**Server-only secrets:** `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, optional Uber Direct credentials (`UBER_DIRECT_CUSTOMER_ID`, `UBER_DIRECT_CLIENT_ID`, `UBER_DIRECT_CLIENT_SECRET`). Inject through deployment platform, not repository files or build logs.
+
+On the final server, verify Supabase Auth site/callback origins, webhook endpoints and RLS/migrations. Rotate any credential previously committed into `.env` history.
+
+## Production prerequisites / rollback
+
+- Identify and back up the current INNTIME shop, its data, files, DNS and delivery/payment flows.
+- Validate business requirements against the live storefront: 1-hour/Quebec-wide service, scheduling, minimum order, promotions and post-checkout payment.
+- Verify signed webhooks and payment recovery using Stripe **test** keys before enabling any live charge.
+- Verify real delivery and notifications; ensure vendor scoping and server-side authorization.
+- Only after explicit production-target configuration: deploy a release, verify TLS, homepage, order flow, Stripe callbacks and release commit SHA.
+- Keep the old site and data intact until the new release is accepted; restore original DNS/application release if health or order flow fails.
+
+**Actual deployment status:** GitHub code is pushed; public domain cutover is NOT confirmed and must not be marked done.
+See `docs/INNTIME_DEPLOYMENT.md` for the earlier detailed handover.
