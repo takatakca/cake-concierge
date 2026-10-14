@@ -13,7 +13,7 @@ export const Route = createFileRoute("/login/phone")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Connexion par téléphone — Sucré" },
+      { title: "Connexion par téléphone — INNTIME" },
       { name: "description", content: "Connectez-vous avec votre numéro de téléphone et un code à 6 chiffres." },
     ],
   }),
