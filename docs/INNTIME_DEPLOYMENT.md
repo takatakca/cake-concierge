@@ -37,7 +37,7 @@ See `.env.example` for names only.
 - Stripe webhook confirmation must be used as the payment authority; never trust client-side payment or order total.
 - Finish live delivery quotation, authenticated vendors, operational notification emails/SMS, refunds, and verification of final order states.
 - Ensure current DB migrations are deployed with RLS intact to the correct Supabase project; avoid running against the current store database without a backup.
-- Reconcile product/pricing/inventory from the existing live storefront before declaring the new catalog authoritative.
+- Reconcile product/pricing/inventory from the existing live storefront before declaring the new catalog authoritative. Live checkout never re-imports demo products unless explicitly enabled through `INNTIME_ALLOW_MOCK_CATALOG_SEED=true`, which is **not recommended in production**. Seed demonstration data only against a dedicated test database.
 - Final DNS cutover requires backup + rollback plan, real card test in test mode, webhook signature check, delivery test, and verified owner approval.
 
 ## Continuation protocol
