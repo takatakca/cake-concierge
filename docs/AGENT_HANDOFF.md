@@ -3,7 +3,7 @@
 **Last updated:** 2026-10-14
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
-**Latest tested code commit at this handoff:** `42f1014dabef39aca393058e544832a4f81ed6cb` (generated TanStack routes before strict TypeScript check). **Latest worklog commit:** `6c3de424c5e7344071290c3302dfe6296b84bbbe`. Documentation was pushed afterward; query GitHub HEAD for the current final SHA.
+**Latest code commit:** `bc1fc3b49953ce1387bedd34a5fe37ff13c718bc` (vendor authorization regression tests). **Latest worklog commit:** `dc67d46d9f06a6e6150b295cd004688c4282b7e7`. This handoff document is a subsequent commit; query GitHub HEAD for the final SHA.
 
 ## Read first
 
@@ -15,7 +15,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 
 ## Currently in progress
 
-**Latest code pipeline is green:** run `38623051514` completed success for commit `42f1014d` with `bun test tests/` (**15 tests**), `bun run build`, `bunx tsc --noEmit` and artifact upload all successful. The Cloudflare deploy job was skipped because the target was not enabled. Subsequent commits updated documentation only; confirm the current HEAD workflow result and inspect any newer code before continuing.
+**Verified earlier CI:** run `38623051514` success for commit `42f1014d` (15 Bun tests, Vite build, strict TypeScript typecheck and artifacts). Run `38623664499` success for commit `ad01e13f` (vendor authorization guard, before the newest test addition). The **new vendor-authorization test** was added in code commit `bc1fc3b`; its run `38623758960` was still in progress at the last check. Verify run completion and any newer HEAD workflows. Cloudflare deploy remains skipped/disabled.
 
 ## Files changed in this session
 
@@ -48,6 +48,14 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 - `.github/workflows/inntime.yml`: all Bun tests, build, strict TypeScript verification after TanStack route generation; production deployment still gated.
 - `.env.example`, `README.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `WORKLOG.md`: updated behavior and blocked integrations.
 
+## New independent vendor authorization task (same session)
+
+- **Last code task:** Ensure a customer with legitimate access to an order cannot act as a pâtissier or dispatch a courier.
+- **Server changes:** `src/lib/delivery.functions.ts` now checks verified bakery ownership or a platform admin role before `vendorListOrders`, `vendorUpdateOrder`, and `createDelivery`. Authorization happens before any Supabase service-role mutation or Uber API call.
+- **Reusable decision:** `src/lib/vendor-authorization.ts` exposes a fail-closed, testable decision. `tests/vendor-authorization.test.ts` covers owner, unrelated merchant, customer and admin behavior.
+- **Test state:** existing 15 regression tests and strict typecheck/build passed at CI 38623051514; newer vendor tests and build await full check on run 38623758960.
+- **Limitations:** real Supabase RLS/permissions and a real vendor/account pair have not been tested; the Supabase project linked to INNTIME remains unidentified. No live courier dispatch was executed.
+
 ## Verification actually performed
 
 - Verified GitHub repo write permission and branch `main`; no open issues or PRs found.
@@ -59,7 +67,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 
 ## Open risks / errors
 
-- Later documentation commits may have queued/cancelled workflows; the latest code revision `42f1014d` was fully tested. Check HEAD run as normal; do not report production deployment without an HTTP version fingerprint.
+- Latest code revision `bc1fc3b` adds authorization-unit tests; its run `38623758960` was not complete at the last check. Latest fully verified vendor guard implementation was `ad01e13f` on successful run `38623664499`. Check current HEAD run; do not report production deployment without an HTTP version fingerprint.
 - Stripe event failure and recovery must be tested end-to-end with test credentials and a real isolated Supabase project; no live payment proven. A customer-owned payment recovery endpoint exists, but the actual provider/webhook callback flow is not yet exercised.
 - The webhook's audit-based duplicate gate avoids most replays but is not a distributed transactional lock; concurrency and crash-recovery hardening may still be needed.
 - Delivery quote claims after order creation may leave a cancelled audit order when another tab wins; this is intentional safety until one-transaction reservation is implemented.
