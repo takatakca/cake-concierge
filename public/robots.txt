@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /admin
+Disallow: /checkout
+Disallow: /orders
+Disallow: /vendor
+Disallow: /track/
+
+Sitemap: https://inntime.ca/sitemap.xml
