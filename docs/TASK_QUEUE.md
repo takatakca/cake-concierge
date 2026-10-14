@@ -4,7 +4,7 @@ Update this list after every significant change. Mark a task complete only with 
 
 | Priority | State | Task | Acceptance evidence |
 | --- | --- | --- | --- |
-| P0 | Implemented; E2E pending | Harden Stripe signed webhooks and payment processing | Order/amount/currency/signature checks; verified prior CI SHA 46548299; new recovery and live-charge regression suite pending latest run |
+| P0 | Automated verification passed; E2E pending | Harden Stripe signed webhooks and payment processing | 15 tests + strict TypeScript + Vite build green at run 38623051514; live Stripe webhooks and refunds remain unverified |
 | P0 | Blocked: access | Identify approved production host and old site deploy/DNS destination | Host, runtime, DNS records and backup confirmed; no credentials in Git |
 | P0 | Blocked: runtime | Configure Supabase URL, public key, service-role credentials and migration state | Auth/RLS/tenant audit and query check against intended environment |
 | P0 | Blocked: runtime | Configure Stripe test-mode keys/webhook secret and test paid/failed/retried/refunded checkout | Test transaction proof, webhook delivery trace, correct order state |
