@@ -325,7 +325,24 @@ export const prepareCheckout = createServerFn({ method: "POST" })
 
     if (quote_id) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("delivery_quotes").update({ order_id: order.id }).eq("id", quote_id);
+      // Claim an estimate exactly once even when two browser tabs submit it.
+      // The earlier read was validation, not a concurrency-safe reservation.
+      const { data: claimedQuotes, error: claimError } = await supabaseAdmin
+        .from("delivery_quotes")
+        .update({ order_id: order.id })
+        .eq("id", quote_id)
+        .eq("user_id", userId)
+        .is("order_id", null)
+        .select("id");
+      if (claimError || !claimedQuotes?.length) {
+        const { error: cancelError } = await supabase
+          .from("orders")
+          .update({ status: "cancelled" })
+          .eq("id", order.id)
+          .eq("status", "pending_payment");
+        if (cancelError) slog("quote.claim_cancel_failed", { order_id: order.id, message: cancelError.message });
+        throw new Error("Estimation déjà utilisée. Recalculez les frais de livraison.");
+      }
     }
 
 
