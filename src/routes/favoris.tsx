@@ -8,9 +8,9 @@ import { useRecentlyViewed } from "@/lib/recently-viewed";
 export const Route = createFileRoute("/favoris")({
   head: () => ({
     meta: [
-      { title: "Mes favoris — Sucré" },
+      { title: "Mes favoris — INNTIME" },
       { name: "description", content: "Retrouvez les gâteaux et pâtisseries que vous avez mis de côté, et vos produits consultés récemment." },
-      { property: "og:title", content: "Mes favoris — Sucré" },
+      { property: "og:title", content: "Mes favoris — INNTIME" },
       { property: "og:description", content: "Vos gâteaux préférés, prêts à commander en quelques secondes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
