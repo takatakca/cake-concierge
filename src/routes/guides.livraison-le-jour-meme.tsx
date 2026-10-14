@@ -3,15 +3,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/guides/livraison-le-jour-meme")({
   head: () => ({
     meta: [
-      { title: "Commander un gâteau le jour même — comment ça marche | Sucré" },
+      { title: "Commander un gâteau le jour même — comment ça marche | INNTIME" },
       { name: "description", content: "Heures limites, temps de préparation, cueillette et suivi du livreur : tout sur la livraison de gâteaux le jour même dans le Grand Montréal." },
       { property: "og:title", content: "Commander un gâteau le jour même" },
       { property: "og:description", content: "Heures limites, préparation, cueillette et suivi de livraison." },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "https://sweet-dash-now.lovable.app/guides/livraison-le-jour-meme" },
+      { property: "og:url", content: "https://inntime.ca/guides/livraison-le-jour-meme" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://sweet-dash-now.lovable.app/guides/livraison-le-jour-meme" }],
+    links: [{ rel: "canonical", href: "https://inntime.ca/guides/livraison-le-jour-meme" }],
   }),
   component: Page,
 });
