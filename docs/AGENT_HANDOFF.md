@@ -3,7 +3,7 @@
 **Last updated:** 2026-10-14
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
-**Last implementation commit at this handoff:** `dc59d130763b59a10f42b99b14a644169520265a` (atomic delivery-quote claim). This document is committed separately: check GitHub HEAD for the subsequent documentation SHA.
+**Latest implementation commit at this handoff:** `44711c565911ce65cb5e38d0726e8a4295d9dc2e` (dedicated INNTIME Worker name). **Last worklog commit before this handoff refresh:** `bf44fd23e4184bc9e257dd2f47b3f9010081f2dd`. This refresh creates a newer documentation SHA; check GitHub HEAD.
 
 ## Read first
 
@@ -11,11 +11,11 @@
 
 ## Last completed task
 
-Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, extracted signature and payment-intent validation to `src/lib/stripe-webhook-security.ts`, added Bun regression tests and CI test step, and fixed a race where the same delivery quote could be claimed by two simultaneous checkout requests. Added formal status/queue/deployment/decision documentation. All source changes are pushed to `main`.
+Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, extracted signature and payment-intent validation to `src/lib/stripe-webhook-security.ts`, added Bun regression tests and CI test step, and fixed a race where the same delivery quote could be claimed by two simultaneous checkout requests. Removed unused unsafe order and duplicate PaymentIntent endpoints, reconciled Stripe refunds/disputes against the original payment record, added `/api/public/health` with the release SHA, assigned Worker name `inntime-ca`, and added all required continuity documents. All source changes are pushed to `main`.
 
 ## Currently in progress
 
-Validate the **latest** Actions run including `bun test tests/stripe-webhook-security.test.ts` and `bun run build`. If it fails, inspect the failed job logs and fix on main. Do not claim success solely from earlier green runs: the last confirmed successful build before the new test gate was run `38613989969` at SHA `fb0cbb30f...` (before test addition).
+Validate the **latest** Actions run including `bun test tests/stripe-webhook-security.test.ts` and `bun run build`. These both **passed** on run `38614671268`, SHA `94838d60`. Changes made after that run (refund/dispute reconciliation, deleted legacy endpoints, health route, Worker naming) require a fresh run on current HEAD; do not infer a pass.
 
 ## Files changed in this session
 
@@ -30,24 +30,29 @@ Validate the **latest** Actions run including `bun test tests/stripe-webhook-sec
 - `docs/DEPLOYMENT.md` (new)
 - `docs/DECISIONS.md` (new)
 - `docs/AGENT_HANDOFF.md` (new)
+- `src/lib/orders.functions.ts` (deleted: client-price trust)
+- `src/lib/stripe.functions.ts` (deleted: duplicate PaymentIntent path)
+- `src/routes/api/public/health.ts` (new)
+- `wrangler.jsonc` (worker renamed)
+- `AGENTS.md` (handoff requirement)
 
 ## Verification actually performed
 
 - Verified GitHub repo write permission and branch `main`; no open issues or PRs found.
 - Reviewed last development log, legacy production gaps and current source implementation.
-- Inspected original GitHub Actions result: successful `38611386943` on `1471094f`; later successful `38613989969` on `fb0cbb30` verified basic build without the new test-gate.
+- Inspected successful GitHub Actions run `38614671268`, SHA `94838d60`, including passing security regression tests and build. Newer code is not yet confirmed green.
 - Verified Supabase migrations permit `payment_failed -> pending_payment -> paid` and webhook event ID has a partial unique index.
 - Verified current public domain still presents legacy INNTIME catalog, 1-hour delivery promises and post-checkout payment. Domain switch to GitHub implementation remains **unverified**.
 - Commands wired into CI: `bun install --frozen-lockfile`, `bun test tests/stripe-webhook-security.test.ts`, `bun run build`. Running these against the newest SHA must be confirmed from Actions; do not fabricate local test results.
 
 ## Open risks / errors
 
-- New CI test stage might uncover failures. Investigate log before declaring pass.
+- Latest HEAD includes changes newer than the last confirmed green test/build. Check current Actions logs and fix any failure.
 - Stripe event failure and recovery must be tested end-to-end with test credentials and a real isolated Supabase project; no live payment proven.
 - The webhook's audit-based duplicate gate avoids most replays but is not a distributed transactional lock; concurrency and crash-recovery hardening may still be needed.
 - Delivery quote claims after order creation may leave a cancelled audit order when another tab wins; this is intentional safety until one-transaction reservation is implemented.
 - Catalogue is demonstration-oriented and not parity-verified with live production business terms.
-- Existing domain, DNS, runtime adapter and target secrets not provided to this session. Historical tracked `.env` demands secret rotation.
+- Existing domain, DNS, runtime adapter and target secrets are not available to this session. Connected Supabase projects did not show a project clearly dedicated to INNTIME; do not use another product's DB. Historical tracked `.env` demands secret rotation.
 - Real customer notifications, guest checkout, payment settlement/reconciliation, Uber Direct dispatch and TAKATAK entitlements remain unverified/incomplete.
 
 ## Deployment reality and access needed
