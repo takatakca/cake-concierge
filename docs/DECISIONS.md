@@ -12,6 +12,8 @@
 - Stripe signed webhook with order ID, PaymentIntent ID, exact captured amount and currency is authoritative for paid status. A PaymentIntent creation is not a payment.
 - Test keys first; no live fulfillment until payment and delivery integrations are proven.
 - Never reseed production merchant products from demonstration data during checkout.
+- Remove unused server actions that trust client prices or can generate duplicate PaymentIntents; keep one server-authoritative checkout/payment preparation implementation.
+- Refund and dispute reconciliation resolves the original payment record from Stripe's charge or PaymentIntent IDs and checks update results.
 
 ## 2026-10-14 — Release engineering
 
