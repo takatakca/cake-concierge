@@ -21,9 +21,9 @@ export const Route = createFileRoute("/cakes/")({
   validateSearch: search,
   head: () => ({
     meta: [
-      { title: "Commander en ligne — Sucré" },
+      { title: "Commander en ligne — INNTIME" },
       { name: "description", content: "Parcourez nos gâteaux, pâtisseries et desserts. Livraison le jour même par Uber Direct." },
-      { property: "og:title", content: "Commander en ligne — Sucré" },
+      { property: "og:title", content: "Commander en ligne — INNTIME" },
       { property: "og:description", content: "Gâteaux artisanaux livrés le jour même." },
     ],
   }),
