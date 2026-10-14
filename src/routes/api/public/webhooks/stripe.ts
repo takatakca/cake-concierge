@@ -204,33 +204,62 @@ async function processStripeEvent(evt: any) {
     case "charge.refunded":
     case "refund.created":
     case "refund.updated": {
-      const refund = evt.type === "charge.refunded" ? obj.refunds?.data?.[0] : obj;
-      if (!refund) return;
-      if (orderId) {
-        await supabaseAdmin.from("refunds").upsert(
+      const refunds = evt.type === "charge.refunded" ? (obj.refunds?.data ?? []) : [obj];
+      if (!refunds.length) throw new Error("Stripe refund event missing refund details");
+
+      for (const refund of refunds) {
+        if (typeof refund.id !== "string" || !refund.id.startsWith("re_"))
+          throw new Error("Stripe refund ID invalid");
+
+        // Charge and refund objects don't reliably inherit PaymentIntent metadata.
+        // Bind to our original payment record rather than trusting a free-form order id.
+        const intentId = refund.payment_intent ?? obj.payment_intent;
+        const chargeId = refund.charge ?? (evt.type === "charge.refunded" ? obj.id : null);
+        const paymentQuery = supabaseAdmin.from("payments")
+          .select("id,order_id,amount_cents");
+        const { data: payment, error: paymentError } = typeof intentId === "string"
+          ? await paymentQuery.eq("stripe_payment_intent_id", intentId).maybeSingle()
+          : typeof chargeId === "string"
+            ? await paymentQuery.eq("stripe_charge_id", chargeId).maybeSingle()
+            : { data: null, error: new Error("Missing original Stripe payment reference") };
+        if (paymentError || !payment) throw paymentError ?? new Error("Refund payment record not found");
+        if (orderId && orderId !== payment.order_id)
+          throw new Error("Refund metadata does not match paid order");
+        if (!Number.isSafeInteger(refund.amount) || refund.amount <= 0 || refund.amount > payment.amount_cents)
+          throw new Error("Refund amount outside original payment");
+        const { error: refundError } = await supabaseAdmin.from("refunds").upsert(
           {
-            stripe_refund_id: refund.id,
-            order_id: orderId,
-            amount_cents: refund.amount,
-            status: refund.status,
-            reason: refund.reason,
-            raw: refund,
+            stripe_refund_id: refund.id, order_id: payment.order_id, payment_id: payment.id,
+            amount_cents: refund.amount, status: refund.status ?? "pending",
+            reason: refund.reason ?? null, raw: refund,
           },
           { onConflict: "stripe_refund_id" },
         );
+        if (refundError) throw refundError;
       }
       break;
     }
     case "charge.dispute.created":
     case "charge.dispute.updated":
     case "charge.dispute.closed": {
-      await supabaseAdmin.from("disputes").upsert(
+      const intentId = obj.payment_intent;
+      const chargeId = obj.charge;
+      const paymentQuery = supabaseAdmin.from("payments").select("id,order_id,amount_cents");
+      const { data: payment, error: paymentError } = typeof intentId === "string"
+        ? await paymentQuery.eq("stripe_payment_intent_id", intentId).maybeSingle()
+        : typeof chargeId === "string"
+          ? await paymentQuery.eq("stripe_charge_id", chargeId).maybeSingle()
+          : { data: null, error: new Error("Missing disputed payment reference") };
+      if (paymentError || !payment) throw paymentError ?? new Error("Disputed payment record not found");
+      if (orderId && orderId !== payment.order_id)
+        throw new Error("Dispute metadata does not match paid order");
+      if (!Number.isSafeInteger(obj.amount) || obj.amount <= 0 || obj.amount > payment.amount_cents)
+        throw new Error("Disputed amount outside original payment");
+
+      const { error: disputeError } = await supabaseAdmin.from("disputes").upsert(
         {
-          stripe_dispute_id: obj.id,
-          order_id: orderId ?? null,
-          amount_cents: obj.amount,
-          status: obj.status,
-          reason: obj.reason,
+          stripe_dispute_id: obj.id, order_id: payment.order_id, payment_id: payment.id,
+          amount_cents: obj.amount, status: obj.status, reason: obj.reason,
           evidence_due_by: obj.evidence_details?.due_by
             ? new Date(obj.evidence_details.due_by * 1000).toISOString()
             : null,
@@ -238,6 +267,7 @@ async function processStripeEvent(evt: any) {
         },
         { onConflict: "stripe_dispute_id" },
       );
+      if (disputeError) throw disputeError;
       break;
     }
     default:
