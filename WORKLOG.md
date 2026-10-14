@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-10-14 | ChatGPT GPT-6 | main | done (source; latest test run queued) | Close authorization gap: require bakery ownership or admin before vendor order updates, vendor order listing and courier dispatch; add regression tests | code SHA bc1fc3b49953ce1387bedd34a5fe37ff13c718bc; verify all 19 tests, TypeScript and build in latest Actions; RLS integration remains
+- 2026-10-14 | ChatGPT GPT-6 | main | done (CI green; RLS integration pending) | Close authorization gap: require bakery ownership or admin before vendor order updates, vendor order listing and courier dispatch; add regression tests | code SHA bc1fc3b49953ce1387bedd34a5fe37ff13c718bc; Actions 38623758960 passed 19 tests, build and strict TypeScript; real Supabase RLS tenant checks remain
 
 - 2026-10-14 | ChatGPT GPT-6 | main | done (code and CI; integrations blocked) | Customer-owned Stripe payment retry, protected live-charge activation, 15 security/OAuth tests, direct Supabase Google OAuth without Lovable broker, strict TypeScript CI | latest code SHA 42f1014dabef39aca393058e544832a4f81ed6cb and Actions 38623051514 green; next: connect authorized Supabase/Stripe/host, E2E checkout and OAuth, then safe deployment
 
