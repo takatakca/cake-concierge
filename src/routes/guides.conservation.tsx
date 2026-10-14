@@ -3,15 +3,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/guides/conservation")({
   head: () => ({
     meta: [
-      { title: "Transporter et conserver un gâteau — guide | Sucré" },
+      { title: "Transporter et conserver un gâteau — guide | INNTIME" },
       { name: "description", content: "Conseils de transport, de réfrigération et de température de service pour garder votre gâteau impeccable jusqu'à la dégustation." },
       { property: "og:title", content: "Transporter et conserver un gâteau" },
       { property: "og:description", content: "Réfrigération, température de service et manipulation fragile." },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "https://sweet-dash-now.lovable.app/guides/conservation" },
+      { property: "og:url", content: "https://inntime.ca/guides/conservation" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://sweet-dash-now.lovable.app/guides/conservation" }],
+    links: [{ rel: "canonical", href: "https://inntime.ca/guides/conservation" }],
   }),
   component: Page,
 });
