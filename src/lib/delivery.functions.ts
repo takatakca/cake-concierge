@@ -254,7 +254,7 @@ export async function runCreateDelivery(
 
   const payload = {
     pickup_address: bakery?.pickup_address ?? `${bakery?.name ?? "Bakery"}, ${bakery?.area ?? "Montréal"}, QC, CA`,
-    pickup_name: bakery?.name ?? "Sucré",
+    pickup_name: bakery?.name ?? "INNTIME",
     dropoff_address: order.delivery_address,
     dropoff_name: order.customer_name ?? "Client",
     dropoff_phone_number: order.customer_phone,
