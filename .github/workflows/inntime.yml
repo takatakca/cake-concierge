@@ -24,6 +24,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+      - name: Security regression tests
+        run: bun test tests/stripe-webhook-security.test.ts
       - name: Build
         run: bun run build
         env:
