@@ -9,6 +9,18 @@ Updated: 2026-10-14. Repository: `takatakca/cake-concierge` (main).
 - The GitHub workflow builds on every push to `main`. A passing build is not proof that `inntime.ca` has been switched to this application.
 - The current application has Cloudflare-specific configuration (`@cloudflare/vite-plugin`, `wrangler.jsonc`, `src/server.ts`). MochaHost / Coolify need their own compatible runtime adapter and deployment specification; do not point a PHP document root at these TypeScript sources.
 
+## Existing INNTIME storefront gap analysis (public site reviewed 2026-10-14)
+
+The existing website advertises **cake delivery in one hour**, service throughout Quebec, late-night deliveries (until 3 a.m.), tracking, scheduled delivery, payment **after** checkout rather than mandatory online prepayment, a minimum-purchase figure, and promotional offers.
+
+The new repository instead targets a **same-day Montréal multi-bakery marketplace**, calculated courier quotes and Stripe online payment. These are materially different customer journeys and fulfillment promises. Do not migrate the domain without:
+- Reproducing or explicitly retiring approved one-hour / overnight / province-wide service promises, with operational capacity confirmed.
+- Defining whether checkout is online prepayment, post-checkout transfer, or both; keep backend status transitions consistent with the chosen payment method.
+- Migrating actual WooCommerce or existing store products, prices, promotions, customer data, orders, and delivery/policy information only with authorized access and backup.
+- Verifying order minimums, delivery eligibility, tax presentation and opening hours against the live business, not mock catalog data.
+
+This is a checklist, not a claim that these customer-facing promises are currently supported by the GitHub application. Public reference: https://inntime.ca/ .
+
 ## GitHub Actions configuration
 
 File: `.github/workflows/inntime.yml`.
