@@ -124,7 +124,18 @@ async function processStripeEvent(evt: any) {
         .select("id");
       if (paymentError || !paymentRows?.length) throw paymentError ?? new Error("Payment record not ready");
 
-      if (order.status === "pending_payment") {
+      // A card retry can succeed after an earlier payment_failed webhook.
+      // Recover through the database's allowed payment_failed -> pending_payment
+      // transition before marking the now-confirmed payment paid.
+      if (order.status === "payment_failed") {
+        const { error: recoveryError } = await supabaseAdmin
+          .from("orders")
+          .update({ status: "pending_payment" })
+          .eq("id", orderId)
+          .eq("status", "payment_failed");
+        if (recoveryError) throw recoveryError;
+      }
+      if (order.status === "pending_payment" || order.status === "payment_failed") {
         const { data: paidRows, error: paidError } = await supabaseAdmin
           .from("orders")
           .update({ status: "paid", paid_at: new Date().toISOString() })
@@ -140,7 +151,7 @@ async function processStripeEvent(evt: any) {
         throw new Error("Paid Stripe intent conflicts with order state " + order.status);
       }
 
-      if (order.status === "pending_payment" || order.status === "paid") {
+      if (order.status === "pending_payment" || order.status === "payment_failed" || order.status === "paid") {
         const { error: vendorError } = await supabaseAdmin
           .from("orders")
           .update({ status: "vendor_pending" })
