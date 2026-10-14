@@ -7,7 +7,7 @@ import { PLACEHOLDER_IMAGE } from "@/data/mock";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Mon panier — Sucré" },
+      { title: "Mon panier — INNTIME" },
       { name: "description", content: "Vérifiez votre commande avant le paiement." },
     ],
   }),
