@@ -32,7 +32,7 @@ On the final server, verify Supabase Auth site/callback origins, webhook endpoin
 
 - Identify and back up the current INNTIME shop, its data, files, DNS and delivery/payment flows.
 - Validate business requirements against the live storefront: 1-hour/Quebec-wide service, scheduling, minimum order, promotions and post-checkout payment.
-- Verify signed webhooks and payment recovery using Stripe **test** keys before enabling any live charge.
+- Verify signed webhooks and payment recovery using Stripe **test** keys before enabling any live charge. A Supabase project clearly dedicated to INNTIME was **not** identified in the connected project's project list on 2026-10-14; do not repurpose another product's database without approval.
 - Verify real delivery and notifications; ensure vendor scoping and server-side authorization.
 - Only after explicit production-target configuration: deploy a release, verify TLS, homepage, order flow, Stripe callbacks and release commit SHA.
 - Keep the old site and data intact until the new release is accepted; restore original DNS/application release if health or order flow fails.
