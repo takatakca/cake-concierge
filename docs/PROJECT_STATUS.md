@@ -20,6 +20,7 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 
 - New GitHub application is not verified as serving https://inntime.ca.
 - Site content on the public domain remains the older INNTIME shop advertising one-hour delivery, Quebec-wide coverage, late hours and post-order payment.
+- Release verification now has a public liveness endpoint `/api/public/health` with a build SHA when deployed through GitHub Actions; this is not a full database/payment readiness check.
 - The new app differs in delivery promise, fee model, product catalog and payment flow. Do not switch DNS without business parity and data migration approval.
 - No approved destination credentials, runtime secrets, production database linkage, transactional email/SMS setup or live payments have been verified.
 - Full live Stripe payment / signed webhook / recovery test, real delivery dispatch, vendor operations, and customer notification tests are outstanding.
