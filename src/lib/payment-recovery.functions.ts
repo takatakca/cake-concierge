@@ -9,6 +9,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPaymentMatchesOrder } from "@/lib/stripe-webhook-security";
+import { assertLivePaymentAllowed, isLiveStripeKey } from "@/lib/live-payment-policy";
 
 const Input = z.object({ order_id: z.string().uuid() });
 
@@ -52,22 +53,19 @@ export const resumeOrderPayment = createServerFn({ method: "POST" })
     }
     const key = process.env.STRIPE_SECRET_KEY;
     if (!key) return response("not_configured");
-    if (key.startsWith("sk_live_")) {
-      if (process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
-        throw new Error("Les paiements réels ne sont pas activés.");
-      }
-      if (!order.delivery_quote_id) {
-        throw new Error("Aucune estimation de livraison réelle ne couvre cette commande.");
-      }
+    if (isLiveStripeKey(key)) {
+      assertLivePaymentAllowed(key, process.env.INNTIME_ENABLE_LIVE_PAYMENTS,
+        { id: order.delivery_quote_id, is_test: false, order_id: order.id }, order.id);
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: quote, error: quoteError } = await supabaseAdmin
         .from("delivery_quotes")
         .select("is_test,order_id")
-        .eq("id", order.delivery_quote_id)
+        .eq("id", order.delivery_quote_id!)
         .maybeSingle();
-      if (quoteError || !quote || quote.is_test || quote.order_id !== order.id) {
-        throw new Error("Livraison réelle non vérifiée. Paiement indisponible.");
-      }
+      if (quoteError) throw quoteError;
+      assertLivePaymentAllowed(key, process.env.INNTIME_ENABLE_LIVE_PAYMENTS,
+        quote ? { id: order.delivery_quote_id, is_test: quote.is_test, order_id: quote.order_id } : null,
+        order.id);
     }
 
     let intent: StripeIntent;
