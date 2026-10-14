@@ -40,7 +40,7 @@ Validate the **latest** Actions run including `bun test tests/stripe-webhook-sec
 
 - Verified GitHub repo write permission and branch `main`; no open issues or PRs found.
 - Reviewed last development log, legacy production gaps and current source implementation.
-- Inspected successful GitHub Actions run `38614671268`, SHA `94838d60`, including passing security regression tests and build. Newer code is not yet confirmed green.
+- Inspected successful GitHub Actions run `38614835282`, SHA `7b7f5910`, including passing security regression tests and build. Later changes to refund/dispute reconciliation, health endpoint, deployment naming and documentation are not yet confirmed green.
 - Verified Supabase migrations permit `payment_failed -> pending_payment -> paid` and webhook event ID has a partial unique index.
 - Verified current public domain still presents legacy INNTIME catalog, 1-hour delivery promises and post-checkout payment. Domain switch to GitHub implementation remains **unverified**.
 - Commands wired into CI: `bun install --frozen-lockfile`, `bun test tests/stripe-webhook-security.test.ts`, `bun run build`. Running these against the newest SHA must be confirmed from Actions; do not fabricate local test results.
