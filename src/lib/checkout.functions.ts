@@ -131,7 +131,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     // instead of generating a duplicate order or charging a second time.
     const { data: existing } = await supabase
       .from("orders")
-      .select("id,total_cents,stripe_payment_intent_id,status,tracking_token")
+      .select("id,total_cents,stripe_payment_intent_id,status,tracking_token,delivery_quote_id")
       .eq("idempotency_key", data.idempotency_key)
       .maybeSingle();
 
@@ -139,8 +139,22 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       let clientSecret: string | null = null;
       const paymentIntentId = existing.stripe_payment_intent_id;
       const key = process.env.STRIPE_SECRET_KEY;
-      if (key?.startsWith("sk_live_") && process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
-        throw new Error("Paiements réels non activés pour cette boutique.");
+      if (key?.startsWith("sk_live_")) {
+        if (process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
+          throw new Error("Paiements réels non activés pour cette boutique.");
+        }
+        if (!existing.delivery_quote_id) {
+          throw new Error("Livraison réelle non vérifiée. Paiement indisponible.");
+        }
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: quote, error: quoteError } = await supabaseAdmin
+          .from("delivery_quotes")
+          .select("is_test,order_id")
+          .eq("id", existing.delivery_quote_id)
+          .maybeSingle();
+        if (quoteError || !quote || quote.is_test || quote.order_id !== existing.id) {
+          throw new Error("Livraison réelle non vérifiée. Paiement indisponible.");
+        }
       }
       if (key && paymentIntentId && existing.status === "pending_payment") {
         const response = await fetch(
