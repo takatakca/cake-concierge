@@ -21,27 +21,27 @@ import { Reveal } from "@/lib/motion";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sucré — Livraison de gâteaux le jour même à Montréal" },
+      { title: "INNTIME — Livraison de gâteaux le jour même à Montréal" },
       {
         name: "description",
         content:
           "Commandez gâteaux, pâtisseries et desserts frais auprès de pâtisseries locales du Grand Montréal. Livraison le jour même, suivi en direct, ou cueillette en succursale.",
       },
-      { property: "og:title", content: "Sucré — Livraison de gâteaux le jour même" },
+      { property: "og:title", content: "INNTIME — Livraison de gâteaux le jour même" },
       { property: "og:description", content: "Gâteaux artisanaux de pâtisseries locales, livrés le jour même avec suivi." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://sweet-dash-now.lovable.app/" },
+      { property: "og:url", content: "https://inntime.ca/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://sweet-dash-now.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://inntime.ca/" }],
     scripts: [
       {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Sucré",
-          url: "https://sweet-dash-now.lovable.app/",
+          name: "INNTIME",
+          url: "https://inntime.ca/",
         }),
       },
     ],
