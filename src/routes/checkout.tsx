@@ -50,6 +50,7 @@ function CheckoutPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const idempotencyKey = useRef<string | null>(null);
+  const quoteVersion = useRef(0);
   const [orderRef, setOrderRef] = useState<string | null>(null);
   const [trackingToken, setTrackingToken] = useState<string | null>(null);
   const [serverTotal, setServerTotal] = useState<number | null>(null);
@@ -60,6 +61,16 @@ function CheckoutPage() {
 
   const canPrepareServerCheckout = lines.length > 0 && lines.every((l) => l.productId && l.variantId && l.bakeryId);
   const subtotalCents = Math.round(subtotal * 100);
+
+  // A changed address, basket or customer invalidates the prior delivery price.
+  // Responses from older quote requests must never overwrite newer inputs.
+  useEffect(() => {
+    quoteVersion.current += 1;
+    setQuote(null);
+    setQuoteError(null);
+    setQuoting(false);
+    idempotencyKey.current = null;
+  }, [name, street, unit, city, province, postal, phone, notes, subtotalCents, lines]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -78,18 +89,23 @@ function CheckoutPage() {
       return;
     }
     setAddressErrors({});
+    const requestedVersion = ++quoteVersion.current;
+    setQuote(null);
     setQuoting(true);
     setQuoteError(null);
     try {
       const res = await quoteFn({
         data: { bakery_id: lines[0].bakeryId, order_value_cents: subtotalCents, requested_at: null, address: check.value },
       });
+      if (requestedVersion !== quoteVersion.current) return;
+      idempotencyKey.current = null;
       setQuote(res);
     } catch (e) {
+      if (requestedVersion !== quoteVersion.current) return;
       setQuote(null);
       setQuoteError(e instanceof Error ? e.message : String(e));
     } finally {
-      setQuoting(false);
+      if (requestedVersion === quoteVersion.current) setQuoting(false);
     }
   }, [user, lines, street, unit, city, province, postal, phone, notes, quoteFn, subtotalCents]);
 
