@@ -9,7 +9,7 @@ import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
 export const Route = createFileRoute("/_authenticated/vendor")({
   head: () => ({
     meta: [
-      { title: "Espace pâtissier — Sucré" },
+      { title: "Espace pâtissier — INNTIME" },
       { name: "description", content: "Gérez vos commandes, la préparation et la remise au coursier." },
     ],
   }),
