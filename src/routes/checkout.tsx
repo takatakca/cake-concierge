@@ -8,6 +8,7 @@ import { prepareCheckout } from "@/lib/checkout.functions";
 import { getDeliveryQuote, type DeliveryQuoteResult } from "@/lib/delivery.functions";
 import { CA_PROVINCES, formatAddress, validateAddress } from "@/lib/delivery";
 import { useAuth } from "@/hooks/use-auth";
+import { StripePaymentForm } from "@/components/site/StripePaymentForm";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -53,6 +54,8 @@ function CheckoutPage() {
   const [trackingToken, setTrackingToken] = useState<string | null>(null);
   const [serverTotal, setServerTotal] = useState<number | null>(null);
   const [stripeConfigured, setStripeConfigured] = useState<boolean | null>(null);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [paymentSubmitted, setPaymentSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const canPrepareServerCheckout = lines.length > 0 && lines.every((l) => l.productId && l.variantId && l.bakeryId);
@@ -104,14 +107,19 @@ function CheckoutPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <Info className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="mt-4 font-display text-3xl">Commande créée — paiement en attente</h1>
+        <h1 className="mt-4 font-display text-3xl">{paymentSubmitted ? "Paiement transmis — confirmation en cours" : "Commande créée — paiement en attente"}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Référence : <span className="font-mono">{orderRef.slice(0, 8).toUpperCase()}</span></p>
         {serverTotal != null && <p className="mt-2 text-sm text-muted-foreground">Total validé serveur : {(serverTotal / 100).toFixed(2)} CAD</p>}
         <p className="mt-4 text-sm font-medium">
-          {stripeConfigured
-            ? "Une intention de paiement a été créée, mais le règlement n’a pas été effectué. Votre commande reste en attente jusqu’à la confirmation du paiement."
-            : "Le paiement en ligne n’est pas configuré. Cette commande demeure un brouillon non payé et ne sera pas préparée."}
+          {paymentSubmitted
+            ? "Votre paiement a été transmis. La confirmation officielle vient du serveur, via le webhook Stripe signé."
+            : stripeConfigured
+              ? "Terminez le paiement sécurisé ci-dessous. La commande restera en attente tant que Stripe ne l'aura pas confirmé."
+              : "Le paiement en ligne n’est pas configuré. Cette commande demeure un brouillon non payé et ne sera pas préparée."}
         </p>
+        {stripeConfigured && clientSecret && !paymentSubmitted && (
+          <StripePaymentForm clientSecret={clientSecret} orderId={orderRef} onSubmitted={() => setPaymentSubmitted(true)} />
+        )}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/orders/$orderId" params={{ orderId: orderRef }} className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">Voir ma commande</Link>
           {trackingToken && (
@@ -164,6 +172,7 @@ function CheckoutPage() {
       setTrackingToken((response as { tracking_token?: string }).tracking_token ?? null);
       setServerTotal(response.total_cents);
       setStripeConfigured(response.stripe_configured ?? false);
+      setClientSecret((response as { client_secret?: string | null }).client_secret ?? null);
     } catch (err) {
       setError(readableCheckoutError(err));
     } finally {
