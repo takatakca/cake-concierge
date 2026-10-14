@@ -3,7 +3,7 @@
 **Last updated:** 2026-10-14
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
-**Latest implementation commit at this handoff:** `44711c565911ce65cb5e38d0726e8a4295d9dc2e` (dedicated INNTIME Worker name). **Last worklog commit before this handoff refresh:** `bf44fd23e4184bc9e257dd2f47b3f9010081f2dd`. This refresh creates a newer documentation SHA; check GitHub HEAD.
+**Latest implementation commit at this handoff:** `4fc38dfa7b10e525863fe3143f77b41c8927b845` (authenticated order auto-refresh). **Last worklog commit before this handoff refresh:** `a4768e986b77107b14ce8212dcc70664c07c082b`. This refresh creates a newer documentation SHA; check GitHub HEAD.
 
 ## Read first
 
@@ -15,7 +15,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 
 ## Currently in progress
 
-Validate the **latest** Actions run including `bun test tests/stripe-webhook-security.test.ts` and `bun run build`. These both **passed** on run `38614671268`, SHA `94838d60`. Changes made after that run (refund/dispute reconciliation, deleted legacy endpoints, health route, Worker naming) require a fresh run on current HEAD; do not infer a pass.
+Validate the **latest** Actions run including `bun test tests/stripe-webhook-security.test.ts` and `bun run build`. These both **passed** on run `38615565000`, SHA `8ccd2e1e`, including refund/dispute reconciliation and removal of unsafe endpoints. The later order-detail auto-refresh commit `4fc38dfa` requires its own final CI check.
 
 ## Files changed in this session
 
@@ -35,12 +35,13 @@ Validate the **latest** Actions run including `bun test tests/stripe-webhook-sec
 - `src/routes/api/public/health.ts` (new)
 - `wrangler.jsonc` (worker renamed)
 - `AGENTS.md` (handoff requirement)
+- `src/routes/_authenticated.orders.$orderId.tsx` (authenticated order/payment refresh every 10 seconds)
 
 ## Verification actually performed
 
 - Verified GitHub repo write permission and branch `main`; no open issues or PRs found.
 - Reviewed last development log, legacy production gaps and current source implementation.
-- Inspected successful GitHub Actions run `38614835282`, SHA `7b7f5910`, including passing security regression tests and build. Later changes to refund/dispute reconciliation, health endpoint, deployment naming and documentation are not yet confirmed green.
+- Inspected successful GitHub Actions run `38615565000`, SHA `8ccd2e1e`, including passing security regression tests and build. New order polling change is not yet confirmed green.
 - Verified Supabase migrations permit `payment_failed -> pending_payment -> paid` and webhook event ID has a partial unique index.
 - Verified current public domain still presents legacy INNTIME catalog, 1-hour delivery promises and post-checkout payment. Domain switch to GitHub implementation remains **unverified**.
 - Commands wired into CI: `bun install --frozen-lockfile`, `bun test tests/stripe-webhook-security.test.ts`, `bun run build`. Running these against the newest SHA must be confirmed from Actions; do not fabricate local test results.
