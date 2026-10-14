@@ -16,7 +16,7 @@ The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_
 
 1. Node.js 22 / Bun, checkout `main`.
 2. `bun install --frozen-lockfile`.
-3. `bun test tests/stripe-webhook-security.test.ts`.
+3. `bun test tests/` (Stripe signature/payment ownership and live-payment release gates).
 4. `bun run build`.
 5. Check GitHub Actions run conclusion, test logs and artifacts.
 6. On a deployed target, request `GET /api/public/health` and verify the `service=inntime`, `status=ok`, `check=liveness` and `version` fields; compare `version` with the expected GitHub SHA. This only tests HTTP liveness, not DB/payment readiness.
