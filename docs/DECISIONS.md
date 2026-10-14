@@ -25,6 +25,12 @@
 - Publish a non-sensitive SHA-bearing liveness response at `/api/public/health` for comparing the deployed release to GitHub; never mislabel it a DB/payment health certification.
 - `.env` is excluded from Git; previously tracked credential values must be rotated, not merely untracked.
 
+## 2026-10-14 — Google OAuth portability and stricter CI
+
+- Replace Lovable-specific Google login/registration with standard Supabase OAuth while preserving the existing Supabase user/account model. Google redirect URLs and provider credentials require validation in the selected tenant's Supabase Auth project; this is not an assumption that TAKATAK master identity is already integrated.
+- Keep the old Lovable Vite configuration until an independent SSR adapter has been built and tested; only the obsolete OAuth adapter has been removed.
+- CI generates the TanStack route tree with `bun run build` **before** `bunx tsc --noEmit`, and runs all Bun security tests. Strict build/typecheck/test gate succeeded at run 38623051514.
+
 ## Architectural boundaries
 
 - INNTIME retains its own customer-facing interface and brand.
