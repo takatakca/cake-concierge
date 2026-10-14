@@ -2,6 +2,7 @@
 // Public endpoint (bypasses Lovable auth). Test mode by default.
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { assertPaymentMatchesOrder, verifyStripeSignature } from "@/lib/stripe-webhook-security";
 
 function slog(event: string, fields: Record<string, unknown>) {
   console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "stripe_webhook", event, ...fields }));
@@ -12,125 +13,87 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
     handlers: {
       POST: async ({ request }) => {
         const secret = process.env.STRIPE_WEBHOOK_SECRET;
-        if (!secret) {
-          return new Response("Webhook secret not configured", { status: 503 });
-        }
+        if (!secret) return new Response("Webhook not configured", { status: 503 });
 
-        const sigHeader = request.headers.get("stripe-signature");
+        const signature = request.headers.get("stripe-signature");
         const raw = await request.text();
-
-        if (!sigHeader) {
-          await logEvent({ provider: "stripe", payload: null, signature_valid: false, status: "rejected", error: "missing signature" });
-          return new Response("Missing signature", { status: 400 });
-        }
-
-        const valid = await verifyStripeSignature(raw, sigHeader, secret);
-        if (!valid) {
-          await logEvent({ provider: "stripe", payload: null, signature_valid: false, status: "rejected", error: "invalid signature" });
+        if (!signature || !(await verifyStripeSignature(raw, signature, secret))) {
+          slog("rejected", { reason: "invalid signature" });
           return new Response("Invalid signature", { status: 400 });
         }
 
-        let evt: any;
+        let event: any;
         try {
-          evt = JSON.parse(raw);
+          event = JSON.parse(raw);
         } catch {
           return new Response("Invalid JSON", { status: 400 });
         }
-
-        // Idempotency: skip if already processed
-        const { data: existing } = await supabaseAdmin
-          .from("webhook_events")
-          .select("id,status")
-          .eq("provider", "stripe")
-          .eq("event_id", evt.id)
-          .maybeSingle();
-
-        if (existing?.status === "processed") {
-          return new Response("ok (dup)", { status: 200 });
+        if (!event || typeof event.id !== "string" || !event.id.startsWith("evt_") ||
+            typeof event.type !== "string" || !event.data || !event.data.object) {
+          return new Response("Invalid Stripe event", { status: 400 });
         }
-
-        const orderId: string | undefined =
-          evt?.data?.object?.metadata?.order_id ?? undefined;
-
-        const { data: logged } = await supabaseAdmin
-          .from("webhook_events")
-          .insert({
-            provider: "stripe",
-            event_id: evt.id,
-            event_type: evt.type,
-            payload: evt,
-            signature_valid: true,
-            status: "received",
-            related_order_id: orderId ?? null,
-          })
-          .select("id")
-          .single();
 
         try {
-          await processStripeEvent(evt);
-          await supabaseAdmin
+          const { data: prior, error: findError } = await supabaseAdmin
             .from("webhook_events")
-            .update({ status: "processed" })
-            .eq("id", logged!.id);
-        } catch (e: any) {
-          await supabaseAdmin
-            .from("webhook_events")
-            .update({ status: "failed", error: String(e?.message ?? e).slice(0, 1000) })
-            .eq("id", logged!.id);
-          return new Response("Processing error", { status: 500 });
-        }
+            .select("id,status,created_at")
+            .eq("provider", "stripe")
+            .eq("event_id", event.id)
+            .maybeSingle();
+          if (findError) throw findError;
+          if (prior?.status === "processed") return new Response("ok (duplicate)");
+          // Keep concurrent delivery attempts from both applying side effects.
+          // Stale received rows are retried after two minutes for crash recovery.
+          if (prior?.status === "received" &&
+              Date.now() - Date.parse(prior.created_at) < 120_000) {
+            return new Response("Webhook still processing", { status: 503 });
+          }
 
-        return new Response("ok", { status: 200 });
+          let auditId = prior?.id;
+          if (!auditId) {
+            const { data: logged, error: insertError } = await supabaseAdmin
+              .from("webhook_events")
+              .insert({
+                provider: "stripe", event_id: event.id, event_type: event.type,
+                payload: event, signature_valid: true, status: "received",
+                related_order_id: event.data.object.metadata?.order_id ?? null,
+              })
+              .select("id")
+              .single();
+            // A concurrent delivery inserted the same provider/event_id.
+            if (insertError?.code === "23505") {
+              return new Response("Webhook already received", { status: 503 });
+            }
+            if (insertError || !logged) throw insertError ?? new Error("Audit insert failed");
+            auditId = logged.id;
+          }
+
+          try {
+            await processStripeEvent(event);
+            const { error: updateError } = await supabaseAdmin
+              .from("webhook_events")
+              .update({ status: "processed", error: null })
+              .eq("id", auditId);
+            if (updateError) throw updateError;
+            return new Response("ok");
+          } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            slog("processing_failed", { event_id: event.id, error: reason });
+            const { error: auditError } = await supabaseAdmin
+              .from("webhook_events")
+              .update({ status: "failed", error: reason.slice(0, 1000) })
+              .eq("id", auditId);
+            if (auditError) slog("audit_failed", { event_id: event.id, error: auditError.message });
+            return new Response("Webhook processing failed", { status: 500 });
+          }
+        } catch (error) {
+          slog("audit_unavailable", { event_id: event.id, error: error instanceof Error ? error.message : String(error) });
+          return new Response("Webhook temporarily unavailable", { status: 503 });
+        }
       },
     },
   },
 });
-
-async function logEvent(row: {
-  provider: string;
-  payload: any;
-  signature_valid: boolean;
-  status: string;
-  error?: string;
-}) {
-  await supabaseAdmin.from("webhook_events").insert(row);
-}
-
-// Stripe v1 signature: t=...,v1=...
-async function verifyStripeSignature(payload: string, header: string, secret: string): Promise<boolean> {
-  const parts = Object.fromEntries(
-    header.split(",").map((kv) => {
-      const [k, ...v] = kv.split("=");
-      return [k.trim(), v.join("=").trim()];
-    }),
-  );
-  const t = parts["t"];
-  const v1 = parts["v1"];
-  if (!t || !v1) return false;
-
-  // Reject if timestamp older than 5 minutes (replay protection)
-  const ts = Number(t);
-  if (!Number.isFinite(ts) || Math.abs(Date.now() / 1000 - ts) > 300) return false;
-
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(`${t}.${payload}`));
-  const hex = Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-
-  // constant-time compare
-  if (hex.length !== v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
-  return diff === 0;
-}
 
 async function processStripeEvent(evt: any) {
   const obj = evt?.data?.object ?? {};
@@ -138,8 +101,16 @@ async function processStripeEvent(evt: any) {
 
   switch (evt.type) {
     case "payment_intent.succeeded": {
-      if (!orderId) return;
-      await supabaseAdmin
+      if (!orderId) throw new Error("PaymentIntent missing order_id metadata");
+      const { data: order, error: orderError } = await supabaseAdmin
+        .from("orders")
+        .select("id,status,total_cents,currency,stripe_payment_intent_id")
+        .eq("id", orderId)
+        .single();
+      if (orderError || !order) throw orderError ?? new Error("Order not found");
+      assertPaymentMatchesOrder(order, obj, true);
+
+      const { data: paymentRows, error: paymentError } = await supabaseAdmin
         .from("payments")
         .update({
           status: "succeeded",
@@ -148,49 +119,75 @@ async function processStripeEvent(evt: any) {
           receipt_url: obj.charges?.data?.[0]?.receipt_url ?? null,
           raw: obj,
         })
-        .eq("stripe_payment_intent_id", obj.id);
+        .eq("stripe_payment_intent_id", obj.id)
+        .eq("order_id", orderId)
+        .select("id");
+      if (paymentError || !paymentRows?.length) throw paymentError ?? new Error("Payment record not ready");
 
-      // pending_payment -> paid (state machine enforced)
-      const { data: ord } = await supabaseAdmin
-        .from("orders")
-        .select("status")
-        .eq("id", orderId)
-        .single();
-      if (ord?.status === "pending_payment") {
-        await supabaseAdmin
+      if (order.status === "pending_payment") {
+        const { data: paidRows, error: paidError } = await supabaseAdmin
           .from("orders")
           .update({ status: "paid", paid_at: new Date().toISOString() })
-          .eq("id", orderId);
-        // Auto-transition to vendor_pending (notify vendor)
-        await supabaseAdmin.from("orders").update({ status: "vendor_pending" }).eq("id", orderId);
+          .eq("id", orderId)
+          .eq("status", "pending_payment")
+          .select("id");
+        if (paidError) throw paidError;
+        if (!paidRows?.length) return; // Another webhook advanced this same order.
+      } else if (order.status !== "paid" && order.status !== "vendor_pending" &&
+                 order.status !== "preparing" && order.status !== "ready_for_pickup" &&
+                 order.status !== "courier_requested" && order.status !== "courier_assigned" &&
+                 order.status !== "picked_up" && order.status !== "delivered") {
+        throw new Error("Paid Stripe intent conflicts with order state " + order.status);
+      }
+
+      if (order.status === "pending_payment" || order.status === "paid") {
+        const { error: vendorError } = await supabaseAdmin
+          .from("orders")
+          .update({ status: "vendor_pending" })
+          .eq("id", orderId)
+          .eq("status", "paid");
+        if (vendorError) throw vendorError;
       }
       break;
     }
     case "payment_intent.payment_failed": {
-      if (!orderId) return;
-      const err = obj.last_payment_error ?? {};
-      await supabaseAdmin
+      if (!orderId) throw new Error("PaymentIntent missing order_id metadata");
+      const { data: order, error: orderError } = await supabaseAdmin
+        .from("orders")
+        .select("id,status,total_cents,currency,stripe_payment_intent_id")
+        .eq("id", orderId)
+        .single();
+      if (orderError || !order) throw orderError ?? new Error("Order not found");
+      assertPaymentMatchesOrder(order, obj);
+
+      // Stripe may deliver an older failure after a later success. Never
+      // downgrade a paid order (or its payment record) because of event order.
+      if (order.status !== "pending_payment" && order.status !== "payment_failed") return;
+      const failure = obj.last_payment_error ?? {};
+      const { data: paymentRows, error: paymentError } = await supabaseAdmin
         .from("payments")
         .update({
-          status: "failed",
-          failure_code: err.code ?? null,
-          failure_message: err.message ?? null,
-          raw: obj,
+          status: "failed", failure_code: failure.code ?? null,
+          failure_message: failure.message ?? null, raw: obj,
         })
-        .eq("stripe_payment_intent_id", obj.id);
-      await supabaseAdmin.from("payment_attempts").insert({
-        order_id: orderId,
-        stripe_payment_intent_id: obj.id,
-        status: "failed",
-        amount_cents: obj.amount ?? 0,
-        failure_code: err.code ?? null,
-        failure_message: err.message ?? null,
-      });
-      await supabaseAdmin
-        .from("orders")
-        .update({ status: "payment_failed" })
-        .eq("id", orderId)
-        .eq("status", "pending_payment");
+        .eq("stripe_payment_intent_id", obj.id)
+        .eq("order_id", orderId)
+        .select("id");
+      if (paymentError || !paymentRows?.length) throw paymentError ?? new Error("Payment record not ready");
+      if (order.status === "pending_payment") {
+        const { error: attemptError } = await supabaseAdmin.from("payment_attempts").insert({
+          order_id: orderId, stripe_payment_intent_id: obj.id, status: "failed",
+          amount_cents: obj.amount, failure_code: failure.code ?? null,
+          failure_message: failure.message ?? null,
+        });
+        if (attemptError) throw attemptError;
+        const { error: statusError } = await supabaseAdmin
+          .from("orders")
+          .update({ status: "payment_failed" })
+          .eq("id", orderId)
+          .eq("status", "pending_payment");
+        if (statusError) throw statusError;
+      }
       break;
     }
     case "charge.refunded":
