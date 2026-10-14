@@ -2,6 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { getOrderDetail } from "@/lib/delivery.functions";
+import { resumeOrderPayment } from "@/lib/payment-recovery.functions";
+import { StripePaymentForm } from "@/components/site/StripePaymentForm";
 import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
 import { useCart } from "@/store/cart";
 import { cakes, bakeries, DEFAULT_BAKERY_ID } from "@/data/mock";
@@ -105,10 +107,14 @@ function OrderDetailPage() {
       <p className="mt-2 text-xs text-muted-foreground">Paiement et préparation actualisés automatiquement toutes les 10 secondes pendant votre visite.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <Stat label="Paiement" value={payment?.status ? payment.status : order.status === "pending_payment" ? "En attente" : "—"} />
+        <Stat label="Paiement" value={paymentStatusLabel(payment?.status, order.status)} />
         <Stat label="Pâtisserie" value={orderStatusLabel(order.status)} />
         <Stat label="Livraison" value={deliveryStatusLabel(delivery?.status)} />
       </div>
+
+      {(order.status === "pending_payment" || order.status === "payment_failed") && (
+        <PaymentRecoverySection key={order.id} orderId={order.id} />
+      )}
 
       {delivery?.is_test && (
         <p className="mt-3 rounded-xl bg-muted px-4 py-2 text-xs text-muted-foreground">
@@ -193,4 +199,74 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 function Row({ k, v }: { k: string; v: number }) {
   return <div className="flex justify-between"><dt className="text-muted-foreground">{k}</dt><dd>{(v / 100).toFixed(2)} $</dd></div>;
+}
+
+function paymentStatusLabel(paymentStatus: string | null | undefined, orderStatus: string): string {
+  if (["paid", "vendor_pending", "preparing", "ready_for_pickup",
+    "courier_requested", "courier_assigned", "picked_up", "delivered"].includes(orderStatus)) return "Confirmé";
+  if (orderStatus === "refunded") return "Remboursé";
+  if (paymentStatus === "succeeded") return "Confirmation en cours";
+  if (paymentStatus === "failed" || orderStatus === "payment_failed") return "Paiement refusé";
+  if (paymentStatus === "processing") return "Vérification en cours";
+  return "En attente";
+}
+
+function PaymentRecoverySection({ orderId }: { orderId: string }) {
+  const recover = useServerFn(resumeOrderPayment);
+  const [loading, setLoading] = useState(false);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>("idle");
+  const [message, setMessage] = useState<string | null>(null);
+
+  const retry = async () => {
+    if (loading) return;
+    setLoading(true);
+    setMessage(null);
+    try {
+      const result = await recover({ data: { order_id: orderId } });
+      setStatus(result.status);
+      setClientSecret(result.status === "ready" ? result.client_secret : null);
+      if (result.status === "not_configured") setMessage("Le paiement sécurisé n'est pas encore activé. Contactez notre équipe.");
+      if (result.status === "not_payable") setMessage("La commande n'est plus payable. Consultez son état actualisé.");
+      if (result.status === "unavailable") setMessage("Ce paiement ne peut plus être repris automatiquement. Contactez notre équipe.");
+      if (result.status === "processing") setMessage("Le paiement a été transmis à Stripe. Attendez sa confirmation officielle.");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error instanceof Error ? error.message : "Impossible de reprendre le paiement pour le moment.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section aria-label="Reprise du paiement" className="mt-5 rounded-2xl border border-border bg-card p-5 shadow-card">
+      <h2 className="font-display text-xl">Finaliser le paiement</h2>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Tant que Stripe n'a pas confirmé votre paiement, la préparation ne commence pas.
+        Vous pouvez reprendre le même paiement sans créer de nouvelle commande.
+      </p>
+      {!clientSecret && status !== "processing" && (
+        <button
+          type="button"
+          onClick={() => void retry()}
+          disabled={loading}
+          className="mt-4 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+        >
+          {loading ? "Vérification sécurisée…" : "Reprendre mon paiement"}
+        </button>
+      )}
+      {message && <p role="status" className="mt-3 text-sm text-muted-foreground">{message}</p>}
+      {clientSecret && status === "ready" && (
+        <StripePaymentForm
+          clientSecret={clientSecret}
+          orderId={orderId}
+          onSubmitted={() => {
+            setClientSecret(null);
+            setStatus("processing");
+            setMessage("Paiement transmis. Le statut se mettra à jour après validation par Stripe.");
+          }}
+        />
+      )}
+    </section>
+  );
 }
