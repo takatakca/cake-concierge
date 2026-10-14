@@ -9,9 +9,9 @@ import { cakes, bakeries, DEFAULT_BAKERY_ID } from "@/data/mock";
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
   head: () => ({
     meta: [
-      { title: "Détail de commande — Sucré" },
-      { name: "description", content: "Articles, paiement, préparation et livraison de votre commande Sucré." },
-      { property: "og:title", content: "Détail de commande — Sucré" },
+      { title: "Détail de commande — INNTIME" },
+      { name: "description", content: "Articles, paiement, préparation et livraison de votre commande INNTIME." },
+      { property: "og:title", content: "Détail de commande — INNTIME" },
       { property: "og:description", content: "Suivez votre commande de gâteau du four à votre porte." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
