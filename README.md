@@ -4,7 +4,7 @@ Production domain: https://inntime.ca · Main branch: `main`
 
 ## Application
 
-Independent React 19 / TanStack Start / Vite / TypeScript application, with product catalog, cart, quote-based delivery, Supabase Auth and order data, Stripe server PaymentIntents/webhooks, courier lifecycle, merchant and admin pages. The app is in the process of being detached from its original Lovable scaffolding.
+Independent React 19 / TanStack Start / Vite / TypeScript application, with product catalog, cart, quote-based delivery, Supabase Auth and order data, Stripe server PaymentIntents/webhooks, courier lifecycle, merchant and admin pages. The app is in the process of being detached from its original Lovable scaffolding. Google login/signup now use standard Supabase Auth OAuth; configure Google's provider, authorized callback and INNTIME redirect URL allowlist on the intended Supabase project before declaring that flow live. The Lovable Vite build preset still remains pending a verified replacement.
 
 **This GitHub application and the currently published `inntime.ca` storefront are not yet confirmed to share a deployment pipeline.** Never overwrite live hosting or the existing database without a backup and a verified rollback procedure.
 
