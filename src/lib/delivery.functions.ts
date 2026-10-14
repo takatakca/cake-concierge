@@ -173,6 +173,27 @@ async function insertQuote(args: {
 /* Delivery creation (dispatch gated by ENABLE_UBER_DIRECT)            */
 /* ------------------------------------------------------------------ */
 
+/**
+ * A customer's right to read their own order is not permission to modify the
+ * vendor workflow or purchase a courier. Authorize the bakery owner or a
+ * trusted platform administrator using the caller's RLS-scoped session.
+ */
+async function assertBakeryOperator(context: { supabase: any; userId: string }, bakeryId: string) {
+  const [bakeryResult, roleResult] = await Promise.all([
+    context.supabase.from("bakeries")
+      .select("owner_id")
+      .eq("id", bakeryId)
+      .maybeSingle(),
+    context.supabase.rpc("has_any_role", {
+      _user_id: context.userId,
+      _roles: ["admin", "super_admin"],
+    }),
+  ]);
+  if (!bakeryResult.error && bakeryResult.data?.owner_id === context.userId) return;
+  if (!roleResult.error && roleResult.data === true) return;
+  throw new Error("Accès réservé au responsable de la pâtisserie.");
+}
+
 export const createDelivery = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ order_id: z.string().uuid() }).parse(input))
@@ -185,6 +206,7 @@ export const createDelivery = createServerFn({ method: "POST" })
       .eq("id", data.order_id)
       .single();
     if (error || !order) throw new Error("Commande introuvable");
+    await assertBakeryOperator(context as never, order.bakery_id);
     return runCreateDelivery(order, userId);
   });
 
@@ -358,6 +380,7 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
       .eq("id", data.order_id)
       .single();
     if (readErr || !current) throw new Error("Commande introuvable");
+    await assertBakeryOperator(context as never, current.bakery_id);
 
     /* ---- Courier-lifecycle actions ---- */
     if (data.action in VENDOR_DELIVERY_ACTIONS) {
@@ -428,6 +451,7 @@ export const vendorListOrders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ bakery_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
+    await assertBakeryOperator(context as never, data.bakery_id);
     const { data: orders, error } = await context.supabase
       .from("orders")
       .select("id,status,total_cents,created_at,customer_name,delivery_address,scheduled_for,paid_at")
