@@ -5,16 +5,16 @@ import { Truck, AlertCircle } from "lucide-react";
 export const Route = createFileRoute("/suivi")({
   head: () => ({
     meta: [
-      { title: "Suivre une commande — Sucré" },
-      { name: "description", content: "Entrez votre lien ou votre code de suivi pour voir l'état de préparation et la livraison de votre commande Sucré." },
-      { property: "og:title", content: "Suivre une commande — Sucré" },
+      { title: "Suivre une commande — INNTIME" },
+      { name: "description", content: "Entrez votre lien ou votre code de suivi pour voir l'état de préparation et la livraison de votre commande INNTIME." },
+      { property: "og:title", content: "Suivre une commande — INNTIME" },
       { property: "og:description", content: "Suivez la préparation et la livraison de votre gâteau." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://sweet-dash-now.lovable.app/suivi" },
+      { property: "og:url", content: "https://inntime.ca/suivi" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
-    links: [{ rel: "canonical", href: "https://sweet-dash-now.lovable.app/suivi" }],
+    links: [{ rel: "canonical", href: "https://inntime.ca/suivi" }],
   }),
   component: Page,
 });
