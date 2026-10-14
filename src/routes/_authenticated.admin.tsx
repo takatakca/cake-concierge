@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — Sucré" }] }),
+  head: () => ({ meta: [{ title: "Admin — INNTIME" }] }),
   component: AdminLayout,
 });
 
