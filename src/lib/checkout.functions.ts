@@ -32,6 +32,9 @@ function slog(event: string, fields: Record<string, unknown>) {
 }
 
 async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof LineInput>[]) {
+  // Production checkout must NEVER overwrite merchant-managed inventory, pricing
+  // or activation flags from the local demonstration catalog.
+  if (process.env.INNTIME_ALLOW_MOCK_CATALOG_SEED !== "true") return;
   const { cakes, bakeries } = await import("@/data/mock");
   const requestedIds = new Set(items.map((i) => i.product_id));
   const requestedCakes = cakes.filter((cake) => requestedIds.has(cake.id));
@@ -60,7 +63,7 @@ async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof Lin
     same_day: bakery.sameDay,
     active: true,
     rating: bakery.rating,
-  }, { onConflict: "id" });
+  }, { onConflict: "id", ignoreDuplicates: true });
   if (bakeryErr) throw new Error(bakeryErr.message);
 
   const { error: productErr } = await supabaseAdmin.from("products").upsert(
@@ -75,7 +78,7 @@ async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof Lin
       image_url: cake.hasRealImage ? cake.image : null,
       active: cake.sameDay,
     })),
-    { onConflict: "id" },
+    { onConflict: "id", ignoreDuplicates: true },
   );
   if (productErr) throw new Error(productErr.message);
 
@@ -87,7 +90,7 @@ async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof Lin
       price_cents: Math.round(variant.price * 100),
     })),
   );
-  const { error: variantErr } = await supabaseAdmin.from("product_variants").upsert(variantRows, { onConflict: "id" });
+  const { error: variantErr } = await supabaseAdmin.from("product_variants").upsert(variantRows, { onConflict: "id", ignoreDuplicates: true });
   if (variantErr) throw new Error(variantErr.message);
 }
 
