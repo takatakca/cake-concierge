@@ -4,6 +4,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertLivePaymentAllowed, isLiveStripeKey } from "@/lib/live-payment-policy";
 
 // Tax + fees are loaded from `platform_config` + `tax_rates`. See loadPricingConfig() below.
 async function loadPricingConfig(region?: string | null) {
@@ -139,22 +140,20 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       let clientSecret: string | null = null;
       const paymentIntentId = existing.stripe_payment_intent_id;
       const key = process.env.STRIPE_SECRET_KEY;
-      if (key?.startsWith("sk_live_")) {
-        if (process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
-          throw new Error("Paiements réels non activés pour cette boutique.");
-        }
-        if (!existing.delivery_quote_id) {
-          throw new Error("Livraison réelle non vérifiée. Paiement indisponible.");
-        }
+      if (isLiveStripeKey(key)) {
+        // Validate the activation flag even if the quote is missing.
+        assertLivePaymentAllowed(key, process.env.INNTIME_ENABLE_LIVE_PAYMENTS,
+          { id: existing.delivery_quote_id, is_test: false, order_id: existing.id }, existing.id);
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: quote, error: quoteError } = await supabaseAdmin
           .from("delivery_quotes")
           .select("is_test,order_id")
-          .eq("id", existing.delivery_quote_id)
+          .eq("id", existing.delivery_quote_id!)
           .maybeSingle();
-        if (quoteError || !quote || quote.is_test || quote.order_id !== existing.id) {
-          throw new Error("Livraison réelle non vérifiée. Paiement indisponible.");
-        }
+        if (quoteError) throw quoteError;
+        assertLivePaymentAllowed(key, process.env.INNTIME_ENABLE_LIVE_PAYMENTS,
+          quote ? { id: existing.delivery_quote_id, is_test: quote.is_test, order_id: quote.order_id } : null,
+          existing.id);
       }
       if (key && paymentIntentId && existing.status === "pending_payment") {
         const response = await fetch(
@@ -316,14 +315,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     // Safety gate: a real charge must never rely on a demo courier estimate,
     // unquoted flat shipping, or an unintentionally configured live Stripe key.
     const configuredStripeKey = process.env.STRIPE_SECRET_KEY;
-    if (configuredStripeKey?.startsWith("sk_live_")) {
-      if (process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
-        throw new Error("Paiements réels non activés pour cette boutique.");
-      }
-      if (!quote_id || quote_is_test) {
-        throw new Error("Livraison réelle indisponible : aucun paiement ne peut être encaissé.");
-      }
-    }
+    assertLivePaymentAllowed(configuredStripeKey, process.env.INNTIME_ENABLE_LIVE_PAYMENTS,
+      quote_id ? { id: quote_id, is_test: quote_is_test } : null);
 
     const taxBase = subtotal + (pricing.taxAppliesToDelivery ? delivery_fee_cents : 0);
     const tax_cents = Math.round(taxBase * pricing.taxRate);
