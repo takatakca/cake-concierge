@@ -24,7 +24,7 @@ type DiagState = {
 };
 
 export const Route = createFileRoute("/_authenticated/admin/images")({
-  head: () => ({ meta: [{ title: "Admin — Images produits | Sucré" }] }),
+  head: () => ({ meta: [{ title: "Admin — Images produits | INNTIME" }] }),
   component: AdminImagesPage,
 });
 
