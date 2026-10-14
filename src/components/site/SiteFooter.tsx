@@ -48,8 +48,8 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-6">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">S</span>
-            <span className="font-display text-xl">Sucré<span className="text-primary">.</span></span>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">I</span>
+            <span className="font-display text-xl">INNTIME<span className="text-primary">.</span></span>
           </div>
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
             La marketplace de gâteaux artisanaux du Grand Montréal — commandez auprès de pâtisseries locales, suivez
@@ -83,7 +83,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border/60">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} Sucré Marketplace</p>
+          <p>© {new Date().getFullYear()} INNTIME Marketplace</p>
           <p>Livraison assurée par Uber Direct · Frais et délais confirmés au paiement</p>
         </div>
       </div>
