@@ -11,9 +11,9 @@ const ZONES = [
 export const Route = createFileRoute("/zones")({
   head: () => ({
     meta: [
-      { title: "Zones de livraison — Sucré" },
+      { title: "Zones de livraison — INNTIME" },
       { name: "description", content: "Vérifiez si nous livrons chez vous : Montréal, Laval, Rive-Nord, Rive-Sud." },
-      { property: "og:title", content: "Zones de livraison — Sucré" },
+      { property: "og:title", content: "Zones de livraison — INNTIME" },
       { property: "og:description", content: "Livraison le jour même dans le Grand Montréal." },
     ],
   }),
