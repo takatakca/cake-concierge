@@ -4,15 +4,15 @@ import { ArrowRight } from "lucide-react";
 export const Route = createFileRoute("/guides/")({
   head: () => ({
     meta: [
-      { title: "Guides pâtisserie — bien choisir votre gâteau | Sucré" },
+      { title: "Guides pâtisserie — bien choisir votre gâteau | INNTIME" },
       { name: "description", content: "Tailles, portions, conservation, livraison le jour même et gâteaux personnalisés : nos guides pour commander le bon gâteau." },
       { property: "og:title", content: "Guides pâtisserie — bien choisir votre gâteau" },
       { property: "og:description", content: "Tailles, portions, conservation et commandes personnalisées expliquées simplement." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://sweet-dash-now.lovable.app/guides" },
+      { property: "og:url", content: "https://inntime.ca/guides" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://sweet-dash-now.lovable.app/guides" }],
+    links: [{ rel: "canonical", href: "https://inntime.ca/guides" }],
   }),
   component: GuidesIndex,
 });
