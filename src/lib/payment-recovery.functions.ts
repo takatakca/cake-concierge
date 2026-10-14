@@ -38,7 +38,7 @@ export const resumeOrderPayment = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: order, error } = await supabase
       .from("orders")
-      .select("id,user_id,total_cents,currency,status,stripe_payment_intent_id")
+      .select("id,user_id,total_cents,currency,status,stripe_payment_intent_id,delivery_quote_id")
       .eq("id", data.order_id)
       .eq("user_id", userId)
       .maybeSingle();
@@ -52,6 +52,23 @@ export const resumeOrderPayment = createServerFn({ method: "POST" })
     }
     const key = process.env.STRIPE_SECRET_KEY;
     if (!key) return response("not_configured");
+    if (key.startsWith("sk_live_")) {
+      if (process.env.INNTIME_ENABLE_LIVE_PAYMENTS !== "true") {
+        throw new Error("Les paiements réels ne sont pas activés.");
+      }
+      if (!order.delivery_quote_id) {
+        throw new Error("Aucune estimation de livraison réelle ne couvre cette commande.");
+      }
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: quote, error: quoteError } = await supabaseAdmin
+        .from("delivery_quotes")
+        .select("is_test,order_id")
+        .eq("id", order.delivery_quote_id)
+        .maybeSingle();
+      if (quoteError || !quote || quote.is_test || quote.order_id !== order.id) {
+        throw new Error("Livraison réelle non vérifiée. Paiement indisponible.");
+      }
+    }
 
     let intent: StripeIntent;
 
