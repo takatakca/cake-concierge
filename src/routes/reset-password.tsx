@@ -7,8 +7,8 @@ import { logAuthEvent } from "@/lib/auth-log.functions";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Nouveau mot de passe — Sucré" },
-      { name: "description", content: "Choisissez un nouveau mot de passe pour votre compte Sucré." },
+      { title: "Nouveau mot de passe — INNTIME" },
+      { name: "description", content: "Choisissez un nouveau mot de passe pour votre compte INNTIME." },
     ],
   }),
   component: ResetPasswordPage,
