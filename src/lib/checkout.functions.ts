@@ -249,12 +249,21 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: quote } = await supabaseAdmin
         .from("delivery_quotes")
-        .select("id,user_id,bakery_id,fee_cents,expires_at,order_id")
+        .select("id,user_id,bakery_id,fee_cents,expires_at,order_id,dropoff_address,order_value_cents")
         .eq("id", data.delivery_quote_id)
         .maybeSingle();
       if (!quote) throw new Error("Estimation de livraison introuvable");
       if (quote.user_id && quote.user_id !== userId) throw new Error("Estimation de livraison invalide");
       if (quote.bakery_id && quote.bakery_id !== data.bakery_id) throw new Error("Estimation de livraison invalide");
+      // A quote is valid for one customer, one basket and one exact destination.
+      // Never allow a cheaper quote to be reused for a different address or order.
+      if (quote.order_id) throw new Error("Estimation de livraison déjà utilisée");
+      if (quote.dropoff_address?.trim() !== data.delivery_address.trim()) {
+        throw new Error("Adresse modifiée : recalculez les frais de livraison");
+      }
+      if (quote.order_value_cents !== subtotal) {
+        throw new Error("Panier modifié : recalculez les frais de livraison");
+      }
       if (Date.parse(quote.expires_at) <= Date.now()) throw new Error("QUOTE_EXPIRED");
       delivery_fee_cents = quote.fee_cents;
       quote_id = quote.id;
