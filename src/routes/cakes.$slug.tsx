@@ -11,7 +11,7 @@ import { recordView } from "@/lib/recently-viewed";
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
 
-const SITE_ORIGIN = "https://sweet-dash-now.lovable.app";
+const SITE_ORIGIN = "https://inntime.ca";
 
 export const Route = createFileRoute("/cakes/$slug")({
   loader: ({ params }) => {
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/cakes/$slug")({
     const minPrice = Math.min(...cake.variants.map((v) => v.price));
     const desc = cake.description ?? cake.blurb;
     const shortDesc = desc.length > 158 ? desc.slice(0, 155) + "…" : desc;
-    const title = `${cake.name} — Livraison le jour même | Sucré Montréal`;
+    const title = `${cake.name} — Livraison le jour même | INNTIME Montréal`;
     const url = `${SITE_ORIGIN}/cakes/${params.slug}`;
     const img = cake.image ?? undefined;
 
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/cakes/$slug")({
             name: cake.name,
             description: desc,
             image: img ? [img] : undefined,
-            brand: { "@type": "Brand", name: "Sucré — Atelier Sucré" },
+            brand: { "@type": "Brand", name: "INNTIME — Atelier INNTIME" },
             sku: cake.slug,
             category: cake.categories[0] ?? "Gâteaux",
             offers: {
