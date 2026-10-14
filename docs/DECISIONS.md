@@ -36,3 +36,4 @@
 - INNTIME retains its own customer-facing interface and brand.
 - If GROUPE TAKATAK shared identity is connected later, use strict per-tenant access, product entitlements and server-side validation; do not merge unrelated product dashboards.
 - The public shop currently advertises service terms distinct from the repository app. Treat those as unresolved business parity requirements, not approved replacements.
+- Authorization for vendor order changes and paid courier dispatch is stronger than customer-order visibility: server actions check bakery ownership or verified platform admin role before all mutation side effects; other merchants/customers cannot act merely because a record was readable.
