@@ -9,7 +9,9 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - Supabase clients, migrations, authenticated customer routes, vendor and operations dashboards.
 - Checkout recomputes prices server-side and provisions Stripe PaymentIntents; Stripe Payment Element is integrated in UI but needs configured keys and end-to-end testing.
 - Uber Direct quote and delivery lifecycle code exists. Configuration and real courier execution are NOT verified.
-- Webhook signature, timestamp, event audit, amount/currency/order/intent binding have been hardened; test suite is now wired into GitHub CI.
+- Webhook signature, timestamp, event audit, amount/currency/order/intent binding have been hardened; refund/dispute events now resolve the original payment instead of trusting missing metadata. The test suite is wired into GitHub CI.
+- Removed unused unsafe server functions `src/lib/orders.functions.ts` (client-supplied prices) and `src/lib/stripe.functions.ts` (duplicate non-idempotent PaymentIntent path). Checkout uses `prepareCheckout` as the sole payment preparation path.
+- Confirmed test/build success at workflow run `38614671268` (SHA `94838d60`), before the removal of legacy endpoints and latest refund handling; newer runs must still be checked.
 - `.env` removed from branch history HEAD; secret rotation remains necessary because historical versions may contain credentials.
 - `.github/workflows/inntime.yml` builds with Bun on push; Cloudflare deploy is conditional on an explicitly configured target and credentials.
 - Prior to this session: workflow run 38611386943 passed on SHA `1471094f`. New security changes are undergoing CI verification.
