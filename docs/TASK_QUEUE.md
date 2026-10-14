@@ -12,7 +12,7 @@ Update this list after every significant change. Mark a task complete only with 
 | P1 | Unstarted | Reconcile existing live products, prices, categories and orders | Authorized export, mapping, dry-run import, checksums, rollback |
 | P1 | Unstarted | Configure receipts, customer and vendor notifications (email/SMS) | Successful event-based deliveries, retries and delivery logs |
 | P1 | Unstarted | Verify Uber Direct dispatch and tracking with real test courier | Correct quote, dispatch, webhook, status, failure/refund cases |
-| P1 | In progress | Customer-facing payment recovery and order confirmation UX | Source code prevents unpaid fulfillment, retry recovery supported; still requires webhook/Stripe integration tests |
+| P1 | In progress | Customer-facing payment recovery and order confirmation UX | Order detail now refreshes payment/fulfillment state every 10s; server webhook remains authoritative; still needs end-to-end Stripe test |
 | P1 | Unstarted | Test tenant scoping and optional central TAKATAK Auth/entitlements integration | Merchant isolation checks and documented delegated identity model |
 | P1 | Unstarted | Remove remaining Lovable-specific OAuth/runtime coupling safely | Signed-in customer flows stable on independent host |
 | P2 | Unstarted | Accessibility, mobile, performance and full E2E browser regression | Release checklist and test results |
