@@ -13,8 +13,8 @@ Updated: 2026-10-14. Repository: `takatakca/cake-concierge` (main).
 
 File: `.github/workflows/inntime.yml`.
 
-- Build uses Node 22 and `npm ci` against `package-lock.json`.
-- Repository **variables**: `INNTIME_SUPABASE_URL`, `INNTIME_SUPABASE_PUBLISHABLE_KEY`. These are public browser-facing values only.
+- Build uses Node 22 and `bun install --frozen-lockfile` against `bun.lock`.
+- Repository **variables**: `INNTIME_SUPABASE_URL`, `INNTIME_SUPABASE_PUBLISHABLE_KEY`, `INNTIME_STRIPE_PUBLISHABLE_KEY`. These are public browser-facing values only.
 - Production deploy is off by default. Set the repo variable `INNTIME_DEPLOY_TARGET=cloudflare` only if Cloudflare Workers is the approved destination.
 - For that optional job, configure secrets `INNTIME_CLOUDFLARE_ACCOUNT_ID` and `INNTIME_CLOUDFLARE_API_TOKEN` and approve the `production` environment.
 - Cloudflare Worker publication and routing the hostname `inntime.ca` to it are **two different steps**. Verify the Worker, TLS, DNS/route configuration, and roll-back before switching domain traffic.
@@ -33,7 +33,7 @@ See `.env.example` for names only.
 
 ## Commerce release gates
 
-- The server can create orders and Stripe PaymentIntents, but the payment confirmation user interface is not finished. **Do not enable paid fulfillment** based only on order creation.
+- The server can create orders and Stripe PaymentIntents and an initial Stripe Payment Element UI is implemented, but its production setup and end-to-end confirmation are not yet verified. **Do not enable paid fulfillment** based only on order creation.
 - Stripe webhook confirmation must be used as the payment authority; never trust client-side payment or order total.
 - Finish live delivery quotation, authenticated vendors, operational notification emails/SMS, refunds, and verification of final order states.
 - Ensure current DB migrations are deployed with RLS intact to the correct Supabase project; avoid running against the current store database without a backup.
