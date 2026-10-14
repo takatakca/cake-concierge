@@ -21,11 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
+      - uses: oven-sh/setup-bun@v2
       - name: Install locked dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
       - name: Build
-        run: npm run build
+        run: bun run build
         env:
           VITE_SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
@@ -52,18 +52,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
+      - uses: oven-sh/setup-bun@v2
       - name: Install locked dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
       - name: Build production bundle
-        run: npm run build
+        run: bun run build
         env:
           VITE_SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
       - name: Deploy Worker
-        run: npx --yes wrangler@4 deploy
+        run: bunx wrangler@4 deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.INNTIME_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.INNTIME_CLOUDFLARE_API_TOKEN }}
