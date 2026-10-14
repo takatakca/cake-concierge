@@ -3,15 +3,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/guides/tailles-de-gateaux")({
   head: () => ({
     meta: [
-      { title: "Quelle taille de gâteau choisir? 6\", 8\" ou 10\" | Sucré" },
+      { title: "Quelle taille de gâteau choisir? 6\", 8\" ou 10\" | INNTIME" },
       { name: "description", content: "Guide des tailles de gâteaux : portions approximatives pour un 6 pouces, 8 pouces et 10 pouces, et comment choisir selon l'occasion." },
       { property: "og:title", content: "Quelle taille de gâteau choisir?" },
       { property: "og:description", content: "Portions approximatives pour les formats 6\", 8\" et 10\"." },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: "https://sweet-dash-now.lovable.app/guides/tailles-de-gateaux" },
+      { property: "og:url", content: "https://inntime.ca/guides/tailles-de-gateaux" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://sweet-dash-now.lovable.app/guides/tailles-de-gateaux" }],
+    links: [{ rel: "canonical", href: "https://inntime.ca/guides/tailles-de-gateaux" }],
   }),
   component: Page,
 });
