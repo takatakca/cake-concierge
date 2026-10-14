@@ -16,6 +16,6 @@ Update this list after every significant change. Mark a task complete only with 
 | P1 | Unstarted | Test tenant scoping and optional central TAKATAK Auth/entitlements integration | Merchant isolation checks and documented delegated identity model |
 | P1 | Unstarted | Remove remaining Lovable-specific OAuth/runtime coupling safely | Signed-in customer flows stable on independent host |
 | P2 | Unstarted | Accessibility, mobile, performance and full E2E browser regression | Release checklist and test results |
-| P0 | Blocked: production prerequisites | Deploy on approved adapter and verify live domain | Health check, HTTPS, correct version, rollback and order test |
+| P0 | Blocked: production prerequisites | Deploy on approved adapter and verify live domain | Added `/api/public/health` with SHA; still requires HTTPS/host/DNS identification, rollback and actual order test |
 
 **Independent next work:** finish webhook suite and safety regressions without modifying production DNS or accounts. Avoid shipping placeholder values as real business information.
