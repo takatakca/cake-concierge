@@ -113,22 +113,26 @@ export const resumeOrderPayment = createServerFn({ method: "POST" })
     if (!order.stripe_payment_intent_id) {
       // Two customer tabs may race to restore the same Intent. Stripe's
       // idempotency key ensures they get the same ID; compare before reuse.
-      const { data: claimed, error: claimError } = await supabase
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: claimed, error: claimError } = await supabaseAdmin
         .from("orders")
         .update({ stripe_payment_intent_id: intent.id })
         .eq("id", order.id)
         .eq("user_id", userId)
+        .in("status", ["pending_payment", "payment_failed"])
         .is("stripe_payment_intent_id", null)
         .select("id");
-      if (claimError) throw claimError;
+      if (claimError) throw new Error("Impossible de réassocier le paiement à la commande.");
       if (!claimed?.length) {
-        const { data: current, error: currentError } = await supabase
+        const { data: current, error: currentError } = await supabaseAdmin
           .from("orders")
-          .select("stripe_payment_intent_id")
+          .select("stripe_payment_intent_id,status")
           .eq("id", order.id)
           .eq("user_id", userId)
-          .single();
-        if (currentError || current?.stripe_payment_intent_id !== intent.id)
+          .maybeSingle();
+        if (currentError || !current ||
+            !["pending_payment", "payment_failed"].includes(current.status) ||
+            current.stripe_payment_intent_id !== intent.id)
           throw new Error("Un autre paiement est déjà associé à cette commande.");
       }
     }
@@ -144,6 +148,18 @@ export const resumeOrderPayment = createServerFn({ method: "POST" })
         status: intent.status,
       }, { onConflict: "stripe_payment_intent_id", ignoreDuplicates: true });
     if (paymentError) throw new Error("Impossible de vérifier le dossier de paiement.");
+    // An upsert with ignoreDuplicates must not silently accept a row belonging
+    // to another account or to an amount different from the fixed order total.
+    const { data: savedPayment, error: savedError } = await supabaseAdmin
+      .from("payments")
+      .select("order_id,amount_cents,currency")
+      .eq("stripe_payment_intent_id", intent.id)
+      .maybeSingle();
+    if (savedError || !savedPayment || savedPayment.order_id !== order.id ||
+        savedPayment.amount_cents !== order.total_cents ||
+        savedPayment.currency.toUpperCase() !== order.currency.toUpperCase()) {
+      throw new Error("Le dossier de paiement ne correspond pas à cette commande.");
+    }
 
     // Never re-present the Payment Element for an already successful,
     // processing, captured, or cancelled PaymentIntent.
