@@ -1,9 +1,43 @@
 # INNTIME.CA — Agent handoff
 
-**Last updated:** 2026-10-14
+**Last updated:** 2026-10-15
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
 **Latest code commit:** `bc1fc3b49953ce1387bedd34a5fe37ff13c718bc` (vendor authorization regression tests). **Latest worklog commit:** `928240767b47cac8bea0f2b08c5fe9ea34ba2e1b`. This handoff document is a subsequent commit; query GitHub HEAD for the final SHA.
+
+## Latest session: 2026-10-15 — atomic Stripe event processing
+
+**Last completed task:** Replaced webhook event claim races with a PostgreSQL atomic lease RPC, bounded claim ownership through random tokens, and added protection from delayed failed Stripe events overwriting successful payment rows. The code and migration have been **pushed to `main`, not validated in a real INNTIME Supabase project**.
+
+**Latest source code commit:** `ba804ec5e135a4a75777b0e8b6fcc79f113f2cb8` (Cloudflare release health SHA verification); latest business logic `737e6fea150b30b35915d46ca2a59b24e5091167` (out-of-order payment failure safety), plus SQL test `c5a1f0ec395c9696b06cd2ebc560fc0b9c7fe17b`. **Latest worklog commit before this handoff:** `b1a691c7ba3d4ca0227a0afe52014716f7273fa4`. This handoff commit advances HEAD again: verify the exact final SHA from GitHub.
+
+**Files modified / created:**
+- `supabase/migrations/20261015122100_stripe_webhook_atomic_claim.sql`: adds lease columns and `claim_stripe_webhook_event` RPC, limited to `service_role` with `SECURITY INVOKER`.
+- `src/routes/api/public/webhooks/stripe.ts`: calls the atomic RPC, checks the token when completing/failing, avoids downgrading successful payments on delayed failure events.
+- `src/integrations/supabase/types.ts`: claim RPC / new lease column types.
+- `supabase/tests/stripe_webhook_claim.sql`: transactional regression test for claim, duplicate, retry, stale lease and public grant denial.
+- `.github/workflows/inntime.yml`: Cloudflare deployment now requires approved `INNTIME_DEPLOY_HEALTH_URL` and verifies exact GitHub SHA at the published HTTPS endpoint.
+- `WORKLOG.md`, `docs/TASK_QUEUE.md`, `docs/PROJECT_STATUS.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`: state of implementation, blockers, test requirements and decisions.
+
+**Commands / verification executed:**
+- GitHub connector checked private repository access, `main`, open PRs/issues, migrations, source, previous agent log and multiple GitHub Actions runs.
+- Last confirmed passing pipeline **before this session's changes**: `38624173521` at SHA `d764124e...`, with 19 Bun tests, build, TypeScript check.
+- After the 2026-10-15 changes, GitHub Actions runs such as `38734447621` and `38735240948` were marked **failure without any job steps, runner identity (runner_id = 0), or available logs**. This does *not* establish source compilation failure or success. Repeated fresh runs reproduced the same pre-runner state, so do not blindly retry indefinitely.
+- `supabase/tests/stripe_webhook_claim.sql` was written, **not executed**. The target INNTIME database is not identified or authorized in this session, so no migration was applied to a live database.
+- Public `https://inntime.ca/` checked on 2026-10-15: still shows the legacy delivery storefront, including one-hour service and payment-after-checkout terms. New `/api/public/health` did not provide a verifiable version fingerprint. No new production deployment or DNS change established.
+
+**Known problems / access required:** GitHub Actions runner scheduling or account billing/access must be inspected in the repository Actions page/settings; exact cause of pre-runner failure remains **unconfirmed**. Identify the authorized INNTIME Supabase project and verify earlier migrations and backup; apply the new migration and run isolated database tests only after that. Stripe test-mode credentials, callback/provider setup, Uber Direct, merchant catalogue parity, operational notifications, host/DNS and rollback configuration remain unresolved. Rotate any previously tracked .env credentials. Never expose secrets.
+
+**Deployment status:** GitHub commits pushed to `main`; build on this new SHA **not verified** due to runner failures; conditional Cloudflare deploy job stayed skipped; **no production deployment confirmed**.
+
+**Exact next actions in order:**
+1. Diagnose why GitHub-hosted `ubuntu-latest` jobs fail before all steps (Actions job detail, account minutes/billing, repository Actions permissions and runner availability). Once corrected, rerun `bun install --frozen-lockfile`, `bun test tests/`, `bun run build`, and `bunx tsc --noEmit` via the existing workflow.
+2. On a **verified isolated INNTIME Supabase test project only**, apply all migrations including `20261015122100_stripe_webhook_atomic_claim.sql` and run `psql -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql`. Investigate any SQL failure; audit RPC grants and RLS.
+3. Exercise signed Stripe success/failure/duplicate/out-of-order/retry/refund webhooks with test credentials, and confirm database transitions and one logical settlement. Never activate `INNTIME_ENABLE_LIVE_PAYMENTS` before proof.
+4. Resolve legacy-store catalogue, 1-hour/scheduled delivery terms and authorized target hosting/backup; configure production secrets, then deploy and verify `/api/public/health` returns the exact release SHA. Do not replace the existing public site before parity and recovery are validated.
+5. Update this handoff and worklog with the next *actually tested* SHA and health evidence; preserve all prior changes.
+
+---
 
 ## Read first
 
