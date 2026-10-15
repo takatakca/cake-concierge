@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertLivePaymentAllowed, isLiveStripeKey } from "@/lib/live-payment-policy";
 import { assertPaymentMatchesOrder } from "@/lib/stripe-webhook-security";
+import { assertPersistedPaymentMatchesOrder } from "@/lib/payment-record-integrity";
 
 // Tax + fees are loaded from `platform_config` + `tax_rates`. See loadPricingConfig() below.
 async function loadPricingConfig(region?: string | null) {
@@ -523,11 +524,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       .select("order_id,amount_cents,currency")
       .eq("stripe_payment_intent_id", intent.id)
       .maybeSingle();
-    if (paymentReadError || !paymentRow ||
-        paymentRow.order_id !== order.id || paymentRow.amount_cents !== total_cents ||
-        paymentRow.currency.toUpperCase() !== "CAD") {
-      throw new Error("Le dossier de paiement n'appartient pas à cette commande.");
-    }
+    if (paymentReadError) throw new Error("Dossier de paiement inaccessible.");
+    assertPersistedPaymentMatchesOrder(paymentRow, order.id, total_cents, "CAD");
 
     const { error: attemptError } = await supabaseAdmin.from("payment_attempts").insert({
       order_id: order.id,
