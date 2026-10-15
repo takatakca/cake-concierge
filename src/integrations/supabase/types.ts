@@ -1168,6 +1168,8 @@ export type Database = {
           event_type: string | null
           id: string
           payload: Json | null
+          processing_started_at: string | null
+          processing_token: string | null
           provider: string
           related_order_id: string | null
           signature_valid: boolean
@@ -1180,6 +1182,8 @@ export type Database = {
           event_type?: string | null
           id?: string
           payload?: Json | null
+          processing_started_at?: string | null
+          processing_token?: string | null
           provider: string
           related_order_id?: string | null
           signature_valid?: boolean
@@ -1192,6 +1196,8 @@ export type Database = {
           event_type?: string | null
           id?: string
           payload?: Json | null
+          processing_started_at?: string | null
+          processing_token?: string | null
           provider?: string
           related_order_id?: string | null
           signature_valid?: boolean
@@ -1204,6 +1210,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_stripe_webhook_event: {
+        Args: {
+          p_event_id: string
+          p_event_type: string
+          p_payload: Json
+          p_related_order_id?: string | null
+        }
+        Returns: {
+          claim_status: string
+          audit_id: string
+          claim_token: string | null
+        }[]
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
