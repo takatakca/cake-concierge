@@ -1,6 +1,6 @@
 # INNTIME.CA — Project status
 
-Updated 2026-10-14. Authoritative code: `takatakca/cake-concierge`, default branch `main`.
+Updated 2026-10-15. Authoritative code: `takatakca/cake-concierge`, default branch `main`.
 Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits before proceeding.
 
 ## Verified in GitHub
