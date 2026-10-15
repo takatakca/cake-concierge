@@ -189,8 +189,22 @@ async function processStripeEvent(evt: any) {
         })
         .eq("stripe_payment_intent_id", obj.id)
         .eq("order_id", orderId)
+        // A later success may have committed after we first read the order.
+        // Never replace the succeeded payment state with an older failure.
+        .neq("status", "succeeded")
         .select("id");
-      if (paymentError || !paymentRows?.length) throw paymentError ?? new Error("Payment record not ready");
+      if (paymentError) throw paymentError;
+      if (!paymentRows?.length) {
+        const { data: currentPayment, error: currentError } = await supabaseAdmin
+          .from("payments")
+          .select("status")
+          .eq("stripe_payment_intent_id", obj.id)
+          .eq("order_id", orderId)
+          .maybeSingle();
+        if (currentError) throw currentError;
+        if (currentPayment?.status === "succeeded") return;
+        throw new Error("Payment record missing for failed Stripe intent");
+      }
       if (order.status === "pending_payment") {
         const { error: attemptError } = await supabaseAdmin.from("payment_attempts").insert({
           order_id: orderId, stripe_payment_intent_id: obj.id, status: "failed",
