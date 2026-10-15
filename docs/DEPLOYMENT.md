@@ -10,7 +10,7 @@ Existing live public domain: https://inntime.ca/ — different storefront; its d
 
 The app currently provides `wrangler.jsonc` and a Cloudflare Workers SSR server entry. This does not prove the production DNS or hosting is Cloudflare. Do not deploy these Worker assets to MochaHost cPanel as if they were a static PHP site. MochaHost Node deployment would need a compatible Node runtime/adapter, appropriate health endpoint, immutable artifact transfer and application restart.
 
-The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_TARGET=cloudflare` is set. For that target, configure secrets `INNTIME_CLOUDFLARE_API_TOKEN` and `INNTIME_CLOUDFLARE_ACCOUNT_ID` scoped to production and verify Worker routes separately. A successful Worker deployment alone does NOT redirect the public domain.
+The GitHub deploy job stays disabled unless repository variable `INNTIME_DEPLOY_TARGET=cloudflare` is set. For that target, configure secrets `INNTIME_CLOUDFLARE_API_TOKEN` and `INNTIME_CLOUDFLARE_ACCOUNT_ID` scoped to production, plus variable **`INNTIME_DEPLOY_HEALTH_URL`** with the approved HTTPS URL ending `/api/public/health`. The job refuses to deploy without this URL and fails unless the deployed service responds with the **exact GitHub commit SHA**. A successful Worker deployment alone does NOT redirect the public domain.
 
 ## Build procedure
 
