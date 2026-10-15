@@ -70,8 +70,28 @@ jobs:
           SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
+      - name: Require deployment verification target
+        env:
+          HEALTH_URL: ${{ vars.INNTIME_DEPLOY_HEALTH_URL }}
+        run: |
+          if [[ "$HEALTH_URL" != https://*/api/public/health ]]; then
+            echo "::error::Set INNTIME_DEPLOY_HEALTH_URL to the approved HTTPS application's /api/public/health endpoint."
+            exit 1
+          fi
       - name: Deploy Worker
         run: bunx wrangler@4 deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.INNTIME_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.INNTIME_CLOUDFLARE_API_TOKEN }}
+      - name: Verify published version
+        env:
+          HEALTH_URL: ${{ vars.INNTIME_DEPLOY_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          health="$(curl --fail --silent --show-error --location \
+            --retry 6 --retry-delay 5 --retry-all-errors \
+            --connect-timeout 10 --max-time 30 "$HEALTH_URL")"
+          printf '%s' "$health" | jq -e --arg sha "$GITHUB_SHA" \
+            '.service == "inntime" and .status == "ok" and .check == "liveness" and .version == $sha' >/dev/null \
+            || { echo "::error::Published application did not return the expected INNTIME release SHA."; exit 1; }
+          echo "INNTIME release ${GITHUB_SHA} verified over HTTPS."
