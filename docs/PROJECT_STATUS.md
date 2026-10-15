@@ -17,7 +17,7 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - Removed unused unsafe server functions `src/lib/orders.functions.ts` (client-supplied prices) and `src/lib/stripe.functions.ts` (duplicate non-idempotent PaymentIntent path). Checkout uses `prepareCheckout` as the sole payment preparation path.
 - **Last verified CI before this session:** workflow `38624173521` / SHA `d764124ec01acfe03d1d9e81c5e3c71fa755479f`: tests, build and strict TypeScript succeeded. The new 2026-10-15 webhook changes are **not CI-verified**: recent GitHub Actions failures have no executed steps, zero assigned runner and unavailable job logs. Do not mistake these for compilation errors or successful tests.
 - `.env` removed from branch history HEAD; secret rotation remains necessary because historical versions may contain credentials.
-- `.github/workflows/inntime.yml` builds with Bun on push; Cloudflare deploy is conditional on an explicitly configured target and credentials.
+- `.github/workflows/inntime.yml` builds with Bun on push; Cloudflare deploy is conditional on explicitly configured target and credentials and now requires a SHA-matching HTTPS health check. The currently running workflows are failing before runner startup, so this new gate itself has **not been validated** in a GitHub Actions execution.
 - Prior to this session: workflow run 38611386943 passed on SHA `1471094f`. New security changes are undergoing CI verification.
 
 ## Not verified / not finished
