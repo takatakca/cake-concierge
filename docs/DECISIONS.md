@@ -6,6 +6,7 @@
 - The claim RPC uses SECURITY INVOKER and explicit `service_role`-only EXECUTE grants. Do not apply migration to a different product's Supabase database.
 - Older Stripe failure events must not downgrade a payment already marked `succeeded`; conditional SQL update guards against late webhook delivery.
 - Run `supabase/tests/stripe_webhook_claim.sql` in an isolated, migrated Supabase test DB. A green Vite build cannot certify PostgreSQL RPC semantics.
+- Conditional Cloudflare deploys must verify `INNTIME_DEPLOY_HEALTH_URL` (approved HTTPS `/api/public/health`) and check the deployed SHA before declaring a release successful; no blind DNS cutover.
 
 ## 2026-10-14 — Preserve existing code and live storefront
 
