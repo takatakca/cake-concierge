@@ -34,56 +34,62 @@ export const Route = createFileRoute("/api/public/webhooks/stripe")({
         }
 
         try {
-          const { data: prior, error: findError } = await supabaseAdmin
-            .from("webhook_events")
-            .select("id,status,created_at")
-            .eq("provider", "stripe")
-            .eq("event_id", event.id)
-            .maybeSingle();
-          if (findError) throw findError;
-          if (prior?.status === "processed") return new Response("ok (duplicate)");
-          // Keep concurrent delivery attempts from both applying side effects.
-          // Stale received rows are retried after two minutes for crash recovery.
-          if (prior?.status === "received" &&
-              Date.now() - Date.parse(prior.created_at) < 120_000) {
-            return new Response("Webhook still processing", { status: 503 });
+          // The database grants a unique, short-lived lease in ONE atomic
+          // INSERT ... ON CONFLICT statement. The previous read-then-write
+          // process let concurrent retries both apply payment side effects.
+          const possibleOrderId = event.data.object.metadata?.order_id;
+          const relatedOrderId = typeof possibleOrderId === "string" &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(possibleOrderId)
+            ? possibleOrderId : null;
+          const { data: claims, error: claimError } = await supabaseAdmin
+            .rpc("claim_stripe_webhook_event", {
+              p_event_id: event.id,
+              p_event_type: event.type,
+              p_payload: event,
+              p_related_order_id: relatedOrderId,
+            });
+          if (claimError) throw claimError;
+          const claim = claims?.[0];
+          if (!claim) throw new Error("Stripe webhook audit did not return a claim");
+          if (claim.claim_status === "processed") return new Response("ok (duplicate)");
+          if (claim.claim_status === "busy") {
+            // Stripe retries on 503; do not acknowledge an event while another
+            // worker might still be applying its DB effects.
+            return new Response("Webhook processing in progress", { status: 503 });
           }
-
-          let auditId = prior?.id;
-          if (!auditId) {
-            const { data: logged, error: insertError } = await supabaseAdmin
-              .from("webhook_events")
-              .insert({
-                provider: "stripe", event_id: event.id, event_type: event.type,
-                payload: event, signature_valid: true, status: "received",
-                related_order_id: event.data.object.metadata?.order_id ?? null,
-              })
-              .select("id")
-              .single();
-            // A concurrent delivery inserted the same provider/event_id.
-            if (insertError?.code === "23505") {
-              return new Response("Webhook already received", { status: 503 });
-            }
-            if (insertError || !logged) throw insertError ?? new Error("Audit insert failed");
-            auditId = logged.id;
+          if (claim.claim_status !== "claimed" || !claim.audit_id || !claim.claim_token) {
+            throw new Error("Invalid Stripe webhook claim state");
           }
 
           try {
             await processStripeEvent(event);
-            const { error: updateError } = await supabaseAdmin
+            const { data: completed, error: updateError } = await supabaseAdmin
               .from("webhook_events")
               .update({ status: "processed", error: null })
-              .eq("id", auditId);
-            if (updateError) throw updateError;
+              .eq("id", claim.audit_id)
+              .eq("processing_token", claim.claim_token)
+              .eq("status", "received")
+              .select("id");
+            if (updateError || !completed?.length) {
+              throw updateError ?? new Error("Stripe webhook lost processing lease");
+            }
             return new Response("ok");
           } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             slog("processing_failed", { event_id: event.id, error: reason });
-            const { error: auditError } = await supabaseAdmin
+            const { data: failed, error: auditError } = await supabaseAdmin
               .from("webhook_events")
               .update({ status: "failed", error: reason.slice(0, 1000) })
-              .eq("id", auditId);
-            if (auditError) slog("audit_failed", { event_id: event.id, error: auditError.message });
+              .eq("id", claim.audit_id)
+              .eq("processing_token", claim.claim_token)
+              .eq("status", "received")
+              .select("id");
+            if (auditError || !failed?.length) {
+              slog("audit_failed", {
+                event_id: event.id,
+                error: auditError?.message ?? "Stripe webhook claim expired",
+              });
+            }
             return new Response("Webhook processing failed", { status: 500 });
           }
         } catch (error) {
