@@ -4,7 +4,7 @@ Update this list after every significant change. Mark a task complete only with 
 
 | Priority | State | Task | Acceptance evidence |
 | --- | --- | --- | --- |
-| P0 | Atomic lease implemented; migration/CI not verified | Harden Stripe signed webhooks and payment processing | Added server-only atomic PostgreSQL claim + stale-token guards, SQL regression script; DB test needs isolated Supabase instance and GitHub-hosted runner is currently failing before steps |
+| P0 | Code pushed; CI/DB verification blocked | Harden Stripe signed webhooks and payment processing | Atomic claim + SQL regression script, payment association/recovery hardening; CI jobs lack runner and Supabase INNTIME target unverified |
 | P0 | Blocked: access | Identify approved production host and old site deploy/DNS destination | Host, runtime, DNS records and backup confirmed; no credentials in Git |
 | P0 | Blocked: runtime | Configure Supabase URL, public key, service-role credentials and migration state | Auth/RLS/tenant audit and query check against intended environment |
 | P0 | Blocked: runtime | Configure Stripe test-mode keys/webhook secret and test paid/failed/retried/refunded checkout | Test transaction proof, webhook delivery trace, correct order state |
@@ -12,7 +12,7 @@ Update this list after every significant change. Mark a task complete only with 
 | P1 | Unstarted | Reconcile existing live products, prices, categories and orders | Authorized export, mapping, dry-run import, checksums, rollback |
 | P1 | Unstarted | Configure receipts, customer and vendor notifications (email/SMS) | Successful event-based deliveries, retries and delivery logs |
 | P1 | Unstarted | Verify Uber Direct dispatch and tracking with real test courier | Correct quote, dispatch, webhook, status, failure/refund cases |
-| P1 | Implemented; E2E pending | Customer-facing payment recovery and order confirmation UX | Authenticated existing-order retry using same idempotent Stripe intent, 10-second order polling; Stripe test card and webhook test still required |
+| P1 | Implemented with additional guards; E2E pending | Customer-facing payment recovery and order confirmation UX | Server-owned Stripe intent persistence, row/order/amount/currency checks, scoped retry and payment row assertion tests added; Stripe test-card and webhook E2E still required |
 | P1 | In progress | Test tenant scoping and optional central TAKATAK Auth/entitlements integration | Bakery-owner/admin guards for vendor actions and dispatch tested (19-test suite, CI 38623758960); full RLS/tenant tests and master TAKATAK identity remain outstanding |
 | P1 | In progress | Remove remaining Lovable-specific OAuth/runtime coupling safely | Login/signup now use native Supabase Google OAuth; Google provider callback setup and remaining Lovable Vite/storage dependencies not yet verified |
 | P2 | Unstarted | Accessibility, mobile, performance and full E2E browser regression | Release checklist and test results |

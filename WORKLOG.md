@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-10-15 | ChatGPT GPT-6 | main | active | Repair Stripe PaymentIntent persistence and order/payment integrity after checkout interruptions | check source, implement safe server-side writes, add regression tests and handoff
+- 2026-10-15 | ChatGPT GPT-6 | main | done (code pushed; CI and integration unverified) | Stripe PaymentIntent amount/metadata checks, service-role order linkage, payment-row verification on checkout/recovery, customer-scoped idempotency and 4 new Bun regression tests | code f419d61470a2474f8f6bea2a3623d84f3d62763f; restore Actions runner, run tests/build/typecheck; exercise real Stripe test and Supabase RLS
 
 - 2026-10-15 | ChatGPT GPT-6 | main | done (pushed; verification blocked) | Atomic Stripe webhook leasing via service-role-only SQL RPC, stale-claim guards, safe late-failure handling, rollback-only SQL regression, conditional release SHA health check | last verified CI was 38624173521 before these changes; post-change Actions fail before runner start with no job steps/logs; apply DB migration and test only on isolated INNTIME project, then restore GitHub CI
 

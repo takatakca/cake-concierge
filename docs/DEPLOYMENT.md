@@ -34,6 +34,12 @@ For Google sign-in, enable the **Google OAuth provider** on the intended Supabas
 
 On the final server, verify Supabase Auth site/callback origins, webhook endpoints and RLS/migrations. Rotate any credential previously committed into `.env` history.
 
+## Checkout persistence and Stripe E2E verification
+
+- The October 15 checkout update uses the Supabase service-role client to associate the verified Stripe intent with the authenticated customer's exact pending order. Provide `SUPABASE_SERVICE_ROLE_KEY` only to a protected server-side runtime; never inject it into client build variables.
+- Validate new orders in Stripe test mode: one pending order, one PaymentIntent under repeated submissions, order row/amount/currency agreement, no downgrade on older failed events, and a recoverable pending order if a write is interrupted.
+- New unit tests at `tests/payment-record-integrity.test.ts` must pass together with the existing tests. **Not yet run on GitHub**, because no hosted runner was assigned to the recent jobs.
+
 ## Database migration required before deploying new webhook code
 
 - Apply `supabase/migrations/20261015122100_stripe_webhook_atomic_claim.sql` **to the intended INNTIME Supabase project only**, after verifying backup and earlier migrations. It creates a server-only `claim_stripe_webhook_event` RPC and processing token columns. Without it, the updated Stripe endpoint returns 503 and **cannot accept payments reliably**.

@@ -20,6 +20,16 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - `.github/workflows/inntime.yml` builds with Bun on push; Cloudflare deploy is conditional on explicitly configured target and credentials and now requires a SHA-matching HTTPS health check. The currently running workflows are failing before runner startup, so this new gate itself has **not been validated** in a GitHub Actions execution.
 - Prior to this session: workflow run 38611386943 passed on SHA `1471094f`. New security changes are undergoing CI verification.
 
+## Latest checkout integrity work (2026-10-15)
+
+- `prepareCheckout` checks Stripe PaymentIntent amount, currency, ID and order metadata against the server-calculated order before returning a payment secret.
+- Server-side `service_role` writes link the intent to the exact authenticated customer's pending order, fail closed on persistence errors, and never overwrite another intent.
+- Payment row insertion/upsert is checked against original order ID, amount and currency; replays do not downgrade already processed payments.
+- `resumeOrderPayment` uses a status-scoped privileged update after checking customer ownership with RLS, verifies stored payment records, and avoids exposing another order's payment secret.
+- `prepareCheckout` idempotent lookup is scoped to `user_id`; errors in the lookup no longer silently create another order.
+- Pure `src/lib/payment-record-integrity.ts` and four added Bun tests cover missing records and mismatched order/price/currency.
+- **No CI or end-to-end validation confirmed for these changes.** Last successful workflow on prior SHA was `38624173521`; recent build jobs fail before runner startup (`runner_id=0`, empty steps and unavailable logs). A new `f419d614` run was queued at the last check.
+
 ## Not verified / not finished
 
 - New GitHub application is not verified as serving https://inntime.ca.

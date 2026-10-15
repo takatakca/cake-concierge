@@ -3,6 +3,22 @@
 **Last updated:** 2026-10-15
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
+
+## 2026-10-15 — PaymentIntent persistence reprise (latest session)
+
+**Last completed code task:** Server-verified Stripe PaymentIntent ownership, amount and currency on creation and idempotent replay; fail-closed storage of the same intent against the original user's order using checked service-role writes; verification of the saved payment record before giving the browser its secret. Payment recovery uses the same server-owned status-scoped update and saved-record checks. Added a pure integrity assertion and four regression tests.
+
+**Latest code commit:** `f419d61470a2474f8f6bea2a3623d84f3d62763f` (tests). This documentation update creates a later commit; verify HEAD. No source changes from another agent were overwritten.
+
+**Changed files:** `src/lib/checkout.functions.ts`, `src/lib/payment-recovery.functions.ts`, new `src/lib/payment-record-integrity.ts`, new `tests/payment-record-integrity.test.ts`, and refreshed `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md`, `docs/AGENT_HANDOFF.md`.
+
+**Actual validations:** GitHub `main` and the prior 2026-10-15 agent's commits were verified. Last confirmed passing workflow remains `38624173521` for SHA `d764124e` (19 tests, Vite build and TypeScript before the atomic webhook / new checkout changes). New GitHub Actions runs, including `38774146177`, failed with `runner_id=0`, **zero steps** and no logs. This establishes an Actions runner provisioning/access blocker, not a compilation diagnosis. The SQL regression for the new Stripe RPC has not been executed. Four new Bun tests were committed but **not run**.
+
+**Known deployment and integration blockers:** No live INNTIME Supabase database identified in the connected Supabase project list; DO NOT use TAKATAK STAGING, FESTI ICE, the TAKATAK dashboard, FOODHUB or ALKAO as a substitute. No configured/verified production host or runtime secret bindings; Stripe test webhook/PaymentIntent settlement and Uber Direct dispatch are untested. Cloudflare deployment remains gated and was skipped; https://inntime.ca continues as legacy storefront, **not confirmed deployed from this repository**.
+
+**Exact next action:** Determine reason hosted runners cannot start in GitHub Actions settings/billing (job fails with no steps); after resolving, run `bun install --frozen-lockfile`, `bun test tests/`, `bun run build` and `bunx tsc --noEmit`. Confirm `claim_stripe_webhook_event` migration and SQL regression on the authorized isolated INNTIME test database, then end-to-end test Stripe. Finish catalog/fulfillment parity and verified release fingerprint before touching public production DNS.
+
+---
 **Latest code commit:** `bc1fc3b49953ce1387bedd34a5fe37ff13c718bc` (vendor authorization regression tests). **Latest worklog commit:** `928240767b47cac8bea0f2b08c5fe9ea34ba2e1b`. This handoff document is a subsequent commit; query GitHub HEAD for the final SHA.
 
 ## Latest session: 2026-10-15 — atomic Stripe event processing

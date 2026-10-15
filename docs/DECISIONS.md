@@ -1,5 +1,13 @@
 # INNTIME.CA — Decision log
 
+## 2026-10-15 — Stripe checkout persistence integrity
+
+- After any Stripe PaymentIntent response, verify Stripe order metadata, exact amount and currency before exposing its `client_secret`.
+- User-authenticated order inserts and reads are distinct from **server-owned** `stripe_payment_intent_id` associations; use service-role only after restricting by the authenticated user ID and pending order state, with explicit affected-row checks.
+- Never trust `ignoreDuplicates` upserts without reading back the stored payment row and binding order ID, price and currency.
+- RLS-scoped idempotency lookup must include `user_id`; ignore neither permission errors nor failed payment-state updates.
+- Production validation still requires an isolated Supabase INNTIME database and test-mode Stripe credentials; a source commit alone proves no settlement correctness.
+
 ## 2026-10-15 — Atomic Stripe webhook retries
 
 - Claim each signed Stripe event atomically with a short-lived PostgreSQL lease and random claim token; only the worker holding the current token may mark the audit row processed or failed. Do not use separate SELECT and INSERT requests to claim retried events.
