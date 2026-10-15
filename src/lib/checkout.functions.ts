@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertLivePaymentAllowed, isLiveStripeKey } from "@/lib/live-payment-policy";
+import { assertPaymentMatchesOrder } from "@/lib/stripe-webhook-security";
 
 // Tax + fees are loaded from `platform_config` + `tax_rates`. See loadPricingConfig() below.
 async function loadPricingConfig(region?: string | null) {
@@ -445,27 +446,88 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       throw new Error(`Stripe error: ${res.status}`);
     }
 
-    const intent = (await res.json()) as { id: string; client_secret: string; status: string };
+    const intent = (await res.json()) as {
+      id: string;
+      client_secret: string | null;
+      status: string;
+      amount: number;
+      currency: string;
+      metadata?: { order_id?: string };
+    };
+    // Reject an unexpected Stripe response before exposing a client_secret.
+    assertPaymentMatchesOrder(
+      { id: order.id, total_cents, currency: "CAD", stripe_payment_intent_id: intent.id },
+      intent,
+    );
+    if (!intent.client_secret || typeof intent.client_secret !== "string") {
+      throw new Error("Stripe n'a pas fourni de secret de paiement valide.");
+    }
     slog("payment_intent.created", { order_id: order.id, intent_id: intent.id, amount: total_cents });
 
-    await supabase.from("orders").update({ stripe_payment_intent_id: intent.id }).eq("id", order.id);
-
+    // These are *server-owned* fields. Client RLS can legitimately reject
+    // modifications even while allowing the original order INSERT. Use the
+    // service role on this verified server path; never silently ignore writes.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: linkedRows, error: orderLinkError } = await supabaseAdmin
+      .from("orders")
+      .update({ stripe_payment_intent_id: intent.id })
+      .eq("id", order.id)
+      .eq("user_id", userId)
+      .eq("status", "pending_payment")
+      .is("stripe_payment_intent_id", null)
+      .select("id");
+    if (orderLinkError) throw new Error("Impossible d'associer le paiement à la commande.");
+    if (!linkedRows?.length) {
+      // Another request may have finished the same idempotent Stripe setup.
+      // Never overwrite a different intent linked to this order.
+      const { data: current, error: currentError } = await supabaseAdmin
+        .from("orders")
+        .select("stripe_payment_intent_id")
+        .eq("id", order.id)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (currentError || current?.stripe_payment_intent_id !== intent.id) {
+        throw new Error("Un autre paiement est déjà associé à cette commande.");
+      }
+    }
 
-    await supabaseAdmin.from("payments").insert({
+    // Ignore duplicates to avoid downgrading a payment already confirmed by
+    // a Stripe webhook delivered between PaymentIntent creation and this write.
+    const { error: paymentInsertError } = await supabaseAdmin
+      .from("payments")
+      .upsert({
+        order_id: order.id,
+        stripe_payment_intent_id: intent.id,
+        status: intent.status,
+        amount_cents: total_cents,
+        currency: "CAD",
+      }, { onConflict: "stripe_payment_intent_id", ignoreDuplicates: true });
+    if (paymentInsertError) {
+      throw new Error("Impossible d'enregistrer le dossier de paiement.");
+    }
+    const { data: paymentRow, error: paymentReadError } = await supabaseAdmin
+      .from("payments")
+      .select("order_id,amount_cents,currency")
+      .eq("stripe_payment_intent_id", intent.id)
+      .maybeSingle();
+    if (paymentReadError || !paymentRow ||
+        paymentRow.order_id !== order.id || paymentRow.amount_cents !== total_cents ||
+        paymentRow.currency.toUpperCase() !== "CAD") {
+      throw new Error("Le dossier de paiement n'appartient pas à cette commande.");
+    }
+
+    const { error: attemptError } = await supabaseAdmin.from("payment_attempts").insert({
       order_id: order.id,
       stripe_payment_intent_id: intent.id,
       status: intent.status,
       amount_cents: total_cents,
-      currency: "CAD",
     });
-
-    await supabaseAdmin.from("payment_attempts").insert({
-      order_id: order.id,
-      stripe_payment_intent_id: intent.id,
-      status: intent.status,
-      amount_cents: total_cents,
-    });
+    if (attemptError) {
+      slog("payment_attempt.audit_failed", { order_id: order.id, code: attemptError.code });
+      // The persisted intent remains recoverable from the order detail page.
+      // Do not expose payment details when the payment audit write fails.
+      throw new Error("Journal du paiement indisponible. Réessayez depuis la commande.");
+    }
 
     return {
       order_id: order.id,
