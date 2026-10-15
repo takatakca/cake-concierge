@@ -50,5 +50,5 @@ On the final server, verify Supabase Auth site/callback origins, webhook endpoin
 - Only after explicit production-target configuration: deploy a release, verify TLS, homepage, order flow, Stripe callbacks and release commit SHA.
 - Keep the old site and data intact until the new release is accepted; restore original DNS/application release if health or order flow fails.
 
-**Actual deployment status:** GitHub code is pushed; public domain cutover is NOT confirmed and must not be marked done.
+**Actual deployment status (2026-10-15):** GitHub code is pushed; public domain cutover is NOT confirmed and must not be marked done. The public storefront still displays the legacy INNTIME checkout promises, and `/api/public/health` did not return a verifiable release fingerprint during the public check.
 See `docs/INNTIME_DEPLOYMENT.md` for the earlier detailed handover.
