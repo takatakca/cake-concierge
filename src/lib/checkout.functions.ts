@@ -131,11 +131,13 @@ export const prepareCheckout = createServerFn({ method: "POST" })
 
     // Idempotency: reconnect a pending order to its existing PaymentIntent
     // instead of generating a duplicate order or charging a second time.
-    const { data: existing } = await supabase
+    const { data: existing, error: existingError } = await supabase
       .from("orders")
       .select("id,total_cents,stripe_payment_intent_id,status,tracking_token,delivery_quote_id")
       .eq("idempotency_key", data.idempotency_key)
+      .eq("user_id", userId)
       .maybeSingle();
+    if (existingError) throw new Error("Impossible de vérifier l'identifiant de commande.");
 
     if (existing) {
       let clientSecret: string | null = null;
@@ -162,7 +164,18 @@ export const prepareCheckout = createServerFn({ method: "POST" })
           { headers: { authorization: `Bearer ${key}` } },
         );
         if (response.ok) {
-          const intent = (await response.json()) as { client_secret?: string | null; status?: string };
+          const intent = (await response.json()) as {
+            id: string;
+            client_secret?: string | null;
+            status?: string;
+            amount: number;
+            currency: string;
+            metadata?: { order_id?: string };
+          };
+          assertPaymentMatchesOrder({
+            id: existing.id, total_cents: existing.total_cents,
+            currency: "CAD", stripe_payment_intent_id: paymentIntentId,
+          }, intent);
           if (["requires_payment_method", "requires_confirmation", "requires_action"].includes(intent.status ?? "")) {
             clientSecret = intent.client_secret ?? null;
           }
