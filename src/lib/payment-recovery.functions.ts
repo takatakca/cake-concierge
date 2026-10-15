@@ -9,6 +9,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPaymentMatchesOrder } from "@/lib/stripe-webhook-security";
+import { assertPersistedPaymentMatchesOrder } from "@/lib/payment-record-integrity";
 import { assertLivePaymentAllowed, isLiveStripeKey } from "@/lib/live-payment-policy";
 
 const Input = z.object({ order_id: z.string().uuid() });
@@ -155,11 +156,8 @@ export const resumeOrderPayment = createServerFn({ method: "POST" })
       .select("order_id,amount_cents,currency")
       .eq("stripe_payment_intent_id", intent.id)
       .maybeSingle();
-    if (savedError || !savedPayment || savedPayment.order_id !== order.id ||
-        savedPayment.amount_cents !== order.total_cents ||
-        savedPayment.currency.toUpperCase() !== order.currency.toUpperCase()) {
-      throw new Error("Le dossier de paiement ne correspond pas à cette commande.");
-    }
+    if (savedError) throw new Error("Dossier de paiement inaccessible.");
+    assertPersistedPaymentMatchesOrder(savedPayment, order.id, order.total_cents, order.currency);
 
     // Never re-present the Payment Element for an already successful,
     // processing, captured, or cancelled PaymentIntent.
