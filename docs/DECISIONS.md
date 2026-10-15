@@ -1,5 +1,12 @@
 # INNTIME.CA — Decision log
 
+## 2026-10-15 — Atomic Stripe webhook retries
+
+- Claim each signed Stripe event atomically with a short-lived PostgreSQL lease and random claim token; only the worker holding the current token may mark the audit row processed or failed. Do not use separate SELECT and INSERT requests to claim retried events.
+- The claim RPC uses SECURITY INVOKER and explicit `service_role`-only EXECUTE grants. Do not apply migration to a different product's Supabase database.
+- Older Stripe failure events must not downgrade a payment already marked `succeeded`; conditional SQL update guards against late webhook delivery.
+- Run `supabase/tests/stripe_webhook_claim.sql` in an isolated, migrated Supabase test DB. A green Vite build cannot certify PostgreSQL RPC semantics.
+
 ## 2026-10-14 — Preserve existing code and live storefront
 
 - Use `takatakca/cake-concierge` / `main` as code source. Do not rebuild from scratch.
