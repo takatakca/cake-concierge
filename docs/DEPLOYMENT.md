@@ -34,6 +34,13 @@ For Google sign-in, enable the **Google OAuth provider** on the intended Supabas
 
 On the final server, verify Supabase Auth site/callback origins, webhook endpoints and RLS/migrations. Rotate any credential previously committed into `.env` history.
 
+## Database migration required before deploying new webhook code
+
+- Apply `supabase/migrations/20261015122100_stripe_webhook_atomic_claim.sql` **to the intended INNTIME Supabase project only**, after verifying backup and earlier migrations. It creates a server-only `claim_stripe_webhook_event` RPC and processing token columns. Without it, the updated Stripe endpoint returns 503 and **cannot accept payments reliably**.
+- On an isolated test DB with all migrations applied, run `psql -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql`. The SQL script rolls back all test records; this exercise has **not yet been run** in a project environment. Confirm `anon` and `authenticated` cannot execute the function, and that the service role can.
+- Do not enable live Stripe keys until a signed `payment_intent.succeeded` request advances the correct order, duplicate/stale requests do not double-process, and out-of-order failures cannot downgrade it.
+- GitHub Actions currently returns failures with no job steps or assigned runner (October 15, 2026). This can indicate GitHub account/runner billing or runner provisioning problems; diagnose GitHub Actions settings and rerun only after resolving the underlying cause. Do **not** declare builds green from these attempts.
+
 ## Production prerequisites / rollback
 
 - Identify and back up the current INNTIME shop, its data, files, DNS and delivery/payment flows.
