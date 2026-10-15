@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-10-15 | ChatGPT GPT-6 | main | active | Make Stripe event audit claiming atomic and prevent concurrent stale workers from completing another claim | implement DB migration, webhook handler, CI tests, handoff
+- 2026-10-15 | ChatGPT GPT-6 | main | done (pushed; verification blocked) | Atomic Stripe webhook leasing via service-role-only SQL RPC, stale-claim guards, safe late-failure handling, rollback-only SQL regression, conditional release SHA health check | last verified CI was 38624173521 before these changes; post-change Actions fail before runner start with no job steps/logs; apply DB migration and test only on isolated INNTIME project, then restore GitHub CI
 
 - 2026-10-14 | ChatGPT GPT-6 | main | done (CI green; RLS integration pending) | Close authorization gap: require bakery ownership or admin before vendor order updates, vendor order listing and courier dispatch; add regression tests | code SHA bc1fc3b49953ce1387bedd34a5fe37ff13c718bc; Actions 38623758960 passed 19 tests, build and strict TypeScript; real Supabase RLS tenant checks remain
 
