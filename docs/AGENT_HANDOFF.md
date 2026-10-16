@@ -4,6 +4,23 @@
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
 
+## 2026-10-16 — Vendor and courier authorization (latest verified source)
+
+**Last completed task:** Prevent merchants from marking real Uber Direct deliveries delivered or failed manually; guard state transitions against stale UI actions; keep paid-order cancellation from silently abandoning a captured charge; allow RLS-verified assigned bakery staff to operate their own store.
+
+**Last source commit pushed:** `9fb61d001555adb6887e6134f95ac1f63795d19f` (paid-order vendor UI guard). Documentation is committed after it; verify current GitHub SHA. Branch `main`, private repo `takatakca/cake-concierge`. No force push, no unrelated agent changes overwritten.
+
+**Changed:** `src/lib/vendor-delivery-policy.ts` (new), `tests/vendor-delivery-policy.test.ts` (new), `src/lib/delivery.functions.ts` (merchant delivery gate, CAS transitions, staff permission and paid cancellation block), `src/routes/_authenticated.vendor.tsx` (hide manual live courier / paid cancel controls), `src/lib/vendor-authorization.ts` (verified staff), `tests/vendor-authorization.test.ts` (staff checks); plus the five continuity documents and `WORKLOG.md`.
+
+**Commands and evidence:** Reviewed `AGENTS.md`, existing handoff, open issues/PRs (none), main SHA and prior runs. Last pre-current implementation successful CI was `38624173521` at `d764124e` with 19 Bun tests, build and TypeScript. New workflow `38852951996` failed at job startup, **`runner_id=0` and zero steps**, so there is **no verified build/test for the October 16 code**. No SQL migrations or real Stripe/Uber transactions were executed.
+
+**Remaining blockers:** GitHub Actions runner/account provisioning; no dedicated INNTIME Supabase project confirmed or migration `20261015122100_stripe_webhook_atomic_claim.sql` exercised; no authorized Stripe test-mode webhook/PaymentIntent/refund run, courier test dispatch, notification system, complete catalog or agreed fulfillment parity. Existing public `inntime.ca` must not be overwritten. Conditional Cloudflare deploy was skipped; **no release verification**.
+
+**Next exact action:** Inspect GitHub Actions billing/settings and runner details to restore job execution; run `bun install --frozen-lockfile`, `bun test tests/`, `bun run build`, `bunx tsc --noEmit` on the current commit. On an **approved isolated INNTIME DB**, apply migrations and run `supabase/tests/stripe_webhook_claim.sql`, test actual merchant/customer RLS. Then implement/test Stripe refund and notification flows with test keys before enabling vendor paid-order cancellation, live charges or public DNS cutover.
+
+---
+
+
 ## 2026-10-15 — PaymentIntent persistence reprise (latest session)
 
 **Last completed code task:** Server-verified Stripe PaymentIntent ownership, amount and currency on creation and idempotent replay; fail-closed storage of the same intent against the original user's order using checked service-role writes; verification of the saved payment record before giving the browser its secret. Payment recovery uses the same server-owned status-scoped update and saved-record checks. Added a pure integrity assertion and four regression tests.

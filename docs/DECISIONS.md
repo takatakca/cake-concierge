@@ -1,5 +1,12 @@
 # INNTIME.CA — Decision log
 
+## 2026-10-16 — Courier and vendor safety boundaries
+
+- The vendor may manually simulate a courier timeline **only** for an explicit `provider=test`, `is_test=true` delivery. Real Uber Direct milestones must come from the signed provider webhook or authorized operational reconciliation, never merchant click-through.
+- Allow vendor owner, super/admin, or assigned `bakery_staff` (checked by server using the authenticated RLS-scoped session). An authenticated user with order visibility does not gain vendor rights, nor does a bare frontend role flag.
+- Use compare-and-set on order status when applying vendor transitions; a page loaded earlier must not blindly overwrite a newer state.
+- Do not allow merchant rejection of paid orders until refund and settlement are verified: marking `cancelled` without refund leaves the customer charged. This is a release blocker, not a completed refunds feature.
+
 ## 2026-10-15 — Stripe checkout persistence integrity
 
 - After any Stripe PaymentIntent response, verify Stripe order metadata, exact amount and currency before exposing its `client_secret`.

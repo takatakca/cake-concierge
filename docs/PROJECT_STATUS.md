@@ -30,6 +30,15 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - Pure `src/lib/payment-record-integrity.ts` and four added Bun tests cover missing records and mismatched order/price/currency.
 - **No CI or end-to-end validation confirmed for these changes.** Last successful workflow on prior SHA was `38624173521`; recent build jobs fail before runner startup (`runner_id=0`, empty steps and unavailable logs). A new `f419d614` run was queued at the last check.
 
+## Merchant security updates (2026-10-16)
+
+- Vendor courier-status actions are now **test-mode-only**, on both the authenticated server endpoint and customer-visible vendor dashboard. Real Uber Direct events cannot be fabricated by merchant clicks.
+- Order-state transitions now carry a database compare-and-set predicate (`status` must still be the one read before the update), avoiding stale-tab overwrites.
+- `bakery_staff` assignments are validated server-side with the authenticated session and `bakery_id`, preserving legitimate staff operations while disallowing other tenants or customers. The staff record must be RLS-visible for that user.
+- Rejecting an already-paid order is **fail-closed** until a real Stripe refund + reconciliation flow is implemented. The vendor UI does not offer the action for paid orders and instead directs operators to support.
+- Added `src/lib/vendor-delivery-policy.ts`, `tests/vendor-delivery-policy.test.ts`; extended vendor authorization tests for verified staff membership. **These tests are committed but NOT validated in CI:** GitHub-hosted runner fails before executing any step (run 38852951996).
+- No INNTIME Supabase staging credentials/authorized project, Stripe test webhook environment, or verified live deployment exists in this session.
+
 ## Not verified / not finished
 
 - New GitHub application is not verified as serving https://inntime.ca.
