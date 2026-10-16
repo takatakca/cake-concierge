@@ -287,7 +287,8 @@ export async function runCreateDelivery(
     provider: enabled ? "uber_direct" : "test",
     is_test: !enabled,
     quote_id: order.delivery_quote_id ?? null,
-    status: enabled ? "courier_requested" : "delivery_pending",
+    // Reserve the unique order row BEFORE any Uber API request.
+    status: "delivery_pending",
     courier_instructions: CAKE_COURIER_INSTRUCTIONS,
   };
 
@@ -318,28 +319,82 @@ export async function runCreateDelivery(
     quote_id: undefined as string | undefined,
   };
 
-  const res = (await uberFetch(creds!, "/deliveries", { method: "POST", body: JSON.stringify(payload) })) as any;
-
-  const { data: created, error: insErr } = await supabaseAdmin
+  // A second request MUST NOT call Uber before the first request has
+  // persisted its provider ID. PostgreSQL uniquely indexes deliveries.order_id.
+  const { data: reservation, error: reserveError } = await supabaseAdmin
     .from("deliveries")
-    .insert({
-      ...baseRow,
-      uber_delivery_id: res?.id ?? null,
-      tracking_url: res?.tracking_url ?? null,
-      courier_name: res?.courier?.name ?? null,
-      courier_phone: res?.courier?.phone_number ?? null,
-      fee_cents: res?.fee ?? null,
-      eta: res?.dropoff_eta ?? null,
-      status: mapUberStatus(res?.status),
-      raw: res,
-    })
+    .insert(baseRow)
     .select("*")
     .single();
-  if (insErr) throw new Error(insErr.message);
+  if (reserveError?.code === "23505") {
+    const { data: competing, error: competingError } = await supabaseAdmin
+      .from("deliveries")
+      .select("*")
+      .eq("order_id", order.id)
+      .maybeSingle();
+    if (competingError || !competing) throw new Error("Réservation de coursier en cours : vérifiez le suivi.");
+    return { delivery: competing, created: false, dispatched: !!competing.uber_delivery_id };
+  }
+  if (reserveError || !reservation) {
+    throw new Error(reserveError?.message ?? "Impossible de réserver la demande de coursier.");
+  }
 
-  await supabaseAdmin.from("orders").update({ status: "courier_requested" }).eq("id", order.id);
+  let res: Record<string, any>;
+  try {
+    res = await uberFetch(creds!, "/deliveries", {
+      method: "POST", body: JSON.stringify(payload),
+    }) as Record<string, any>;
+    if (typeof res.id !== "string" || !res.id) {
+      throw new Error("Uber n'a pas retourné d'identifiant de livraison.");
+    }
+  } catch (error) {
+    // Provider errors or network timeouts are ambiguous: never auto-retry an
+    // external request that might already have created/charged a courier.
+    const message = error instanceof Error ? error.message : String(error);
+    await supabaseAdmin.from("deliveries")
+      .update({ status: "failed", failure_reason: "Dispatch Uber à rapprocher manuellement" })
+      .eq("id", reservation.id).eq("status", "delivery_pending");
+    slog("delivery.uber_unknown", { order_id: order.id, delivery_id: reservation.id, message });
+    throw new Error("Demande Uber incertaine : vérifiez le portail Uber avant toute nouvelle tentative.");
+  }
+
+  const { data: created, error: saveError } = await supabaseAdmin
+    .from("deliveries")
+    .update({
+      uber_delivery_id: res.id,
+      tracking_url: res.tracking_url ?? null,
+      courier_name: res.courier?.name ?? null,
+      courier_phone: res.courier?.phone_number ?? null,
+      fee_cents: res.fee ?? null,
+      eta: res.dropoff_eta ?? null,
+      status: mapUberStatus(res.status),
+      raw: res,
+    })
+    .eq("id", reservation.id)
+    .eq("status", "delivery_pending")
+    .select("*")
+    .maybeSingle();
+  if (saveError || !created) {
+    slog("delivery.uber_reconciliation_required", {
+      order_id: order.id, delivery_id: reservation.id, uber_delivery_id: res.id,
+    });
+    throw new Error("Uber a créé le coursier, mais la synchronisation locale doit être vérifiée.");
+  }
+
+  const { data: advanced, error: advancedError } = await supabaseAdmin
+    .from("orders")
+    .update({ status: "courier_requested" })
+    .eq("id", order.id)
+    .eq("status", "ready_for_pickup")
+    .select("id");
+  if (advancedError || !advanced?.length) {
+    slog("delivery.order_transition_failed", {
+      order_id: order.id, delivery_id: created.id, uber_delivery_id: res.id,
+    });
+    throw new Error("Coursier Uber créé, mais la commande doit être rapprochée manuellement.");
+  }
   await logDeliveryEvent(order.id, created.id, "delivery.created", created.status, { actor_id: actorId });
-  slog("delivery.created", { order_id: order.id, uber_delivery_id: res?.id });
+  slog("delivery.created", { order_id: order.id, uber_delivery_id: res.id });
   return { delivery: created, created: true, dispatched: true };
 }
 
