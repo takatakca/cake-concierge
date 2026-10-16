@@ -256,6 +256,33 @@ async function processStripeEvent(evt: any) {
           { onConflict: "stripe_refund_id" },
         );
         if (refundError) throw refundError;
+
+        // Full, completed refunds are authoritative. Update the order only
+        // when Stripe confirmed the refund and no courier hand-off has begun.
+        // Partial / pending refunds remain tracked separately for manual review.
+        if (refund.status === "succeeded" && refund.amount === payment.amount_cents) {
+          const { data: paidOrder, error: readError } = await supabaseAdmin
+            .from("orders")
+            .select("id,status,total_cents")
+            .eq("id", payment.order_id)
+            .maybeSingle();
+          if (readError || !paidOrder) throw readError ?? new Error("Refund order missing");
+          if (paidOrder.total_cents !== payment.amount_cents) {
+            throw new Error("Full refund does not match original order total");
+          }
+          if (["paid", "vendor_pending", "preparing"].includes(paidOrder.status)) {
+            const { error: transitionError } = await supabaseAdmin
+              .from("orders")
+              .update({ status: "refunded" })
+              .eq("id", paidOrder.id)
+              .eq("status", paidOrder.status);
+            if (transitionError) throw transitionError;
+          } else if (paidOrder.status !== "refunded") {
+            slog("refund_manual_reconciliation", {
+              order_id: paidOrder.id, status: paidOrder.status, refund_id: refund.id,
+            });
+          }
+        }
       }
       break;
     }
