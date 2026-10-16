@@ -428,6 +428,12 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
     if (data.action === "ready" && !current.paid_at) {
       throw new Error("La commande doit être payée avant d'être prête pour ramassage.");
     }
+    // A vendor rejection must NEVER cancel a captured Stripe payment while
+    // leaving the customer charged. An authorized refund workflow is required
+    // before paid orders may be cancelled (not yet production-verified).
+    if (data.action === "reject" && current.paid_at) {
+      throw new Error("Commande payée : annulation et remboursement à traiter par le soutien.");
+    }
 
     const { data: updated, error } = await supabase
       .from("orders")
