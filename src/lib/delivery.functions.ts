@@ -243,6 +243,25 @@ export async function runCreateDelivery(
     throw new Error("La commande doit être prête pour ramassage avant d'appeler un coursier.");
   }
 
+  // Before ANY Uber request, read the actual current payment/fulfillment
+  // state. A stale vendor page or queued task cannot dispatch a refunded order.
+  const [{ data: latest, error: latestError }, { data: refundRows, error: refundError }] = await Promise.all([
+    supabaseAdmin.from("orders")
+      .select("status,paid_at")
+      .eq("id", order.id)
+      .maybeSingle(),
+    supabaseAdmin.from("refunds")
+      .select("id")
+      .eq("order_id", order.id)
+      .limit(1),
+  ]);
+  if (latestError || refundError || !latest) {
+    throw new Error("Impossible de vérifier le paiement avant la livraison.");
+  }
+  if (latest.status !== "ready_for_pickup" || !latest.paid_at || refundRows?.length) {
+    throw new Error("Livraison bloquée : commande non confirmée ou remboursement en cours.");
+  }
+
   // Idempotency — one delivery row per order (also enforced by a unique index).
   const { data: existing } = await supabaseAdmin
     .from("deliveries")
@@ -394,6 +413,18 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
       .single();
     if (readErr || !current) throw new Error("Commande introuvable");
     await assertBakeryOperator(context as never, current.bakery_id);
+    // Even a pending refund must stop fulfillment while payment reconciliation
+    // is underway. This is enforced on the server, never only in the vendor UI.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: refundRows, error: refundCheckError } = await supabaseAdmin
+      .from("refunds")
+      .select("id")
+      .eq("order_id", current.id)
+      .limit(1);
+    if (refundCheckError) throw new Error("État des remboursements indisponible.");
+    if (refundRows?.length) {
+      throw new Error("Commande en remboursement : préparation et livraison bloquées.");
+    }
     // Merchant fulfillment cannot run on a client-side "success" screen:
     // the signed Stripe webhook must have persisted the paid_at timestamp.
     if (data.action !== "reject" && !current.paid_at) {
