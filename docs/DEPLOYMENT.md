@@ -34,6 +34,16 @@ For Google sign-in, enable the **Google OAuth provider** on the intended Supabas
 
 On the final server, verify Supabase Auth site/callback origins, webhook endpoints and RLS/migrations. Rotate any credential previously committed into `.env` history.
 
+## Full Stripe refund checklist — REQUIRED before enabling live
+
+- Refund action is currently admin-only (staff/support cannot initiate). Test from the INNTIME admin order-detail screen with a captured **Stripe test** charge and matching Supabase `payments` row.
+- Verify full refund from `vendor_pending`: exactly one `re_...` Stripe refund, correct `refunds` ledger `order_id` / `payment_id` / admin `initiated_by`, and order marked `refunded` **only** after Stripe status `succeeded`. Test duplicate-click / network retry returns the same refund id and does not create a second credit.
+- Verify refund webhook replay and delayed update; an existing admin note must not be lost and earlier `pending` events cannot downgrade an already `succeeded` refund. Manually inspect non-eligible order statuses.
+- Verify ineligible cases: previous refund/partial refund, unsettled payment, incorrect amount/currency, already dispatched courier, unauthorized vendor/support user, and missing provider secrets.
+- Verify pending refunds block merchant order updates and courier dispatch before enabling production fulfillment.
+- `INNTIME_ENABLE_LIVE_REFUNDS=false` is the default. Only the approved secure **server runtime** may enable it after test evidence, support/chargeback handling, alerting, backups and rollback are documented.
+- All October 16 refund code is **unverified in real Stripe/Supabase environments** and CI currently fails before runner assignment. Do not claim production safety or toggle the live flag.
+
 ## Merchant and delivery acceptance requirements
 
 - Test with three distinct authenticated INNTIME identities: unrelated customer, bakery owner and assigned `bakery_staff`. Validate that only merchant owner/verified staff/admin can list and mutate bakery orders or dispatch couriers, and customers of other tenants cannot read these records through RLS.

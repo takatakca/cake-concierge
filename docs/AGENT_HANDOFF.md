@@ -3,6 +3,26 @@
 **Last updated:** 2026-10-15
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`
+**Last updated:** 2026-10-16
+
+## 2026-10-16 — Stripe refund workflow implementation
+
+**Completed code work:** Added admin-only full-refund server action, Stripe API call with one stable per-order idempotency key, provider amount/ownership assertions, Supabase `refunds` audit and operator note, guarded refund form on the administrative order page, links in admin refunds listing, Stripe webhook full-refund reconciliation, and protections stopping vendor fulfillment / courier dispatch after any refund. Added `tests/refund-policy.test.ts` (4 new Bun test cases) and `INNTIME_ENABLE_LIVE_REFUNDS=false` in `.env.example`.
+
+**Main source commit through:** `4d8883f1f679db6a8afe9edab9dd38e300a6b957` (courier/refund integrity guard). This handoff is a subsequent documentation commit; query live GitHub HEAD for exact latest SHA.
+
+**Changed paths:** `src/lib/refund-policy.ts`, `src/lib/refunds.functions.ts`, `src/lib/delivery.functions.ts`, `src/routes/api/public/webhooks/stripe.ts`, `src/routes/_authenticated.admin.orders.$orderId.tsx`, `src/routes/_authenticated.admin.refunds.tsx`, `tests/refund-policy.test.ts`, `.env.example`, `WORKLOG.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md`, `docs/DEPLOYMENT.md`, `docs/DECISIONS.md` and this handoff.
+
+**Verification actually executed:** Read `AGENTS.md`, all continuity docs, source and last GitHub SHA; searched open PRs/issues (none). Checked GitHub Actions failure state before coding: most recent historical `38853178226` failed with no runner or executed steps. Wrote 4 regression tests but did not run Bun, Vite or TypeScript on the new SHA because Actions runners are unavailable; no local full checkout of the private repo. No Stripe refund, production charge, database migration or courier was executed.
+
+**Current deployment status:** Private GitHub `main` contains source commits. Cloudflare deploy remains gated and skipped. No verified association between this app and production `https://inntime.ca`; do not change DNS/current public store.
+
+**Known risks/blockers:** Need to fix GitHub-hosted runner provisioning (inspect Actions UI/settings/billing), identify authorized INNTIME Supabase database, run migration `20261015122100_stripe_webhook_atomic_claim.sql`, test permissions/RLS and test-mode Stripe refund/webhook (including duplicate attempts and delayed updates). Full/partial refunds on deliveries already progressed need manual reconciliation; do not expose those as automatic actions. Merchant catalog/legacy shop fulfillment parity, auth/Google callbacks, notifications and Uber delivery test remain incomplete.
+
+**Exact next action:** Restore Actions execution; then run `bun install --frozen-lockfile`, `bun test tests/`, `bun run build`, `bunx tsc --noEmit`. Fix errors. On approved isolated INNTIME DB/test Stripe keys, apply outstanding migrations, exercise payment success and refund created/updated/webhook through the admin UI, verify orders and ledger, and only then consider a production host configuration with backup and live release SHA proof.
+
+---
+
 
 ## 2026-10-16 — Vendor and courier authorization (latest verified source)
 

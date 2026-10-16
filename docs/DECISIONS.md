@@ -1,5 +1,14 @@
 # INNTIME.CA — Decision log
 
+## 2026-10-16 — Admin-only full Stripe refunds (test-first)
+
+- Start with full refunds only on captured/paid orders in `paid`, `vendor_pending` or `preparing`; refuse any existing delivery, previous refund, or inconsistent payment/amount/currency.
+- Only an authenticated `admin` or `super_admin` can initiate a refund; a support-only or vendor account is not sufficient.
+- Use one Stripe idempotency key per original order: `inntime:full-refund:<orderId>`; preserve the Stripe provider refund identifier and operator justification. Never mistake a pending refund for a finished one.
+- Live refunds require explicit separate server-side `INNTIME_ENABLE_LIVE_REFUNDS=true` (off by default), regardless of the live payment charge switch; no live refund until proper E2E proof.
+- Signed Stripe `refund.updated` / `charge.refunded` can reconcile the terminal full-refund state; partial, failed and in-transit refunds require manual verification. Block vendor fulfillment and courier dispatch after any refund record.
+- This is a *code implementation only*, not a claim that refund automation works in an authorized database or that live Stripe refunds are validated.
+
 ## 2026-10-16 — Courier and vendor safety boundaries
 
 - The vendor may manually simulate a courier timeline **only** for an explicit `provider=test`, `is_test=true` delivery. Real Uber Direct milestones must come from the signed provider webhook or authorized operational reconciliation, never merchant click-through.

@@ -39,6 +39,16 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - Added `src/lib/vendor-delivery-policy.ts`, `tests/vendor-delivery-policy.test.ts`; extended vendor authorization tests for verified staff membership. **These tests are committed but NOT validated in CI:** GitHub-hosted runner fails before executing any step (run 38852951996).
 - No INNTIME Supabase staging credentials/authorized project, Stripe test webhook environment, or verified live deployment exists in this session.
 
+## Refund development (2026-10-16)
+
+- Added `src/lib/refund-policy.ts` with a conservative full-refund eligibility gate: previously paid, eligible order, matching successful Stripe payment, no existing courier and no prior refund.
+- Added `src/lib/refunds.functions.ts`: authenticated platform admin/super_admin ONLY, reason required, full refund with immutable Stripe key `inntime:full-refund:<orderId>`, audited refund row, order only marked `refunded` after provider confirms `succeeded`.
+- `INNTIME_ENABLE_LIVE_REFUNDS=false` independently blocks real-money refunds even if live payment keys are present. Stripe test-mode refunds are allowed for the eventual isolated QA environment.
+- Added guarded admin-order UI and a link from the refund list. Stripe signed refund webhooks now reconcile full successful refunds into eligible order states and preserve manual refund audit notes/initiator when possible.
+- Both vendor order operations and direct courier creation now reject any order with a recorded refund; prevents shipment after a refund is initiated.
+- Added four Bun policy regression cases in `tests/refund-policy.test.ts`.
+- **Not yet production-ready:** GitHub Actions still has zero runner / zero steps; new tests not executed there, no INNTIME-specific Supabase project or Stripe test credentials confirmed, and no refund transaction executed. Partial refunds, out-of-order refund updates across concurrent workers, courier-in-flight cases, and manual reversal require further integration work.
+
 ## Not verified / not finished
 
 - New GitHub application is not verified as serving https://inntime.ca.
