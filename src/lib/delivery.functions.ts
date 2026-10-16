@@ -705,22 +705,43 @@ export const adminRetryDelivery = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context as never);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: existing } = await supabaseAdmin
-      .from("deliveries")
-      .select("id,status")
-      .eq("order_id", data.order_id)
-      .maybeSingle();
-    if (existing && ["failed", "cancelled", "returned"].includes(existing.status ?? "")) {
-      await supabaseAdmin.from("deliveries").delete().eq("id", existing.id);
-      await logDeliveryEvent(data.order_id, existing.id, "delivery.retry", null, { actor_id: context.userId });
-    } else if (existing) {
-      throw new Error("Cette livraison est encore active — annulez-la avant de réessayer.");
-    }
-    const { data: order } = await supabaseAdmin
+    const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
       .select("id,status,bakery_id,delivery_address,customer_name,customer_phone,delivery_notes,delivery_quote_id")
       .eq("id", data.order_id)
-      .single();
+      .maybeSingle();
+    if (orderError || !order || order.status !== "ready_for_pickup") {
+      throw new Error("La commande n'est pas autorisée à demander un autre coursier.");
+    }
+    const { data: existing, error: deliveryError } = await supabaseAdmin
+      .from("deliveries")
+      .select("id,status,provider,is_test")
+      .eq("order_id", data.order_id)
+      .maybeSingle();
+    if (deliveryError) throw new Error("Statut du coursier indisponible.");
+    if (existing) {
+      if (!["failed", "cancelled", "returned"].includes(existing.status ?? "")) {
+        throw new Error("Cette livraison est encore active — annulez-la avant de réessayer.");
+      }
+      // A timeout from Uber can still mean a real courier was created.
+      // Never erase that reservation and start another externally billable trip.
+      if (existing.provider !== "test" || existing.is_test !== true) {
+        throw new Error("Livraison réelle : rapprochez Uber manuellement avant toute nouvelle demande.");
+      }
+      const { data: removed, error: deleteError } = await supabaseAdmin
+        .from("deliveries")
+        .delete()
+        .eq("id", existing.id)
+        .eq("provider", "test")
+        .eq("is_test", true)
+        .select("id");
+      if (deleteError || !removed?.length) {
+        throw new Error("Impossible de réinitialiser la livraison de test.");
+      }
+      await logDeliveryEvent(data.order_id, existing.id, "delivery.retry_test", null, {
+        actor_id: context.userId,
+      });
+    }
     return runCreateDelivery(order as never, context.userId);
   });
 
