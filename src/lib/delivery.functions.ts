@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hasBakeryOperatorPermission } from "@/lib/vendor-authorization";
+import { canVendorManuallyUpdateDelivery } from "@/lib/vendor-delivery-policy";
 import { AddressSchema, CAKE_COURIER_INSTRUCTIONS, formatAddress } from "@/lib/delivery";
 
 const QUOTE_TTL_MINUTES = 10;
@@ -391,12 +392,12 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: delivery } = await supabaseAdmin
         .from("deliveries")
-        .select("id,status")
+        .select("id,status,provider,is_test")
         .eq("order_id", data.order_id)
         .maybeSingle();
       if (!delivery) throw new Error("Aucune livraison pour cette commande — marquez d'abord « prête ».");
-      if (["delivered", "cancelled"].includes(delivery.status ?? "")) {
-        throw new Error("Cette livraison est déjà terminée.");
+      if (!canVendorManuallyUpdateDelivery(delivery)) {
+        throw new Error("Les statuts de livraison réelle sont confirmés par le transporteur, pas manuellement.");
       }
       const next = VENDOR_DELIVERY_ACTIONS[data.action as keyof typeof VENDOR_DELIVERY_ACTIONS];
       const result = await applyDeliveryStatus({
@@ -426,9 +427,10 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
         ...(data.action === "reject" ? { cancelled_at: new Date().toISOString() } : {}),
       })
       .eq("id", data.order_id)
+      .eq("status", current.status)
       .select("id,status,bakery_id,delivery_address,customer_name,customer_phone,delivery_notes,delivery_quote_id")
-      .single();
-    if (error || !updated) throw new Error(error?.message ?? "Mise à jour refusée");
+      .maybeSingle();
+    if (error || !updated) throw new Error(error?.message ?? "La commande a changé, rafraîchissez avant de réessayer.");
 
     await logDeliveryEvent(data.order_id, null, `vendor.${data.action}`, null, {
       actor_id: userId,
@@ -464,16 +466,20 @@ export const vendorListOrders = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     const ids = (orders ?? []).map((o) => o.id);
-    if (ids.length === 0) return { orders: [], deliveries: {} as Record<string, string> };
+    if (ids.length === 0) return { orders: [], deliveries: {} as Record<string, string>, manual_delivery: {} as Record<string, boolean> };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: deliveries } = await supabaseAdmin
       .from("deliveries")
-      .select("order_id,status")
+      .select("order_id,status,provider,is_test")
       .in("order_id", ids);
     const map: Record<string, string> = {};
-    for (const d of deliveries ?? []) map[d.order_id] = d.status ?? "";
-    return { orders: orders ?? [], deliveries: map };
+    const manual_delivery: Record<string, boolean> = {};
+    for (const d of deliveries ?? []) {
+      map[d.order_id] = d.status ?? "";
+      manual_delivery[d.order_id] = canVendorManuallyUpdateDelivery(d);
+    }
+    return { orders: orders ?? [], deliveries: map, manual_delivery };
   });
 
 
