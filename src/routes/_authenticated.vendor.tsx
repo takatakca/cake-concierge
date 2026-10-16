@@ -42,8 +42,14 @@ const ACTION_LABEL: Record<ActionKey, string> = {
 function availableActions(order: Order, deliveryStatus: string | undefined, manualDeliveryAllowed: boolean): ActionKey[] {
   const s = order.status;
   const actions: ActionKey[] = [];
-  if (["vendor_pending", "paid"].includes(s)) actions.push("accept", "reject");
-  if (s === "preparing") actions.push("preparing", "ready", "reject");
+  if (["vendor_pending", "paid"].includes(s)) {
+    actions.push("accept");
+    if (!order.paid_at) actions.push("reject");
+  }
+  if (s === "preparing") {
+    actions.push("preparing", "ready");
+    if (!order.paid_at) actions.push("reject");
+  }
   if (s === "vendor_pending") actions.push("preparing");
   const finished = ["delivered", "cancelled"].includes(deliveryStatus ?? "");
   if (manualDeliveryAllowed && deliveryStatus && !finished) {
@@ -190,6 +196,11 @@ function VendorPage() {
                           <p className="text-xs text-muted-foreground">Statut mis à jour par le transporteur.</p>
                         )}
                         {!o.paid_at && <p className="mt-1 text-xs text-destructive">Paiement non confirmé</p>}
+                        {o.paid_at && ["vendor_pending", "paid", "preparing"].includes(o.status) && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Annulation d'une commande payée : contactez le soutien pour le remboursement.
+                          </p>
+                        )}
                       </div>
                     </div>
 
