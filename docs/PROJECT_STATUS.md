@@ -35,7 +35,7 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - Vendor courier-status actions are now **test-mode-only**, on both the authenticated server endpoint and customer-visible vendor dashboard. Real Uber Direct events cannot be fabricated by merchant clicks.
 - Order-state transitions now carry a database compare-and-set predicate (`status` must still be the one read before the update), avoiding stale-tab overwrites.
 - `bakery_staff` assignments are validated server-side with the authenticated session and `bakery_id`, preserving legitimate staff operations while disallowing other tenants or customers. The staff record must be RLS-visible for that user.
-- Rejecting an already-paid order is **fail-closed** until a real Stripe refund + reconciliation flow is implemented. The vendor UI does not offer the action for paid orders and instead directs operators to support.
+- Rejecting an already-paid order is **fail-closed** until a real Stripe refund + reconciliation flow is implemented. The backend checks both paid_at and known paid order statuses. Vendor preparation and delivery actions require webhook-confirmed `paid_at`. The vendor UI does not offer a paid-order rejection action and directs operators to support.
 - Added `src/lib/vendor-delivery-policy.ts`, `tests/vendor-delivery-policy.test.ts`; extended vendor authorization tests for verified staff membership. **These tests are committed but NOT validated in CI:** GitHub-hosted runner fails before executing any step (run 38852951996).
 - No INNTIME Supabase staging credentials/authorized project, Stripe test webhook environment, or verified live deployment exists in this session.
 

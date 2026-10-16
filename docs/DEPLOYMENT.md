@@ -38,7 +38,7 @@ On the final server, verify Supabase Auth site/callback origins, webhook endpoin
 
 - Test with three distinct authenticated INNTIME identities: unrelated customer, bakery owner and assigned `bakery_staff`. Validate that only merchant owner/verified staff/admin can list and mutate bakery orders or dispatch couriers, and customers of other tenants cannot read these records through RLS.
 - Check `tests/vendor-delivery-policy.test.ts` and the extended `tests/vendor-authorization.test.ts`. A real Uber Direct delivery must **not** expose or accept manual vendor status controls. Manually simulated deliveries must be clearly test-only.
-- Paid vendor orders cannot currently be rejected; an authorized refund flow has not been verified. Implement and test Stripe refund idempotency, partial/full refund handling and correct order-state transitions before enabling paid-order cancellation or live commerce launch.
+- Paid vendor orders cannot currently be rejected; an authorized refund flow has not been verified. Merchant fulfillment is also blocked until `paid_at` is persisted by the signed Stripe webhook. Implement and test Stripe refund idempotency, partial/full refund handling and correct order-state transitions before enabling paid-order cancellation or live commerce launch.
 - All updates from October 16 are **pushed only**, not CI-verified. Latest run `38852951996` failed before job setup (`runner_id=0`, no steps). Production release is still blocked.
 
 ## Checkout persistence and Stripe E2E verification

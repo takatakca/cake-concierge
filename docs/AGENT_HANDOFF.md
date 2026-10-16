@@ -8,9 +8,9 @@
 
 **Last completed task:** Prevent merchants from marking real Uber Direct deliveries delivered or failed manually; guard state transitions against stale UI actions; keep paid-order cancellation from silently abandoning a captured charge; allow RLS-verified assigned bakery staff to operate their own store.
 
-**Last source commit pushed:** `9fb61d001555adb6887e6134f95ac1f63795d19f` (paid-order vendor UI guard). Documentation is committed after it; verify current GitHub SHA. Branch `main`, private repo `takatakca/cake-concierge`. No force push, no unrelated agent changes overwritten.
+**Last source commit pushed:** `fcf730671690455bd434327bc80048a69a658ac2` (paid_at webhook-confirmed prerequisite for fulfillment; reject paid statuses). Documentation is committed after it; verify current GitHub SHA. Branch `main`, private repo `takatakca/cake-concierge`. No force push, no unrelated agent changes overwritten.
 
-**Changed:** `src/lib/vendor-delivery-policy.ts` (new), `tests/vendor-delivery-policy.test.ts` (new), `src/lib/delivery.functions.ts` (merchant delivery gate, CAS transitions, staff permission and paid cancellation block), `src/routes/_authenticated.vendor.tsx` (hide manual live courier / paid cancel controls), `src/lib/vendor-authorization.ts` (verified staff), `tests/vendor-authorization.test.ts` (staff checks); plus the five continuity documents and `WORKLOG.md`.
+**Changed:** `src/lib/vendor-delivery-policy.ts` (new), `tests/vendor-delivery-policy.test.ts` (new), `src/lib/delivery.functions.ts` (merchant delivery gate, CAS transitions, staff permission, paid_at fulfillment prerequisite and paid cancellation block), `src/routes/_authenticated.vendor.tsx` (hide manual live courier / paid cancel controls), `src/lib/vendor-authorization.ts` (verified staff), `tests/vendor-authorization.test.ts` (staff checks); plus the five continuity documents and `WORKLOG.md`.
 
 **Commands and evidence:** Reviewed `AGENTS.md`, existing handoff, open issues/PRs (none), main SHA and prior runs. Last pre-current implementation successful CI was `38624173521` at `d764124e` with 19 Bun tests, build and TypeScript. New workflow `38852951996` failed at job startup, **`runner_id=0` and zero steps**, so there is **no verified build/test for the October 16 code**. No SQL migrations or real Stripe/Uber transactions were executed.
 
