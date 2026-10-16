@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-10-16 | ChatGPT GPT-6 | main | active | Implement explicitly gated admin full Stripe refunds with idempotency, persistence, UI and webhook reconciliation | ship code/tests, verify, document and handoff
+
 - 2026-10-16 | ChatGPT GPT-6 | main | done (pushed; CI blocked before runner) | Forbid fake manual status for live Uber courier; restore RLS-verified bakery staff operator membership; CAS order state changes; block cancellations of paid orders without refund; vendor UI hides unsafe controls; add regression tests | code through fcf730671690455bd434327bc80048a69a658ac2; current Actions 38852951996 has runner_id=0/zero steps; next: restore runner and test then implement authorized refund flow on INNTIME test Stripe/Supabase
 
 - 2026-10-15 | ChatGPT GPT-6 | main | done (code pushed; CI and integration unverified) | Stripe PaymentIntent amount/metadata checks, service-role order linkage, payment-row verification on checkout/recovery, customer-scoped idempotency and 4 new Bun regression tests | code f419d61470a2474f8f6bea2a3623d84f3d62763f; restore Actions runner, run tests/build/typecheck; exercise real Stripe test and Supabase RLS
