@@ -181,7 +181,7 @@ async function insertQuote(args: {
  * trusted platform administrator using the caller's RLS-scoped session.
  */
 async function assertBakeryOperator(context: { supabase: any; userId: string }, bakeryId: string) {
-  const [bakeryResult, roleResult] = await Promise.all([
+  const [bakeryResult, roleResult, staffResult] = await Promise.all([
     context.supabase.from("bakeries")
       .select("owner_id")
       .eq("id", bakeryId)
@@ -190,11 +190,20 @@ async function assertBakeryOperator(context: { supabase: any; userId: string }, 
       _user_id: context.userId,
       _roles: ["admin", "super_admin"],
     }),
+    // The authenticated user's RLS policy permits only their own staff
+    // membership (or an admin/owner). A client-supplied bakeryId is not proof.
+    context.supabase.from("bakery_staff")
+      .select("id")
+      .eq("bakery_id", bakeryId)
+      .eq("user_id", context.userId)
+      .limit(1)
+      .maybeSingle(),
   ]);
   const ownerId = !bakeryResult.error ? bakeryResult.data?.owner_id : null;
   const isAdmin = !roleResult.error && roleResult.data === true;
-  if (!hasBakeryOperatorPermission(ownerId, context.userId, isAdmin)) {
-    throw new Error("Accès réservé au responsable de la pâtisserie.");
+  const isStaff = !staffResult.error && !!staffResult.data?.id;
+  if (!hasBakeryOperatorPermission(ownerId, context.userId, isAdmin, isStaff)) {
+    throw new Error("Accès réservé au personnel autorisé de la pâtisserie.");
   }
 }
 
