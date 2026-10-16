@@ -247,11 +247,24 @@ async function processStripeEvent(evt: any) {
           throw new Error("Refund metadata does not match paid order");
         if (!Number.isSafeInteger(refund.amount) || refund.amount <= 0 || refund.amount > payment.amount_cents)
           throw new Error("Refund amount outside original payment");
+        // Preserve the operator's justification and initiator when provider
+        // events arrive after an administrative refund request. Older pending
+        // webhooks must never downgrade an already successful refund.
+        const { data: priorRefund, error: priorRefundError } = await supabaseAdmin
+          .from("refunds")
+          .select("status,reason,initiated_by")
+          .eq("stripe_refund_id", refund.id)
+          .maybeSingle();
+        if (priorRefundError) throw priorRefundError;
+        const nextRefundStatus = priorRefund?.status === "succeeded"
+          ? "succeeded" : refund.status ?? "pending";
         const { error: refundError } = await supabaseAdmin.from("refunds").upsert(
           {
             stripe_refund_id: refund.id, order_id: payment.order_id, payment_id: payment.id,
-            amount_cents: refund.amount, status: refund.status ?? "pending",
-            reason: refund.reason ?? null, raw: refund,
+            amount_cents: refund.amount, status: nextRefundStatus,
+            reason: priorRefund?.reason ?? refund.reason ?? null,
+            initiated_by: priorRefund?.initiated_by ?? null,
+            raw: refund,
           },
           { onConflict: "stripe_refund_id" },
         );
