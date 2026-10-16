@@ -111,7 +111,7 @@ export const adminRefundOrder = createServerFn({ method: "POST" })
       status: refund.status,
       reason: data.reason,
       initiated_by: context.userId,
-      raw: refund,
+      raw: JSON.parse(JSON.stringify(refund)),
     }, { onConflict: "stripe_refund_id" });
     if (persistError) {
       console.error(JSON.stringify({
