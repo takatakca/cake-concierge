@@ -34,6 +34,12 @@ For Google sign-in, enable the **Google OAuth provider** on the intended Supabas
 
 On the final server, verify Supabase Auth site/callback origins, webhook endpoints and RLS/migrations. Rotate any credential previously committed into `.env` history.
 
+## Uber Direct dispatch gate and reconciliation
+
+- Source now reserves a unique delivery row **before** the Uber `/deliveries` API call; a duplicate reservation returns the existing local record. When Uber returns an error/timeout, do **not** retry blindly. An unknown external outcome must be checked in the authorized Uber dashboard first.
+- Before `ENABLE_UBER_DIRECT=true`, validate the required current quote ID, quote expiration, pickup/dropoff address formats, fees in CAD, callback signature, actual returned delivery ID and provider statuses in an isolated test integration. Current provider payload and courier economics are **not certified**.
+- Test concurrent vendor dispatch and intermittent provider/DB failures, including that an ambiguous response leaves a retriable-by-operator audit rather than generating a second paid courier. Never delete real-provider delivery reservations merely to force a retry.
+
 ## Full Stripe refund checklist — REQUIRED before enabling live
 
 - Refund action is currently admin-only (staff/support cannot initiate). Test from the INNTIME admin order-detail screen with a captured **Stripe test** charge and matching Supabase `payments` row.

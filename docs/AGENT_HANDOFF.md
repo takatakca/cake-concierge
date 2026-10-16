@@ -5,6 +5,17 @@
 **Default / release branch:** `main`
 **Last updated:** 2026-10-16
 
+## 2026-10-16 — Courier reservation safety (additional work)
+
+**Completed:** `src/lib/delivery.functions.ts` reserves the unique delivery database row prior to Uber HTTP dispatch and updates the reservation only after Uber returns a usable delivery ID. A duplicate/concurrent request finds that reservation rather than issuing another Uber request. An ambiguous provider timeout/failure retains an audit row and requires manual reconciliation. The admin retry path refuses any real-provider record, and test retries require an eligible order. **Last source SHA:** `e2171c15cd696129547b2817c110d5872ea0c219`. No real provider call executed.
+
+**Validation gap:** The private repository's GitHub-hosted runners still fail before steps begin. Neither the refund code nor the courier reservation code has passed `bun test`, a new build/typecheck, Supabase RLS tests or Uber API tests since the changes. Real quote expiration, returned fare and webhooks require provider-side validation. Existing site/DNS unchanged.
+
+**Exact next step:** Restore CI runner access (check repository/owner Actions billing and runners), run the full pipeline, use an authorized isolated INNTIME Supabase+Stripe environment for refund E2E, and test Uber quote->reservation->delivery->callback plus retry/timeout reconciliation **before** enabling any live flag.
+
+---
+
+
 ## 2026-10-16 — Stripe refund workflow implementation
 
 **Completed code work:** Added admin-only full-refund server action, Stripe API call with one stable per-order idempotency key, provider amount/ownership assertions, Supabase `refunds` audit and operator note, guarded refund form on the administrative order page, links in admin refunds listing, Stripe webhook full-refund reconciliation, and protections stopping vendor fulfillment / courier dispatch after any refund. Added `tests/refund-policy.test.ts` (4 new Bun test cases) and `INNTIME_ENABLE_LIVE_REFUNDS=false` in `.env.example`.

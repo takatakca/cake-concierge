@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-10-16 | ChatGPT GPT-6 | main | done (code pushed; no CI runner) | Reserve Uber Direct delivery row before external courier creation to prevent duplicate paid dispatches; require manual reconciliation for ambiguous API failures; reject blind real-courier retries | latest delivery code e2171c15cd696129547b2817c110d5872ea0c219; verify CI, test isolated Uber sandbox/portal before enabling ENABLE_UBER_DIRECT
+
 - 2026-10-16 | ChatGPT GPT-6 | main | done (source pushed; CI/E2E blocked) | Admin-only full Stripe refund function with test-first/live activation gate, deterministic idempotency, audited persistence, admin UI, webhook reconciliation, four Bun policy tests and courier-prevention guard | source through 4d8883f1f679db6a8afe9edab9dd38e300a6b957; restore GitHub runner, validate DB and Stripe test refund, then verify release; DO NOT enable live refunds before E2E
 
 - 2026-10-16 | ChatGPT GPT-6 | main | done (pushed; CI blocked before runner) | Forbid fake manual status for live Uber courier; restore RLS-verified bakery staff operator membership; CAS order state changes; block cancellations of paid orders without refund; vendor UI hides unsafe controls; add regression tests | code through fcf730671690455bd434327bc80048a69a658ac2; current Actions 38852951996 has runner_id=0/zero steps; next: restore runner and test then implement authorized refund flow on INNTIME test Stripe/Supabase

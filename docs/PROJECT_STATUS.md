@@ -49,6 +49,14 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 - Added four Bun policy regression cases in `tests/refund-policy.test.ts`.
 - **Not yet production-ready:** GitHub Actions still has zero runner / zero steps; new tests not executed there, no INNTIME-specific Supabase project or Stripe test credentials confirmed, and no refund transaction executed. Partial refunds, out-of-order refund updates across concurrent workers, courier-in-flight cases, and manual reversal require further integration work.
 
+## Courier dispatch reliability update (2026-10-16)
+
+- `runCreateDelivery` now claims the existing `deliveries(order_id)` unique index **before** making an Uber Direct HTTP request. Concurrent vendor tabs no longer independently send the first provider request when racing for the same order.
+- API timeouts/uncertain responses keep a local reservation flagged for **manual reconciliation**, rather than automatically rebooking a potentially billable courier.
+- After a valid Uber `id`, the reserved delivery is updated and the order moves `ready_for_pickup -> courier_requested` using compare-and-set. Database save/transition failures signal reconciliation instead of pretending dispatch succeeded.
+- `adminRetryDelivery` refuses unreviewed real Uber retries; test-mode retries require a terminal test delivery and an order still ready for pickup. Provider integration and real-world courier dispatch have **not been tested**.
+- Existing Uber request payload, fresh quote validity, rates, courier notifications, cancellation/reconciliation and the provider webhook remain to be validated before any live dispatch flag is enabled.
+
 ## Not verified / not finished
 
 - New GitHub application is not verified as serving https://inntime.ca.

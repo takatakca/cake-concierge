@@ -1,5 +1,12 @@
 # INNTIME.CA — Decision log
 
+## 2026-10-16 — Never blindly duplicate a courier booking
+
+- Supabase `deliveries(order_id)` has a unique index. Reserve the row **before** external Uber API creation; two simultaneous vendor clicks may create only one reservation.
+- If the Uber API call fails or times out, do not automatically retry with a fresh request; a courier may already be booked. Retain a failed/ambiguous local reservation for human reconciliation with the provider.
+- The admin retry action must never delete an uncertain/failed **real Uber** reservation. Restrict automatic retry to explicit terminal `provider=test`, `is_test=true` records and only an order that is still eligible.
+- This is a source safety improvement, not confirmation of Uber provider compatibility, tariff, notification or delivery tracking.
+
 ## 2026-10-16 — Admin-only full Stripe refunds (test-first)
 
 - Start with full refunds only on captured/paid orders in `paid`, `vendor_pending` or `preparing`; refuse any existing delivery, previous refund, or inconsistent payment/amount/currency.
