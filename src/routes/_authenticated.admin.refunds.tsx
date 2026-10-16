@@ -35,8 +35,9 @@ function RefundsPage() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-12">
       <h1 className="font-display text-3xl">Remboursements</h1>
       <p className="text-sm text-muted-foreground">
-        Les remboursements sont synchronisés automatiquement via les webhooks Stripe. Le déclenchement
-        manuel sera ajouté avec l'activation des clés Stripe live.
+        Les remboursements sont synchronisés via les webhooks Stripe. Un administrateur peut
+        demander un remboursement intégral depuis la fiche d'une commande admissible, avant
+        la remise au coursier. Les remboursements réels exigent une activation distincte sur le serveur.
       </p>
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <table className="w-full text-sm">
@@ -55,7 +56,11 @@ function RefundsPage() {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-2 text-xs">{new Date(r.created_at).toLocaleString("fr-CA")}</td>
-                <td className="px-4 py-2 font-mono text-xs">{r.order_id.slice(0, 8)}</td>
+                <td className="px-4 py-2 font-mono text-xs">
+                  <a className="underline hover:text-primary" href={`/admin/orders/${r.order_id}`}>
+                    {r.order_id.slice(0, 8)}
+                  </a>
+                </td>
                 <td className="px-4 py-2 font-mono text-xs">{r.stripe_refund_id?.slice(0, 18) ?? "—"}</td>
                 <td className="px-4 py-2 text-right">{(r.amount_cents / 100).toFixed(2)} $</td>
                 <td className="px-4 py-2 text-xs">{r.reason ?? "—"}</td>
