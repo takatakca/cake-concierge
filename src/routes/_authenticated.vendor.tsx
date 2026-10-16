@@ -39,14 +39,14 @@ const ACTION_LABEL: Record<ActionKey, string> = {
 };
 
 /** Client-side mirror of the server rules — the server remains the source of truth. */
-function availableActions(order: Order, deliveryStatus: string | undefined): ActionKey[] {
+function availableActions(order: Order, deliveryStatus: string | undefined, manualDeliveryAllowed: boolean): ActionKey[] {
   const s = order.status;
   const actions: ActionKey[] = [];
   if (["vendor_pending", "paid"].includes(s)) actions.push("accept", "reject");
   if (s === "preparing") actions.push("preparing", "ready", "reject");
   if (s === "vendor_pending") actions.push("preparing");
   const finished = ["delivered", "cancelled"].includes(deliveryStatus ?? "");
-  if (deliveryStatus && !finished) {
+  if (manualDeliveryAllowed && deliveryStatus && !finished) {
     if (["delivery_pending", "quote_received", "courier_requested"].includes(deliveryStatus)) actions.push("courier_requested");
     if (["courier_requested", "courier_assigned", "courier_arriving"].includes(deliveryStatus)) actions.push("courier_assigned", "picked_up");
     if (["picked_up", "in_transit"].includes(deliveryStatus)) actions.push("delivered");
@@ -62,6 +62,7 @@ function VendorPage() {
   const [bakeries, setBakeries] = useState<Bakery[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [deliveries, setDeliveries] = useState<Record<string, string>>({});
+  const [manualDeliveries, setManualDeliveries] = useState<Record<string, boolean>>({});
   const [activeBakery, setActiveBakery] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +98,7 @@ function VendorPage() {
       const res = await listOrders({ data: { bakery_id: activeBakery } });
       setOrders(res.orders as Order[]);
       setDeliveries(res.deliveries as Record<string, string>);
+      setManualDeliveries(res.manual_delivery as Record<string, boolean>);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -170,7 +172,7 @@ function VendorPage() {
             <div className="mt-4 space-y-3">
               {orders.map((o) => {
                 const dStatus = deliveries[o.id];
-                const actions = availableActions(o, dStatus);
+                const actions = availableActions(o, dStatus, manualDeliveries[o.id] === true);
                 return (
                   <div key={o.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -184,6 +186,9 @@ function VendorPage() {
                         <p className="font-semibold">{(o.total_cents / 100).toFixed(2)} CAD</p>
                         <p className="mt-1 text-xs text-muted-foreground">{orderStatusLabel(o.status)}</p>
                         <p className="text-xs text-muted-foreground">Livraison : {deliveryStatusLabel(dStatus)}</p>
+                        {dStatus && manualDeliveries[o.id] !== true && (
+                          <p className="text-xs text-muted-foreground">Statut mis à jour par le transporteur.</p>
+                        )}
                         {!o.paid_at && <p className="mt-1 text-xs text-destructive">Paiement non confirmé</p>}
                       </div>
                     </div>
