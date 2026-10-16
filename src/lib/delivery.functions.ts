@@ -394,6 +394,11 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
       .single();
     if (readErr || !current) throw new Error("Commande introuvable");
     await assertBakeryOperator(context as never, current.bakery_id);
+    // Merchant fulfillment cannot run on a client-side "success" screen:
+    // the signed Stripe webhook must have persisted the paid_at timestamp.
+    if (data.action !== "reject" && !current.paid_at) {
+      throw new Error("Paiement non confirmé par Stripe : préparation et livraison indisponibles.");
+    }
 
     /* ---- Courier-lifecycle actions ---- */
     if (data.action in VENDOR_DELIVERY_ACTIONS) {
@@ -431,7 +436,9 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
     // A vendor rejection must NEVER cancel a captured Stripe payment while
     // leaving the customer charged. An authorized refund workflow is required
     // before paid orders may be cancelled (not yet production-verified).
-    if (data.action === "reject" && current.paid_at) {
+    if (data.action === "reject" && (current.paid_at ||
+        ["paid", "vendor_pending", "preparing", "ready_for_pickup",
+          "courier_requested", "courier_assigned", "picked_up", "delivered"].includes(current.status))) {
       throw new Error("Commande payée : annulation et remboursement à traiter par le soutien.");
     }
 
