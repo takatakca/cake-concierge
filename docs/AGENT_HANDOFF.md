@@ -1,5 +1,23 @@
 # INNTIME.CA — Agent handoff
 
+## 2026-12-05 — Pull-request verification restored
+
+**Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.
+
+The fresh initial run exposed an empty-artifact warning because `.output/` is hidden. The workflow now includes hidden files only under the existing `dist/` and `.output/` build paths and treats missing output as an error. The generated local bundle contained 214 files and no dotenv files or nested dotfiles; no application source or credentials were added to the artifact scope.
+
+**Latest workflow/source commit:** `4021d00c62ee39e5bf90f37f3e5c93fce6833837`, PR [#3](https://github.com/takatakca/cake-concierge/pull/3), branch `codex/inntime-pr-build-checks-20261205`; baseline main `271718868381649cc23f22c473ee27bff309e317`. This documentation update follows the workflow commit. Historical sessions below retain their original observations; their runner diagnosis is not a current result.
+
+**Completed:** Added `pull_request` verification for main, isolated concurrency by ref, and restricted the existing Cloudflare deploy job to an explicitly configured main push or main manual dispatch. PRs and manual runs on other branches cannot deploy. The app, lockfiles, provider flags, secrets and target settings are unchanged.
+
+**Evidence actually executed, 2026-12-05 06:30 UTC:** Reconstructed the full isolated checkout and verified all 246 Git blobs by SHA and length. Bun 1.3.14 locked install, all 33 tests across seven security suites, Vite/Cloudflare build and strict TypeScript check after route generation all passed locally. Generated route-tree changes were excluded from the commit. Workflow shape and the deploy gate were checked across 18 event/ref/target combinations. Exact hosted CI receipts are attached to PR #3; inspect its latest head before merging. The old run `38953586331` cannot be rerun because it is over one month old, so its 403 is not evidence of a present runner quota failure.
+
+**Deployment evidence:** No publication, DNS change, database migration, Stripe/Uber call or live activation occurred in this repair. Local compilation does not certify the existing INNTIME storefront or a production source SHA.
+
+**Known blockers and exact next action:** Confirm green hosted checks for the final PR #3 head, merge after coordination, and verify main. Then use only an approved INNTIME database and Stripe/Uber test environment for the outstanding migration, tenant/RLS, payment/refund/webhook and courier acceptance. Catalog/service parity, notifications, host/backup/rollback and actual HTTPS release-SHA evidence still gate production.
+
+---
+
 **Last updated:** 2026-10-15
 **Repository:** https://github.com/takatakca/cake-concierge
 **Default / release branch:** `main`

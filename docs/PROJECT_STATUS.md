@@ -1,5 +1,15 @@
 # INNTIME.CA — Project status
 
+## Current verification — 2026-12-05
+
+**Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.
+
+The fresh initial run exposed an empty-artifact warning because `.output/` is hidden. The workflow now includes hidden files only under the existing `dist/` and `.output/` build paths and treats missing output as an error. The generated local bundle contained 214 files and no dotenv files or nested dotfiles; no application source or credentials were added to the artifact scope.
+
+PR [#3](https://github.com/takatakca/cake-concierge/pull/3), workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`, adds pre-merge verification with deployment explicitly excluded for PRs. The complete checkout now passes the locked Bun install, 33/33 security tests, Vite/Cloudflare build and strict TypeScript checking locally. The October runner failures below are historical; a rerun of the October 16 job was refused solely because the run is older than one month. Current hosted evidence belongs to the exact PR head, not that old attempt.
+
+The application and lockfiles are unchanged. The refund, courier and payment guards now have current local source validation, while database/RLS and actual Stripe/Uber end-to-end behavior remain unverified. No new production deployment or commercial activation is asserted. The release remains **development / integration** until the approved environment, business parity and actual release proof are complete.
+
 Updated 2026-10-15. Authoritative code: `takatakca/cake-concierge`, default branch `main`.
 Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits before proceeding.
 

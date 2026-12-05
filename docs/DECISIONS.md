@@ -1,5 +1,17 @@
 # INNTIME.CA — Decision log
 
+## 2026-12-05 — Verify changes before main without publishing PRs
+
+**Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.
+
+The fresh initial run exposed an empty-artifact warning because `.output/` is hidden. The workflow now includes hidden files only under the existing `dist/` and `.output/` build paths and treats missing output as an error. The generated local bundle contained 214 files and no dotenv files or nested dotfiles; no application source or credentials were added to the artifact scope.
+
+- Run the existing locked install, security regression tests, build and strict TypeScript verification on pull requests targeting main.
+- Scope concurrency by ref so a PR cannot replace a queued main verification. Preserve `cancel-in-progress: false`.
+- The Cloudflare deployment job explicitly allows only main-branch push/manual events with the existing configured target. PRs and manual runs from other branches cannot publish.
+- Keep application code, lockfiles, provider flags and target configuration unchanged. CI evidence and production/commerce acceptance remain separate.
+- Use the current PR run for hosted-runner diagnosis. GitHub's refusal to rerun an October job older than one month does not prove a present billing or runner failure.
+
 ## 2026-10-16 — Never blindly duplicate a courier booking
 
 - Supabase `deliveries(order_id)` has a unique index. Reserve the row **before** external Uber API creation; two simultaneous vendor clicks may create only one reservation.
