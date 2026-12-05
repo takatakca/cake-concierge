@@ -1,5 +1,15 @@
 # INNTIME.CA — Decision log
 
+## 2026-12-05 — Verify changes before main without publishing PRs
+
+**Hosted verification:** [run 47489343343](https://github.com/takatakca/cake-concierge/actions/runs/47489343343) completed successfully at 2026-12-05 06:32 UTC on workflow source `7ab5f3e51b0a30279e22a0299b9994f042842458`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. Verify the subsequent documentation head's checks before merge.
+
+- Run the existing locked install, security regression tests, build and strict TypeScript verification on pull requests targeting main.
+- Scope concurrency by ref so a PR cannot replace a queued main verification. Preserve `cancel-in-progress: false`.
+- The Cloudflare deployment job explicitly allows only main-branch push/manual events with the existing configured target. PRs and manual runs from other branches cannot publish.
+- Keep application code, lockfiles, provider flags and target configuration unchanged. CI evidence and production/commerce acceptance remain separate.
+- Use the current PR run for hosted-runner diagnosis. GitHub's refusal to rerun an October job older than one month does not prove a present billing or runner failure.
+
 ## 2026-10-16 — Never blindly duplicate a courier booking
 
 - Supabase `deliveries(order_id)` has a unique index. Reserve the row **before** external Uber API creation; two simultaneous vendor clicks may create only one reservation.

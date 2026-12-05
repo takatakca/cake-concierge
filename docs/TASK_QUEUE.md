@@ -1,5 +1,15 @@
 # INNTIME.CA — Task queue (priority order)
 
+## Current verification task — 2026-12-05
+
+**Hosted verification:** [run 47489343343](https://github.com/takatakca/cake-concierge/actions/runs/47489343343) completed successfully at 2026-12-05 06:32 UTC on workflow source `7ab5f3e51b0a30279e22a0299b9994f042842458`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. Verify the subsequent documentation head's checks before merge.
+
+- **PR #3, source `7ab5f3e51b0a30279e22a0299b9994f042842458`:** locked install, 33 security tests, build and strict typecheck pass locally; confirm exact hosted PR checks, coordinate merge, then verify main. PRs can never run the Cloudflare deployment job. This supersedes the historical assumption below that no current verification can run.
+- **Still required:** validate the atomic webhook migration and tenant/RLS checks in the approved INNTIME database; exercise Stripe test payment/retry/refund and Uber sandbox dispatch/reconciliation; resolve legacy catalog/service parity, notifications and approved hosting/backup/rollback.
+- **Production acceptance:** publish only to the configured approved target and verify the HTTPS health fingerprint plus the actual order flow. This repair has changed no live configuration or source on the public store.
+
+Historical implementation queue follows; references to blocked CI describe the October evidence, not a new December runner diagnosis.
+
 Update this list after every significant change. Mark a task complete only with an artifact/commit or evidence.
 
 | Priority | State | Task | Acceptance evidence |

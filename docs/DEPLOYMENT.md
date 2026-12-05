@@ -1,5 +1,13 @@
 # INNTIME.CA — Deployment runbook
 
+## Pull-request release boundary — 2026-12-05
+
+**Hosted verification:** [run 47489343343](https://github.com/takatakca/cake-concierge/actions/runs/47489343343) completed successfully at 2026-12-05 06:32 UTC on workflow source `7ab5f3e51b0a30279e22a0299b9994f042842458`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. Verify the subsequent documentation head's checks before merge.
+
+PR [#3](https://github.com/takatakca/cake-concierge/pull/3), workflow commit `7ab5f3e51b0a30279e22a0299b9994f042842458`, runs the existing build/tests/typecheck on pull requests to main. Each ref has its own concurrency group. Cloudflare publication requires all three conditions: event is `push` or `workflow_dispatch`, ref is `refs/heads/main`, and `INNTIME_DEPLOY_TARGET=cloudflare`. A PR or manual run on another branch is verification-only, even when the target variable is configured.
+
+The existing production environment, credentials, approved HTTPS health URL and exact release-SHA verification remain mandatory. No target/provider flag or secret was changed. Current local validation passed locked install, 33 tests, the existing Cloudflare build and strict typecheck; the source repair does not constitute a deployment. Historical October runner notes below must be read with the current PR's hosted CI evidence.
+
 ## Current evidence
 
 GitHub repo: https://github.com/takatakca/cake-concierge, branch `main`.

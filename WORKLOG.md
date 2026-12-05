@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-12-05 | Taktak business (Codex) @ Work | codex/inntime-pr-build-checks-20261205 → PR pending | active | Enable pull-request build verification while explicitly restricting Cloudflare deployment to configured push/manual events; obtain current tests/build/typecheck evidence | verify isolated full checkout, then PR CI and coordinated review; no target or live-provider activation
+- 2026-12-05 | Taktak business (Codex) @ Work | codex/inntime-pr-build-checks-20261205 → PR #3 | PR #3; local and source CI verified | Enable PR build checks, isolate concurrency by ref and restrict Cloudflare deployment to configured main push/manual events; locked install,33tests,build,typecheck pass; CI 47489343343 green with deploy skipped; workflow source 7ab5f3e51b0a30279e22a0299b9994f042842458 | confirm exact PR/main CI and coordinate merge; production DB/providers/host/commerce acceptance remain separate
 
 - 2026-10-16 | ChatGPT GPT-6 | main | done (code pushed; no CI runner) | Reserve Uber Direct delivery row before external courier creation to prevent duplicate paid dispatches; require manual reconciliation for ambiguous API failures; reject blind real-courier retries | latest delivery code e2171c15cd696129547b2817c110d5872ea0c219; verify CI, test isolated Uber sandbox/portal before enabling ENABLE_UBER_DIRECT
 
