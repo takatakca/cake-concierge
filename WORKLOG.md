@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-12-05 | Taktak business (Codex) @ Work | codex/inntime-pr-build-checks-20261205 → PR pending | active | Enable pull-request build verification while explicitly restricting Cloudflare deployment to configured push/manual events; obtain current tests/build/typecheck evidence | verify isolated full checkout, then PR CI and coordinated review; no target or live-provider activation
+
 - 2026-10-16 | ChatGPT GPT-6 | main | done (code pushed; no CI runner) | Reserve Uber Direct delivery row before external courier creation to prevent duplicate paid dispatches; require manual reconciliation for ambiguous API failures; reject blind real-courier retries | latest delivery code e2171c15cd696129547b2817c110d5872ea0c219; verify CI, test isolated Uber sandbox/portal before enabling ENABLE_UBER_DIRECT
 
 - 2026-10-16 | ChatGPT GPT-6 | main | done (source pushed; CI/E2E blocked) | Admin-only full Stripe refund function with test-first/live activation gate, deterministic idempotency, audited persistence, admin UI, webhook reconciliation, four Bun policy tests and courier-prevention guard | source through 4d8883f1f679db6a8afe9edab9dd38e300a6b957; restore GitHub runner, validate DB and Stripe test refund, then verify release; DO NOT enable live refunds before E2E
