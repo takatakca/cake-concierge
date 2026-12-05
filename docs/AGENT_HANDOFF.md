@@ -2,9 +2,11 @@
 
 ## 2026-12-05 — Pull-request verification restored
 
-**Hosted verification:** [run 47489343343](https://github.com/takatakca/cake-concierge/actions/runs/47489343343) completed successfully at 2026-12-05 06:32 UTC on workflow source `7ab5f3e51b0a30279e22a0299b9994f042842458`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. Verify the subsequent documentation head's checks before merge.
+**Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.
 
-**Latest workflow/source commit:** `7ab5f3e51b0a30279e22a0299b9994f042842458`, PR [#3](https://github.com/takatakca/cake-concierge/pull/3), branch `codex/inntime-pr-build-checks-20261205`; baseline main `271718868381649cc23f22c473ee27bff309e317`. This documentation update follows the workflow commit. Historical sessions below retain their original observations; their runner diagnosis is not a current result.
+The fresh initial run exposed an empty-artifact warning because `.output/` is hidden. The workflow now includes hidden files only under the existing `dist/` and `.output/` build paths and treats missing output as an error. The generated local bundle contained 214 files and no dotenv files or nested dotfiles; no application source or credentials were added to the artifact scope.
+
+**Latest workflow/source commit:** `4021d00c62ee39e5bf90f37f3e5c93fce6833837`, PR [#3](https://github.com/takatakca/cake-concierge/pull/3), branch `codex/inntime-pr-build-checks-20261205`; baseline main `271718868381649cc23f22c473ee27bff309e317`. This documentation update follows the workflow commit. Historical sessions below retain their original observations; their runner diagnosis is not a current result.
 
 **Completed:** Added `pull_request` verification for main, isolated concurrency by ref, and restricted the existing Cloudflare deploy job to an explicitly configured main push or main manual dispatch. PRs and manual runs on other branches cannot deploy. The app, lockfiles, provider flags, secrets and target settings are unchanged.
 
