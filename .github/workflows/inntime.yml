@@ -46,7 +46,8 @@ jobs:
           path: |
             dist/
             .output/
-          if-no-files-found: warn
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 7
 
   deploy-cloudflare:
