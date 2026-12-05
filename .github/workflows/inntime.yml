@@ -3,13 +3,15 @@ name: INNTIME build and conditional deploy
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: inntime-main
+  group: inntime-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +52,7 @@ jobs:
   deploy-cloudflare:
     name: Deploy Cloudflare (only when explicitly enabled)
     needs: build
-    if: ${{ vars.INNTIME_DEPLOY_TARGET == 'cloudflare' }}
+    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.INNTIME_DEPLOY_TARGET == 'cloudflare' }}
     runs-on: ubuntu-latest
     environment: production
     steps:
