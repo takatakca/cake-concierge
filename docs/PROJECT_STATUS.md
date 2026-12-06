@@ -1,5 +1,9 @@
 # INNTIME.CA — Project status
 
+## 2026-12-05 — Release candidate and public domain
+
+[PR #4](https://github.com/takatakca/cake-concierge/pull/4) adds transactional pricing persistence, bakery staff order visibility, DB tests and built Worker smoke checks. The legacy WooCommerce storefront accepted a Strawberry Shortcake into a guest cart. Its release-fingerprint URL returned 404. Production checkout, payment and courier acceptance for this application remain open in [issue #5](https://github.com/takatakca/cake-concierge/issues/5).
+
 ## Current verification — 2026-12-05
 
 **Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.

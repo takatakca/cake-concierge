@@ -39,6 +39,8 @@ jobs:
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
       - name: TypeScript typecheck
         run: bunx tsc --noEmit
+      - name: Verify the built Worker and customer pages
+        run: bash scripts/verify-built-worker.sh "$GITHUB_SHA"
       - name: Upload build assets
         uses: actions/upload-artifact@v4
         with:
@@ -50,9 +52,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  database:
+    name: Database migrations, webhook leases and tenant isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - name: Start isolated Supabase database and apply migrations
+        run: supabase db start
+      - name: Check webhook leases, order visibility and atomic checkout
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customer_order_visibility.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/checkout_order.sql
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "54322"
+          PGUSER: postgres
+          PGDATABASE: postgres
+          PGPASSWORD: postgres
+
   deploy-cloudflare:
     name: Deploy Cloudflare (only when explicitly enabled)
-    needs: build
+    needs: [build, database]
     if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.INNTIME_DEPLOY_TARGET == 'cloudflare' }}
     runs-on: ubuntu-latest
     environment: production
@@ -73,6 +98,8 @@ jobs:
           SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
+      - name: Verify the production bundle before publication
+        run: bash scripts/verify-built-worker.sh "$GITHUB_SHA"
       - name: Require deployment verification target
         env:
           HEALTH_URL: ${{ vars.INNTIME_DEPLOY_HEALTH_URL }}
@@ -82,7 +109,7 @@ jobs:
             exit 1
           fi
       - name: Deploy Worker
-        run: bunx wrangler@4 deploy
+        run: bunx --no-install wrangler deploy --config .output/server/wrangler.json --name inntime-ca
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.INNTIME_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.INNTIME_CLOUDFLARE_API_TOKEN }}

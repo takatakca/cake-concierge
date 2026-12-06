@@ -1,5 +1,9 @@
 # INNTIME.CA — Task queue (priority order)
 
+## 2026-12-05 — Active release work
+
+Use [PR #4](https://github.com/takatakca/cake-concierge/pull/4) for application, migrations, tenant-read isolation and generated Worker verification. Use [issue #5](https://github.com/takatakca/cake-concierge/issues/5) for the destination, existing-store backup and business policy decisions, catalog reconciliation, provider tests and public order proof. PR #3 is merged.
+
 ## Current verification task — 2026-12-05
 
 **Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.

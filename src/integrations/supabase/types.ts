@@ -1210,6 +1210,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_checkout_order: {
+        Args: { p_order: Json; p_items: Json }
+        Returns: { id: string; status: Database["public"]["Enums"]["order_status"]; tracking_token: string }[]
+      }
       claim_stripe_webhook_event: {
         Args: {
           p_event_id: string

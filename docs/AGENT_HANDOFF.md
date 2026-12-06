@@ -1,5 +1,13 @@
 # INNTIME.CA — Agent handoff
 
+## 2026-12-05 — Checkout, database and public storefront
+
+Latest application source `e9d55aba9c4e52119b06251d879c06c3c9cc9d63`, [PR #4](https://github.com/takatakca/cake-concierge/pull/4). The checkout server sends its calculated prices and line modifiers to one service-role database transaction. Quote consumption, order, items and modifiers roll back together on failure. The vendor write retains its authorization check and status predicate. Assigned staff can read orders from their bakery. Apply the paired migrations and application together on the selected environment. An old application still writing through customer credentials cannot use the tightened grants.
+
+[Database run 47589116739](https://github.com/takatakca/cake-concierge/actions/runs/47589116739) applied the original 19 migrations and executed the service-role webhook regression. [Worker job 145892235665](https://github.com/takatakca/cake-concierge/actions/runs/47589489746/job/145892235665) verified the generated release SHA, catalog and guest cart in a local Worker. [Application-source CI](https://github.com/takatakca/cake-concierge/pull/4/checks) covers the additional checkout and staff migrations, two bakery tenants and transactional rollback. Final PR and main CI receipts are recorded in the PR conversation.
+
+Production evidence from the existing WooCommerce shop: homepage and product returned HTTP 200, the Strawberry Shortcake variation 1246 (fraise, oreo, chandelle) was available for CAD 36, and the guest cart contained the product after adding one. No order submitted. The application fingerprint at `/api/public/health` returned HTTP 404. The configured Supabase project denied management access. Next: obtain the hosting application, intended database access and WooCommerce restore point in [release issue #5](https://github.com/takatakca/cake-concierge/issues/5), validate provider transactions and merchant reconciliation, then verify the published SHA and end-to-end order. — Taktak (Codex)
+
 ## 2026-12-05 — Pull-request verification restored
 
 **Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.
