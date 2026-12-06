@@ -231,9 +231,9 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       unit_price_cents: number;
       quantity: number;
       message: string | null;
+      modifiers: ModifierRow[];
     };
     type ModifierRow = {
-      lineIndex: number;
       modifier_id: string;
       label_snapshot: string;
       unit_price_cents: number;
@@ -241,14 +241,13 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     };
 
     const itemRows: ItemRow[] = [];
-    const modifierRows: ModifierRow[] = [];
     let subtotal = 0;
 
     // Import server-trusted modifier prices (single source of truth, cents).
     const { modifiers: MODIFIER_CATALOG } = await import("@/data/modifiers");
     const modifierCatalog = new Map(MODIFIER_CATALOG.map((m) => [m.id, m]));
 
-    for (const [lineIndex, line] of data.items.entries()) {
+    for (const line of data.items) {
       const product = products?.find((p) => p.id === line.product_id);
       if (!product || !product.active) throw new Error(`Product unavailable: ${line.product_id}`);
       if (product.bakery_id !== data.bakery_id) throw new Error("Cart contains items from another bakery");
@@ -264,12 +263,12 @@ export const prepareCheckout = createServerFn({ method: "POST" })
 
       // Server-recomputed modifier subtotal — client price is ignored.
       let modCents = 0;
+      const modifiers: ModifierRow[] = [];
       for (const m of line.modifiers ?? []) {
         const modifier = modifierCatalog.get(m.id);
         if (!modifier) throw new Error(`Unknown modifier: ${m.id}`);
         modCents += modifier.priceCents * m.qty;
-        modifierRows.push({
-          lineIndex,
+        modifiers.push({
           modifier_id: modifier.id,
           label_snapshot: modifier.label,
           unit_price_cents: modifier.priceCents,
@@ -286,6 +285,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         unit_price_cents: unit + modCents,
         quantity: line.quantity,
         message: line.message ?? null,
+        modifiers,
       });
     }
 
@@ -339,75 +339,26 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     const total_cents = subtotal + delivery_fee_cents + service_fee_cents + tax_cents + tip_cents;
     slog("checkout.priced", { user_id: userId, bakery_id: data.bakery_id, subtotal, tax_cents, total_cents, region: pricing.taxRegion, provider: pricing.deliveryProvider, quote_id });
 
-    // Insert order
-    const { data: order, error: oErr } = await supabase
-      .from("orders")
-      .insert({
-        user_id: userId,
-        bakery_id: data.bakery_id,
-        status: "pending_payment",
-        subtotal_cents: subtotal,
-        delivery_fee_cents,
-        service_fee_cents,
-        tax_cents,
-        tip_cents,
-        total_cents,
-        currency: "CAD",
-        customer_name: data.customer_name,
-        customer_phone: data.customer_phone,
-        delivery_address: data.delivery_address,
-        delivery_notes: data.delivery_notes ?? null,
-        scheduled_for: data.scheduled_for ?? null,
-        idempotency_key: data.idempotency_key,
-        delivery_quote_id: quote_id,
+    // Persist the server-priced basket and consume its quote in one transaction.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order, error: orderError } = await supabaseAdmin
+      .rpc("create_checkout_order", {
+        p_order: {
+          user_id: userId, bakery_id: data.bakery_id, subtotal_cents: subtotal,
+          delivery_fee_cents, service_fee_cents, tax_cents, tip_cents, total_cents,
+          customer_name: data.customer_name, customer_phone: data.customer_phone,
+          delivery_address: data.delivery_address, delivery_notes: data.delivery_notes ?? null,
+          scheduled_for: data.scheduled_for ?? null, idempotency_key: data.idempotency_key,
+          delivery_quote_id: quote_id,
+        },
+        p_items: itemRows,
       })
-      .select()
       .single();
-    if (oErr || !order) throw new Error(oErr?.message ?? "Order creation failed");
-
-    if (quote_id) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      // Claim an estimate exactly once even when two browser tabs submit it.
-      // The earlier read was validation, not a concurrency-safe reservation.
-      const { data: claimedQuotes, error: claimError } = await supabaseAdmin
-        .from("delivery_quotes")
-        .update({ order_id: order.id })
-        .eq("id", quote_id)
-        .eq("user_id", userId)
-        .is("order_id", null)
-        .select("id");
-      if (claimError || !claimedQuotes?.length) {
-        const { error: cancelError } = await supabase
-          .from("orders")
-          .update({ status: "cancelled" })
-          .eq("id", order.id)
-          .eq("status", "pending_payment");
-        if (cancelError) slog("quote.claim_cancel_failed", { order_id: order.id, message: cancelError.message });
-        throw new Error("Estimation déjà utilisée. Recalculez les frais de livraison.");
+    if (orderError || !order) {
+      if (orderError?.message === "checkout_quote_unavailable") {
+        throw new Error("Estimation expirée ou déjà utilisée. Recalculez les frais de livraison.");
       }
-    }
-
-
-    const { data: insertedItems, error: itemsErr } = await supabase
-      .from("order_items")
-      .insert(itemRows.map((r) => ({ ...r, order_id: order.id })))
-      .select("id");
-    if (itemsErr) throw new Error(itemsErr.message);
-
-    const orderItemModifierRows: Array<{
-      order_item_id: string;
-      modifier_id: string;
-      label_snapshot: string;
-      unit_price_cents: number;
-      quantity: number;
-    }> = [];
-    for (const modifier of modifierRows) {
-      const order_item_id = insertedItems?.[modifier.lineIndex]?.id;
-      if (order_item_id) orderItemModifierRows.push({ order_item_id, modifier_id: modifier.modifier_id, label_snapshot: modifier.label_snapshot, unit_price_cents: modifier.unit_price_cents, quantity: modifier.quantity });
-    }
-    if (orderItemModifierRows.length) {
-      const { error: modifierErr } = await supabase.from("order_item_modifiers").insert(orderItemModifierRows);
-      if (modifierErr) throw new Error(modifierErr.message);
+      throw new Error("Impossible de créer la commande. Veuillez réessayer.");
     }
 
     // Create Stripe PaymentIntent (test mode if STRIPE_SECRET_KEY is sk_test_...)
@@ -478,10 +429,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     }
     slog("payment_intent.created", { order_id: order.id, intent_id: intent.id, amount: total_cents });
 
-    // These are *server-owned* fields. Client RLS can legitimately reject
-    // modifications even while allowing the original order INSERT. Use the
-    // service role on this verified server path; never silently ignore writes.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Link only the authenticated customer's still-pending order.
     const { data: linkedRows, error: orderLinkError } = await supabaseAdmin
       .from("orders")
       .update({ stripe_payment_intent_id: intent.id })

@@ -63,10 +63,11 @@ jobs:
           version: 2.75.0
       - name: Start isolated Supabase database and apply migrations
         run: supabase db start
-      - name: Check webhook leases and customer and bakery order visibility
+      - name: Check webhook leases, order visibility and atomic checkout
         run: |
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customer_order_visibility.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/checkout_order.sql
         env:
           PGHOST: 127.0.0.1
           PGPORT: "54322"

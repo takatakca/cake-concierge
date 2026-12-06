@@ -528,13 +528,14 @@ export const vendorUpdateOrder = createServerFn({ method: "POST" })
       throw new Error("Commande payée : annulation et remboursement à traiter par le soutien.");
     }
 
-    const { data: updated, error } = await supabase
+    const { data: updated, error } = await supabaseAdmin
       .from("orders")
       .update({
         status: rule.next as never,
         ...(data.action === "reject" ? { cancelled_at: new Date().toISOString() } : {}),
       })
       .eq("id", data.order_id)
+      .eq("bakery_id", current.bakery_id)
       .eq("status", current.status)
       .select("id,status,bakery_id,delivery_address,customer_name,customer_phone,delivery_notes,delivery_quote_id")
       .maybeSingle();
