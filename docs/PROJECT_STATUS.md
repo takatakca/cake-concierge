@@ -1,5 +1,10 @@
 # INNTIME.CA — Project status
 
+## 2026-12-06 — Live source validation readback
+
+- Actions run `47614252612` built source `5fb42f64...`: Bun tests, non-blocking LIVE catalogue audit, Vite build, TypeScript and Worker verification **succeeded** in the build job; isolated Supabase DB job was still running at readback. The newer parity scanner `e1c71c8d...` had not yet completed CI. Do not call this latest head fully green until its own jobs succeed.
+- LIVE domain remains WooCommerce; no authorized external operation or deployment took place. The two-repo domain conflict is unresolved.
+
 ## 2026-12-06 — Current LIVE verification and source work
 
 - Current private repo `takatakca/cake-concierge` main after PR #4 merge, code source through `5fb42f64fd7a6f807a09356bf06b4a2c931b046f` plus this documentation change. Last **confirmed green before this session's edits**: Actions `47590472394` (build/typecheck, Worker smoke verification and isolated Supabase checks). The follow-up Actions run for new source was pending at last inspection; do not claim it green until verified.

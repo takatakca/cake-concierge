@@ -1,5 +1,16 @@
 # INNTIME.CA — Agent handoff
 
+## 2026-12-06 — Final session source/CI readback (latest)
+
+- **Last source SHA:** `e1c71c8d8b930a3bfe682b20b8f63851da1c1e27` — expanded LIVE parity scanner to include every public commerce route/site component. Previous source commits: `e5bbd7586989a617739ed44d6bed4cc8b309890f` (fail-closed real fulfillment), `c243544b05bb837b0bb18daa34c24a74c4a9c62a` (reject production demo catalog seeding), `779065e40d190d5169febca4814fc6767e2deb51` (verified DB catalogue-only AI suggestions), `7634590b4ee6b3623c336c34964869308d134ef3` (fail closed unless explicit development/test runtime), `5fb42f64fd7a6f807a09356bf06b4a2c931b046f` (manual approved-SHA deployment gates). Documentation revisions follow; query latest `main` HEAD.
+- **Validation actually observed:** GitHub Actions `47614252612` at code SHA `5fb42f64...`: **Bun tests, read-only LIVE preview audit, Vite/Worker build, strict TypeScript and built-Worker verification all passed** in the `Build application` job. Its isolated Supabase database job was **still running** when last checked, so full workflow was not yet green. Last fully successful workflow before these changes was `47590472394`. Latest changed scanner SHA `e1c71c8d...` had a pending workflow `47614360064`, not yet green.
+- **No live operations:** no purchases, checkout, transactions, Stripe/Uber calls, email/SMS, domain or DNS changes. Production still serves the old WooCommerce shop. Deployment job skipped/blocked by owner choice, preview catalogue parity and exact release SHA approval.
+- **Google Drive/GitHub conflict proof:** current separate public `takatakca/INNTIME.CA` / PR #2 is for Pizza Inntime and claims the same hostname as this private cake-delivery app. Drive master brand register and coordination notes distinguish the projects, but past entries call the current site empty; today's public website observation overrides that stale claim. See `docs/DOMAIN_CONFLICT.md`.
+- **Exact next action:** inspect current `main` Actions to confirm every build+DB job or fix failures. Complete live product route migration and authorized Supabase setup without synthetic stock. Matt must decide domain ownership and explicitly approve *each* external/paid release operation. Keep `INNTIME_DEPLOY_TARGET` off and never dispatch until host, rollback and owner-approved SHA are verified.
+
+---
+
+
 ## 2026-12-06 — LIVE-only source work and two competing INNTIME projects
 
 **Branch/repo:** `takatakca/cake-concierge` / `main`. PR #4 was already merged before this session; baseline main SHA `b42c7fc01512943d7f5b21e694fcbb16329e23b8` (merge of atomic checkout and migration checks). Last green baseline Actions run `47590472394`: Bun security tests, Vite build, TypeScript check, Worker verification and isolated database checks all passed. Cloudflare deploy skipped. The code edits in this session extend that baseline. **Last source commit prior to this handoff:** `5fb42f64fd7a6f807a09356bf06b4a2c931b046f`. Query GitHub `main` HEAD for this handoff's own SHA.
