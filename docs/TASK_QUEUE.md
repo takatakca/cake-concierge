@@ -1,5 +1,19 @@
 # INNTIME.CA — Task queue (priority order)
 
+## 2026-12-06 — Current blocker-first LIVE release queue
+
+| Priority | State | Required work and acceptance |
+| --- | --- | --- |
+| P0 | **Blocked on Matt's per-item decision** | Resolve `inntime.ca` ownership conflict between cakes/WooCommerce and Pizza Inntime `takatakca/INNTIME.CA`; document the target repository, host, restore point, business terms and explicit approval, without changing DNS |
+| P0 | Code fixed; CI verification pending | LIVE-only guard: synthetic courier quotes/dispatch and demo stock blocked in production; re-run Bun suite, build, TS and isolated SQL on exact new SHA |
+| P0 | Blocking any public cake-concierge cutover | Replace static preview catalog/branches/testimonials on all customer routes with authorized active tenant data, including real product variants, taxes, delivery rules, inventory and page navigation. The deploy-only parity audit will fail until fixed |
+| P0 | Blocked: owner/runtime access | Identify authorized INNTIME Supabase project and public host; verify tenant RLS, Stripe and Uber real integration without executing any externally billable test or notification absent Matt's individual YES |
+| P0 | Waiting for manual authorization | Enable Cloudflare only via workflow_dispatch approved SHA + owner release approval variable + explicit domain choice; enforce production environment reviewer protection and verify public HTTPS release SHA |
+| P1 | Documented, no outbound operations | Confirm operational notifications, refunds, merchant fulfillment and catalog reconciliation against LIVE contracts; no SMS/email/courier transaction without Matt's item-specific authorization |
+
+Older release notes below document historical intermediate states.
+
+
 ## 2026-12-05 — Active release work
 
 Use [PR #4](https://github.com/takatakca/cake-concierge/pull/4) for application, migrations, tenant-read isolation and generated Worker verification. Use [issue #5](https://github.com/takatakca/cake-concierge/issues/5) for the destination, existing-store backup and business policy decisions, catalog reconciliation, provider tests and public order proof. PR #3 is merged.

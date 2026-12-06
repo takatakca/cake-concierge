@@ -1,5 +1,26 @@
 # INNTIME.CA — Agent handoff
 
+## 2026-12-06 — LIVE-only source work and two competing INNTIME projects
+
+**Branch/repo:** `takatakca/cake-concierge` / `main`. PR #4 was already merged before this session; baseline main SHA `b42c7fc01512943d7f5b21e694fcbb16329e23b8` (merge of atomic checkout and migration checks). Last green baseline Actions run `47590472394`: Bun security tests, Vite build, TypeScript check, Worker verification and isolated database checks all passed. Cloudflare deploy skipped. The code edits in this session extend that baseline. **Last source commit prior to this handoff:** `5fb42f64fd7a6f807a09356bf06b4a2c931b046f`. Query GitHub `main` HEAD for this handoff's own SHA.
+
+**What was completed:**
+- Added `src/lib/simulation-policy.ts` and tests. Synthetic Uber quotes and deliveries are forbidden in production or unknown runtime environments; explicitly opt-in only with `INNTIME_ALLOW_SIMULATED_FULFILLMENT=true` and `NODE_ENV=development|test`.
+- Removed unused `src/lib/uber.functions.ts` endpoint that could independently call Uber without the live/delivery mode checks. `src/lib/checkout.functions.ts` refuses demonstration catalog seeding in production even if legacy flag is enabled.
+- `src/lib/concierge.server.ts` now uses the verified active `products`/`bakeries` Supabase data for its product facts and no longer uses preview data as “real”; removed fake product navigation until `/cakes/$slug` is migrated. Added `src/lib/verified-catalog.ts` and tests.
+- `.github/workflows/inntime.yml` now audits the preview commerce-route imports on development CI and blocks Cloudflare deploy unless invoked manually for an exact Matt-approved SHA, approval reference and domain decision. New `scripts/assert-live-readiness.cjs` blocks publishing while demo catalogue persists. CI development builds remain possible.
+
+**LIVE and Drive evidence:** Read-only `https://inntime.ca/` on 2026-12-06 still presents the established cake-delivery WooCommerce storefront. The new application's fingerprint was not confirmed on that hostname. Drive's `00 — FICHIER MAÎTRE` and coordination docs distinguish `cake-concierge` from `takatakca/INNTIME.CA`, an additional public repository for Pizza Inntime with open PR #2 on the same hostname. Verified both GitHub repos. This is a **real competing deployment claim**, captured in `docs/DOMAIN_CONFLICT.md`. Nightly Drive note `NOTE-NUIT-2026-12-05.md` says the cake-concierge agent started; it is not release evidence.
+
+**No external operations:** No purchases, refunds, Stripe calls, Uber bookings/quotes, email/SMS, DNS modifications, domain purchases or production deployments. The live site check was read-only; tests are isolated, and nothing was submitted to the shop.
+
+**Known blockers:** Domain ownership decision by Matt, current WooCommerce host/backup/restore, approved cake-concierge Supabase project (historical ref `wesxnvaojjkedkoklfbk` inaccessible), real merchant product/variant parity, guest checkout business rules, authenticator callbacks, and authorized Stripe/Uber/notification provider acceptance. The preview product routes still use `@/data/mock` and intentionally fail deployment parity guard. No provider transaction or public SHA proof was obtained. Issue #5 tracks cutover; do not bypass it. This documentation is not a release.
+
+**Exact next actions:** (1) Verify final latest GitHub Actions result for this session's exact HEAD SHA; fix any genuine test/build/type errors. (2) Implement tenant-scoped real products/variants/merchant routes and compare with live WooCommerce catalogue under read-only access, without posting orders. (3) Obtain Matt's **explicit per-item decision** on hostname target and each proposed external/paid operation; no automatic permissions. (4) Only after approved host, backup, live merchant reconciliation and controls pass, manually dispatch the release with exact SHA and verify HTTPS application fingerprint.
+
+---
+
+
 ## 2026-12-05 — Checkout, database and public storefront
 
 Latest application source `e9d55aba9c4e52119b06251d879c06c3c9cc9d63`, [PR #4](https://github.com/takatakca/cake-concierge/pull/4). The checkout server sends its calculated prices and line modifiers to one service-role database transaction. Quote consumption, order, items and modifiers roll back together on failure. The vendor write retains its authorization check and status predicate. Assigned staff can read orders from their bakery. Apply the paired migrations and application together on the selected environment. An old application still writing through customer credentials cannot use the tightened grants.

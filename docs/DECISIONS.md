@@ -1,5 +1,14 @@
 # INNTIME.CA — Decision log
 
+## 2026-12-06 — LIVE only; domain owner and individually authorized external operations
+
+- The 2026-12-06 instruction by Matt prohibits **agent-initiated** purchases, provider charges/refunds, courier dispatches and messages or other external sends without his explicit approval for **each** action. No silent or blanket authorization. Read-only production observations and source pushes are distinct from external commercial operations.
+- A dedicated public repo, `takatakca/INNTIME.CA`, owns a **Pizza Inntime** restaurant site proposal for `inntime.ca`; this conflicts with the `cake-concierge` cake-delivery application. Both repos are real and separate; do not merge them or treat the older Drive register alone as proof of DNS/host assignment. Matt must decide before any cutover.
+- The public `cake-concierge` UI still contains preview merchant/products/reviews. Even with CI green, fake catalogue or synthetic shipping must never be presented as live inventory. Make production fulfillment fail closed and block deployment while routes import mock commerce records.
+- A main-branch push is never release authorization. GitHub Actions now requires manual dispatch, an exact Matt-approved SHA and release reference, confirmed domain ownership variable, production environment protection and a public matching SHA health check.
+- Isolated SQL/Worker verification is engineering evidence, not a live order, provider acceptance, merchant inventory parity or production deployment.
+
+
 ## 2026-12-05 — Checkout write boundary
 
 Use one service-role transaction for an order, its delivery quote and priced lines. Bind modifiers to their actual inserted parent line. Keep buyer, bakery-owner and assigned-staff reads under Supabase row policies. Verify the compiled Worker and the proposed database schema on each release; public-domain acceptance includes a matching fingerprint and an actual completed order. [PR #4](https://github.com/takatakca/cake-concierge/pull/4)

@@ -1,5 +1,15 @@
 # INNTIME.CA — Deployment runbook
 
+## 2026-12-06 — Hard release gates (supersedes earlier auto-deploy assumptions)
+
+1. Resolve the **domain collision** with separate `takatakca/INNTIME.CA` (Pizza Inntime). The current public `inntime.ca` serves the legacy cake-delivery WooCommerce site. Matt must choose which implementation is entitled to the hostname and approve the individual release; no DNS changes beforehand. See `docs/DOMAIN_CONFLICT.md`.
+2. This repository's Cloudflare job may only run from **manual** `workflow_dispatch` on `main`; inputs `approved_sha` and `approval_reference` must be supplied. Exact SHA must match both current `github.sha` and repository variable `INNTIME_OWNER_APPROVED_RELEASE_SHA`, plus `INNTIME_DOMAIN_OWNER_DECISION=cake-concierge`, `INNTIME_DEPLOY_TARGET=cloudflare`, production secrets and the approved HTTPS health URL. Require Matt-controlled production environment reviewer approval; source cannot prove who changed a repo variable.
+3. `scripts/assert-live-readiness.cjs --enforce` blocks the deployment while public commerce routes still import `@/data/mock`. `--audit` reports these blockers without affecting development CI. No synthetic Uber estimates or mock inventory writes in production regardless of stale development flags.
+4. CI build + isolated Supabase migration tests are necessary but **not LIVE acceptance**. Obtain the actual Supabase project, approved host, WooCommerce backup and verified restore procedure; reconcile real products, cash-on-delivery/payment-after-checkout commercial promises, delivery area and inventory before touching the live domain.
+5. No purchases, real charges/refunds, customer messages, emails/SMS, provider courier bookings or other external sends without Matt's explicit approval **for that specific operation**. Do not enable live Stripe/Uber/AI operations as an agent action through a general feature flag.
+6. Verify the published release SHA at the final public hostname and capture an approved customer order, merchant fulfillment, payment and delivery reconciliation **only after** item-specific owner authorization. Until then, production status remains **not deployed from this repository**.
+
+
 ## 2026-12-05 — Worker verification and database rollout
 
 CI runs the repository migrations on disposable Supabase Postgres and checks the built Worker fingerprint, catalog and cart. The production job now verifies its generated build and publishes the Worker with `.output/server/wrangler.json` and the existing name `inntime-ca`. The configured HTTPS endpoint must then return the released SHA. The job depends on both database and build checks.

@@ -1,5 +1,14 @@
 # Agent instructions
 
+## Owner's LIVE-only and per-item approval rule (2026-12-06)
+
+- GitHub + the connected Google Drive master register are coordination sources. Re-check current GitHub head, CI and open PRs before changing any file; do not treat old Drive notes as proof of a live deployment.
+- **No purchases, payments, refunds, courier bookings, customer messages, email/SMS, external notifications, DNS cutovers or paid external-provider operations initiated by an agent without Matt's explicit YES for that specific item.** No blanket or inferred approval. GitHub source commits and read-only live verification are allowed by this development mission; provider side effects are not.
+- **LIVE evidence only:** production readiness must be demonstrated on the actual public hostname and real tenant data. Isolated CI/tests and preview catalog data do not count as live acceptance. Never publish fake catalog or synthetic Uber quotes as real business data.
+- **Domain collision:** both `takatakca/cake-concierge` (cake delivery) and `takatakca/INNTIME.CA` (Pizza Inntime) claim `inntime.ca`. Neither may automatically replace the WooCommerce public site until Matt chooses the destination, and host/backup/rollback and merchant catalog are confirmed. See `docs/DOMAIN_CONFLICT.md` and issue #5.
+- Releases are manual-only, commit-specific, and never implicitly triggered by a main push. Required reviewer/environment protection must be verified outside source; repo variables alone cannot prove Matt approved.
+
+
 ## Work log rule (every agent: Claude, Codex, Cursor, people)
 
 Cheap to follow: read only what is listed here.

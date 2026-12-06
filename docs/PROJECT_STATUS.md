@@ -1,5 +1,16 @@
 # INNTIME.CA — Project status
 
+## 2026-12-06 — Current LIVE verification and source work
+
+- Current private repo `takatakca/cake-concierge` main after PR #4 merge, code source through `5fb42f64fd7a6f807a09356bf06b4a2c931b046f` plus this documentation change. Last **confirmed green before this session's edits**: Actions `47590472394` (build/typecheck, Worker smoke verification and isolated Supabase checks). The follow-up Actions run for new source was pending at last inspection; do not claim it green until verified.
+- Read-only public website check on 2026-12-06: `https://inntime.ca/` continues to advertise WooCommerce cake delivery including 1-hour delivery, province-wide service and post-order payment. The repository application's versioned health endpoint was not verified on this hostname. No transactions were performed.
+- **Critical conflicting source of truth:** separate public repo `takatakca/INNTIME.CA` represents **Pizza Inntime** on this *same domain* and has open PR #2. Connected Drive master coordination file identifies the restaurant project separately from `cake-concierge`. See `docs/DOMAIN_CONFLICT.md`; no production cutover until Matt decides.
+- Default production runtime no longer creates synthetic Uber quotes/shipments; explicit `INNTIME_ALLOW_SIMULATED_FULFILLMENT=true` works ONLY with `NODE_ENV=development|test`. Demo catalog seeding is also rejected in production even if its old flag was accidentally set.
+- Removed unused, separately exposed Uber quote server endpoint. The concierge no longer advertises static mock products as real; it reads active products/branches from the tenant's Supabase database and fails closed when unavailable. Product suggestion links remain disabled until product pages migrate away from static preview data.
+- Cloudflare deploy **cannot be triggered by push** anymore; manual workflow dispatch must supply Matt-approved exact commit SHA and approval reference, plus owner-reviewed repository vars `INNTIME_OWNER_APPROVED_RELEASE_SHA`, `INNTIME_DOMAIN_OWNER_DECISION=cake-concierge` and target/HTTPS health settings. The deploy job also fails if critical public commerce routes still import preview inventory.
+- **No purchase, external communication, courier call, refund, live credentials change, DNS edit or production deployment made this session.** Isolated CI is NOT a substitute for the LIVE release proof.
+
+
 ## 2026-12-05 — Release candidate and public domain
 
 [PR #4](https://github.com/takatakca/cake-concierge/pull/4) adds transactional pricing persistence, bakery staff order visibility, DB tests and built Worker smoke checks. The legacy WooCommerce storefront accepted a Strawberry Shortcake into a guest cart. Its release-fingerprint URL returned 404. Production checkout, payment and courier acceptance for this application remain open in [issue #5](https://github.com/takatakca/cake-concierge/issues/5).
