@@ -1,5 +1,11 @@
 # INNTIME.CA — Deployment runbook
 
+## 2026-12-05 — Worker verification and database rollout
+
+CI runs the repository migrations on disposable Supabase Postgres and checks the built Worker fingerprint, catalog and cart. The production job now verifies its generated build and publishes the Worker with `.output/server/wrangler.json` and the existing name `inntime-ca`. The configured HTTPS endpoint must then return the released SHA. The job depends on both database and build checks.
+
+Coordinate migrations `20261206000100` and `20261206000200` with the matching application version on the intended database. Old checkout code writes as the customer; the new release uses the server-only transactional RPC. For a target already running this application, drain writes for the paired rollout and verify the database/application restore point before switching traffic. Public WooCommerce hosting, data migration and provider acceptance are tracked in [issue #5](https://github.com/takatakca/cake-concierge/issues/5).
+
 ## Pull-request release boundary — 2026-12-05
 
 **Hosted verification:** [run 47489624967](https://github.com/takatakca/cake-concierge/actions/runs/47489624967) completed successfully at 2026-12-05 06:35 UTC on workflow source `4021d00c62ee39e5bf90f37f3e5c93fce6833837`: locked install, security tests, build, strict typecheck and artifact upload all ran successfully on a real hosted runner; Cloudflare deployment was skipped. The `inntime-build` artifact is actually present: ID `15919662819`, 3,510,256 bytes, SHA-256 `301883530a84abd03d83d29c3f65c05bf8818bdbd5e2518b9eaa27faa9c71cc1`. Verify the subsequent documentation head's checks before merge.
