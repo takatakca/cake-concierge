@@ -9,6 +9,8 @@ describe("LIVE-only fulfillment safety", () => {
   test("rejects simulated quotes and dispatches on a production runtime even with opt-in", () => {
     expect(() => assertSimulationAllowed("true", "production")).toThrow();
     expect(() => assertSimulationAllowed("false", "production")).toThrow();
+    expect(() => assertSimulationAllowed("true", undefined)).toThrow();
+    expect(() => assertSimulationAllowed("true", "staging")).toThrow();
   });
   test("permits an explicitly opted-in isolated development preview only", () => {
     expect(() => assertSimulationAllowed("true", "development")).not.toThrow();
