@@ -53,7 +53,7 @@ jobs:
           retention-days: 7
 
   database:
-    name: Database migrations and webhook leases
+    name: Database migrations, webhook leases and tenant isolation
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -63,8 +63,10 @@ jobs:
           version: 2.75.0
       - name: Start isolated Supabase database and apply migrations
         run: supabase db start
-      - name: Exercise Stripe leases as the runtime database role
-        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql
+      - name: Check webhook leases and customer and bakery order visibility
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customer_order_visibility.sql
         env:
           PGHOST: 127.0.0.1
           PGPORT: "54322"
