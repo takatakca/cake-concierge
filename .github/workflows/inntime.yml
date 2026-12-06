@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: "Commit SHA approuvé individuellement par Matt pour ce déploiement"
+        required: true
+        type: string
+      approval_reference:
+        description: "Référence de l'autorisation individuelle de Matt (sans secret)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -28,6 +37,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Security regression tests
         run: bun test tests/
+      - name: Audit LIVE catalog parity (read-only, non-blocking for development)
+        run: node scripts/assert-live-readiness.cjs --audit
       - name: Build
         run: bun run build
         env:
@@ -78,11 +89,13 @@ jobs:
   deploy-cloudflare:
     name: Deploy Cloudflare (only when explicitly enabled)
     needs: [build, database]
-    if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.INNTIME_DEPLOY_TARGET == 'cloudflare' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.INNTIME_DEPLOY_TARGET == 'cloudflare' && inputs.approved_sha == github.sha && vars.INNTIME_OWNER_APPROVED_RELEASE_SHA == github.sha && vars.INNTIME_DOMAIN_OWNER_DECISION == 'cake-concierge' }}
     runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4
+      - name: Verify LIVE catalogue and domain-release blockers
+        run: node scripts/assert-live-readiness.cjs --enforce
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
