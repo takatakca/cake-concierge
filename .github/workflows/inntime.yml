@@ -50,9 +50,29 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  database:
+    name: Database migrations and webhook leases
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - name: Start isolated Supabase database and apply migrations
+        run: supabase db start
+      - name: Exercise Stripe leases as the runtime database role
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "54322"
+          PGUSER: postgres
+          PGDATABASE: postgres
+          PGPASSWORD: postgres
+
   deploy-cloudflare:
     name: Deploy Cloudflare (only when explicitly enabled)
-    needs: build
+    needs: [build, database]
     if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.INNTIME_DEPLOY_TARGET == 'cloudflare' }}
     runs-on: ubuntu-latest
     environment: production

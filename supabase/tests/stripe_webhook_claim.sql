@@ -5,6 +5,7 @@
 -- NOT run on the public INNTIME database without a safe dedicated test environment.
 
 BEGIN;
+SET LOCAL ROLE service_role;
 
 DO $test$
 DECLARE
@@ -36,7 +37,7 @@ BEGIN
   SELECT * INTO v_claim FROM public.claim_stripe_webhook_event(
     v_event_id, 'payment_intent.succeeded', '{"id":"test"}'::jsonb
   );
-  IF v_claim.claim_status <> 'claimed' OR v_claim.audit_id IS NULL
+  IF v_claim.claim_status IS DISTINCT FROM 'claimed' OR v_claim.audit_id IS NULL
      OR v_claim.claim_token IS NULL THEN
     RAISE EXCEPTION 'Initial Stripe claim failed';
   END IF;
@@ -44,8 +45,8 @@ BEGIN
   SELECT * INTO v_repeat FROM public.claim_stripe_webhook_event(
     v_event_id, 'payment_intent.succeeded', '{"id":"test"}'::jsonb
   );
-  IF v_repeat.claim_status <> 'busy'
-     OR v_repeat.audit_id <> v_claim.audit_id
+  IF v_repeat.claim_status IS DISTINCT FROM 'busy'
+     OR v_repeat.audit_id IS DISTINCT FROM v_claim.audit_id
      OR v_repeat.claim_token IS NOT NULL THEN
     RAISE EXCEPTION 'Concurrent webhook delivery was not deduplicated';
   END IF;
@@ -57,8 +58,8 @@ BEGIN
   SELECT * INTO v_retry FROM public.claim_stripe_webhook_event(
     v_event_id, 'payment_intent.succeeded', '{"id":"retry"}'::jsonb
   );
-  IF v_retry.claim_status <> 'claimed' OR v_retry.audit_id <> v_claim.audit_id
-     OR v_retry.claim_token = v_claim.claim_token THEN
+  IF v_retry.claim_status IS DISTINCT FROM 'claimed' OR v_retry.audit_id IS DISTINCT FROM v_claim.audit_id
+     OR v_retry.claim_token IS NULL OR v_retry.claim_token = v_claim.claim_token THEN
     RAISE EXCEPTION 'Failed webhook was not safely re-claimed';
   END IF;
 
@@ -77,8 +78,9 @@ BEGIN
   SELECT * INTO v_expired FROM public.claim_stripe_webhook_event(
     v_event_id, 'payment_intent.succeeded', '{"id":"expired"}'::jsonb
   );
-  IF v_expired.claim_status <> 'claimed'
-     OR v_expired.claim_token = v_retry.claim_token THEN
+  IF v_expired.claim_status IS DISTINCT FROM 'claimed'
+     OR v_expired.audit_id IS DISTINCT FROM v_claim.audit_id
+     OR v_expired.claim_token IS NULL OR v_expired.claim_token = v_retry.claim_token THEN
     RAISE EXCEPTION 'Stale lease was not recovered';
   END IF;
 
@@ -89,7 +91,8 @@ BEGIN
   SELECT * INTO v_repeat FROM public.claim_stripe_webhook_event(
     v_event_id, 'payment_intent.succeeded', '{"id":"duplicate"}'::jsonb
   );
-  IF v_repeat.claim_status <> 'processed'
+  IF v_repeat.claim_status IS DISTINCT FROM 'processed'
+     OR v_repeat.audit_id IS DISTINCT FROM v_claim.audit_id
      OR v_repeat.claim_token IS NOT NULL THEN
     RAISE EXCEPTION 'A completed webhook was not acknowledged idempotently';
   END IF;
