@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-12-06 | ChatGPT GPT-6 | main | active | Enforce LIVE-only fulfillment: no unapproved external actions executed by agent, no implicit simulated Uber quotes/deliveries; remove dormant quote API bypass | push code/tests, validate hosted CI, preserve GitHub + Drive evidence and production blockers
+
 - 2026-12-05 | Taktak (Codex) | codex/inntime-db-acceptance-20261205 → PR #4 | production blocked on target and database (#5) | transactional checkout, tenant checks, built Worker and guest WooCommerce cart verified as detailed in handoff and PR CI | verify final main CI; resume live release with hosting, Supabase access and restore point
 
 - 2026-12-05 | Taktak business (Codex) @ Work | codex/inntime-pr-build-checks-20261205 → PR #3 | PR #3; local and source CI verified | Enable PR build checks, isolate concurrency by ref and restrict Cloudflare deployment to configured main push/manual events; locked install,33tests,build,typecheck pass; CI 47489624967 green with a real build artifact and deploy skipped; workflow source 4021d00c62ee39e5bf90f37f3e5c93fce6833837 | confirm exact PR/main CI and coordinate merge; production DB/providers/host/commerce acceptance remain separate
