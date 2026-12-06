@@ -39,6 +39,8 @@ jobs:
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
       - name: TypeScript typecheck
         run: bunx tsc --noEmit
+      - name: Verify the built Worker and customer pages
+        run: bash scripts/verify-built-worker.sh "$GITHUB_SHA"
       - name: Upload build assets
         uses: actions/upload-artifact@v4
         with:
@@ -93,6 +95,8 @@ jobs:
           SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
+      - name: Verify the production bundle before publication
+        run: bash scripts/verify-built-worker.sh "$GITHUB_SHA"
       - name: Require deployment verification target
         env:
           HEALTH_URL: ${{ vars.INNTIME_DEPLOY_HEALTH_URL }}
@@ -102,7 +106,7 @@ jobs:
             exit 1
           fi
       - name: Deploy Worker
-        run: bunx wrangler@4 deploy
+        run: bunx --no-install wrangler deploy --config .output/server/wrangler.json --name inntime-ca
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.INNTIME_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.INNTIME_CLOUDFLARE_API_TOKEN }}
