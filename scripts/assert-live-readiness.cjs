@@ -1,27 +1,36 @@
 #!/usr/bin/env node
-// Non-transactional release guard. Audits the REAL application source; never
-// calls a provider, sends a message, places an order or changes live DNS.
+// READ-ONLY check for the repository's LIVE release readiness.
+// Does not call providers, submit orders, modify external accounts or DNS.
 const fs = require("node:fs");
 const path = require("node:path");
 
-const previewPaths = [
-  "src/routes/index.tsx",
-  "src/routes/cakes.index.tsx",
-  "src/routes/cakes.$slug.tsx",
-  "src/routes/bakeries.tsx",
-  "src/routes/bakeries.$slug.tsx",
-  "src/components/home/Sections.tsx",
+const roots = [
+  "src/routes",
+  "src/components/home",
+  "src/components/site",
   "src/lib/concierge.server.ts",
 ];
-const offenders = previewPaths.filter((p) => {
-  const full = path.join(process.cwd(), p);
-  return fs.existsSync(full) && /(?:from\s*["']@\/data\/mock["']|require\(["']@\/data\/mock["']\))/.test(fs.readFileSync(full, "utf8"));
-});
+const isPreviewImport = /(?:from\s*["'][^"']*\/data\/mock["']|require\(["'][^"']*\/data\/mock["']\))/;
+const files = [];
+function visit(relative) {
+  const full = path.resolve(process.cwd(), relative);
+  if (!fs.existsSync(full)) throw new Error("Cannot verify missing LIVE route: " + relative);
+  const stat = fs.statSync(full);
+  if (stat.isDirectory()) {
+    for (const name of fs.readdirSync(full)) visit(path.join(relative, name));
+  } else if (/\.[cm]?[jt]sx?$/.test(relative)) {
+    files.push(relative);
+  }
+}
+for (const root of roots) visit(root);
+const offenders = files.filter((relative) =>
+  isPreviewImport.test(fs.readFileSync(relative, "utf8")),
+);
 if (offenders.length) {
-  console.error("INNTIME LIVE RELEASE BLOCKED: preview catalogue, testimonials or merchants still appear in public pages:");
-  for (const offender of offenders) console.error(" - " + offender);
-  console.error("Migrate these public pages to verified tenant-scoped merchant inventory BEFORE replacing the WooCommerce storefront.");
+  console.error("INNTIME LIVE RELEASE BLOCKED: customer storefront still uses synthetic catalogue or merchant data.");
+  for (const name of offenders) console.error(" - " + name);
+  console.error("Migrate public pages to active, tenant-authorized Supabase products before production publication.");
   if (process.argv.includes("--enforce")) process.exitCode = 1;
 } else {
-  console.log("No known preview catalogue imports in public commerce routes.");
+  console.log("LIVE source audit: no preview catalogue imports in public routes and site components.");
 }
