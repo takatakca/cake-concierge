@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-12-06 | ChatGPT GPT-6 | main | active | Enforce LIVE-only fulfillment: no unapproved external actions executed by agent, no implicit simulated Uber quotes/deliveries; remove dormant quote API bypass | push code/tests, validate hosted CI, preserve GitHub + Drive evidence and production blockers
+- 2026-12-06 | ChatGPT GPT-6 | main | done (source pending CI) | Fail-closed LIVE-only courier: simulated quotes/deliveries cannot run in production, require explicit isolated dev opt-in; delete dormant unguarded Uber quote server function; four policy tests added | run CI and document proof and production access blockers; no real commerce/courier/communications initiated
 
 - 2026-12-05 | Taktak (Codex) | codex/inntime-db-acceptance-20261205 → PR #4 | production blocked on target and database (#5) | transactional checkout, tenant checks, built Worker and guest WooCommerce cart verified as detailed in handoff and PR CI | verify final main CI; resume live release with hosting, Supabase access and restore point
 

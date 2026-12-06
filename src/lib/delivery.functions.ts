@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { hasBakeryOperatorPermission } from "@/lib/vendor-authorization";
 import { canVendorManuallyUpdateDelivery } from "@/lib/vendor-delivery-policy";
+import { assertSimulationAllowed } from "@/lib/simulation-policy";
 import { AddressSchema, CAKE_COURIER_INSTRUCTIONS, formatAddress } from "@/lib/delivery";
 
 const QUOTE_TTL_MINUTES = 10;
@@ -41,7 +42,7 @@ export const getDeliveryQuote = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<DeliveryQuoteResult> => {
     const { supabase, userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { readUberCreds, uberFetch } = await import("@/lib/delivery.server");
+    const { readUberCreds, uberFetch, uberDispatchEnabled } = await import("@/lib/delivery.server");
 
     const { data: bakery, error: bErr } = await supabase
       .from("bakeries")
@@ -63,9 +64,15 @@ export const getDeliveryQuote = createServerFn({ method: "POST" })
     const pickupEta = new Date(base.getTime() + prepMinutes * 60_000);
 
     const creds = readUberCreds();
+    const liveCourierEnabled = !!creds && uberDispatchEnabled();
 
-    if (!creds) {
-      // No Uber credentials: clearly-marked deterministic test quote (never fails checkout).
+    if (!liveCourierEnabled) {
+      // Never invent a courier rate in LIVE/production. Only opt-in
+      // development sessions may create explicitly labelled simulated quotes.
+      assertSimulationAllowed(
+        process.env.INNTIME_ALLOW_SIMULATED_FULFILLMENT,
+        process.env.NODE_ENV,
+      );
       const estimatedKm = 5;
       const fee =
         (cfg?.delivery_base_cents ?? 500) + (cfg?.delivery_per_km_cents ?? 150) * estimatedKm ||
@@ -86,7 +93,7 @@ export const getDeliveryQuote = createServerFn({ method: "POST" })
         fee_cents: fee,
         pickup_eta: pickupEta.toISOString(),
         dropoff_eta: dropoffEta.toISOString(),
-        raw: { mode: "test", reason: "UBER_DIRECT credentials not configured", estimated_km: estimatedKm },
+        raw: { mode: "test", reason: creds ? "UBER_DIRECT dispatch disabled" : "UBER_DIRECT credentials not configured", estimated_km: estimatedKm },
       });
       slog("quote.test", { user_id: userId, bakery_id: bakery.id, fee_cents: fee });
       return {
@@ -275,6 +282,14 @@ export async function runCreateDelivery(
 
   const creds = readUberCreds();
   const enabled = uberDispatchEnabled() && !!creds;
+  // In production there must be a real courier; never create synthetic
+  // tracking records or pretend an unconfigured provider accepted a booking.
+  if (!enabled) {
+    assertSimulationAllowed(
+      process.env.INNTIME_ALLOW_SIMULATED_FULFILLMENT,
+      process.env.NODE_ENV,
+    );
+  }
 
   const { data: bakery } = await supabaseAdmin
     .from("bakeries")
