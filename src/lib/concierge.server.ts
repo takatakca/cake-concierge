@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { cakes, cakePriceFor, bakeries } from "@/data/mock";
-import { modifiers } from "@/data/modifiers";
+import { findVerifiedProducts } from "@/lib/verified-catalog";
 
 const ENDPOINT = "https://ai.gateway.lovable.dev/v1/responses";
 const MODEL = "openai/gpt-5.6-sol";
@@ -63,29 +62,31 @@ async function retrieve(question: string) {
     .filter((x) => x.s > 0)
     .map((x) => x.e);
 
-  const matched = cakes
-    .filter((c) => {
-      const hay = `${c.name} ${c.slug} ${(c.seoKeywords ?? []).join(" ")}`.toLowerCase();
-      return question
-        .toLowerCase()
-        .split(/[^a-z0-9à-ÿ]+/)
-        .filter((t) => t.length > 3)
-        .some((t) => hay.includes(t));
-    })
-    .slice(0, 8)
-    .map((c) => {
-      const p = cakePriceFor(c);
-      return { slug: c.slug, name: c.name, price: p.price, size: p.size, sameDay: c.sameDay };
-    });
-
-  return { entries, matched };
+  // Only rows actually read from the authorized merchant database may be
+  // described as purchasable. Never use @/data/mock or pretend it is LIVE.
+  const [productsResult, bakeriesResult] = await Promise.all([
+    supabase.from("products")
+      .select("id,slug,name,bakery_id,base_price_cents,active")
+      .eq("active", true).limit(200),
+    supabase.from("bakeries")
+      .select("id,name,area,active")
+      .eq("active", true).limit(100),
+  ]);
+  if (productsResult.error || bakeriesResult.error) {
+    throw new Error("LIVE_CATALOG_UNAVAILABLE");
+  }
+  const verifiedBakeries = bakeriesResult.data ?? [];
+  const matched = findVerifiedProducts(
+    question, productsResult.data ?? [], verifiedBakeries,
+  );
+  return { entries, matched, verifiedBakeries };
 }
 
 export async function askConcierge(question: string): Promise<ConciergeAnswer> {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("AI_UNAVAILABLE");
 
-  const { entries, matched } = await retrieve(question);
+  const { entries, matched, verifiedBakeries } = await retrieve(question);
 
   const sources: ConciergeSource[] = [
     ...entries.map((e) => ({ kind: "knowledge" as const, ref: e.slug })),
@@ -98,16 +99,18 @@ export async function askConcierge(question: string): Promise<ConciergeAnswer> {
       ? entries.map((e) => `- [${e.slug}] ${e.title}: ${e.short_answer ?? ""}\n${e.content}`).join("\n")
       : "(aucune entrée pertinente)",
     "",
-    "### PRODUITS RÉELS CORRESPONDANTS (prix en CAD, réels)",
+    "### PRODUITS ACTIFS DANS LA BASE INNTIME (prix de base en CAD, livraison à confirmer)",
     matched.length
-      ? matched.map((m) => `- [${m.slug}] ${m.name} — ${m.size} — ${m.price.toFixed(2)} $ — jour même: ${m.sameDay ? "oui" : "non"}`).join("\n")
+      ? matched.map((m) => `- [${m.slug}] ${m.name} — prix de base ${m.price.toFixed(2)} $ — livraison non confirmée`).join("\n")
       : "(aucun produit correspondant)",
     "",
-    "### OPTIONS DISPONIBLES",
-    modifiers.map((m) => `- ${m.label}: ${m.price.toFixed(2)} $`).join("\n"),
+    "### OPTIONS",
+    "(Aucune option ou supplément sans configuration marchande vérifiée dans la base.)",
     "",
-    "### SUCCURSALES",
-    bakeries.map((b) => `- ${b.name} (${b.area}), préparation ~${b.prepMins} min`).join("\n"),
+    "### SUCCURSALES ACTIVES",
+    verifiedBakeries.length
+      ? verifiedBakeries.map((b) => `- ${b.name} (${b.area ?? "zone non renseignée"})`).join("\n")
+      : "(aucune succursale vérifiée)",
   ].join("\n");
 
   const system = `Tu es le Concierge INNTIME, conseiller d'une pâtisserie de Montréal.
@@ -146,6 +149,9 @@ Ne promets jamais une heure de livraison; dis que le délai est confirmé au pai
   return {
     answer: answer.trim() || "Je n'ai pas trouvé cette information dans nos ressources. Notre équipe support peut vous répondre directement.",
     sources,
-    suggestions: matched.slice(0, 4).map(({ slug, name, price, size }) => ({ slug, name, price, size })),
+    // The current /cakes/$slug storefront still uses static preview data.
+    // Do not emit purchase links into that preview for verified DB records
+    // until the catalog and product routes both use these live records.
+    suggestions: [],
   };
 }
