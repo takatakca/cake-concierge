@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertLivePaymentAllowed, isLiveStripeKey } from "@/lib/live-payment-policy";
+import { assertSimulationAllowed } from "@/lib/simulation-policy";
 import { assertPaymentMatchesOrder } from "@/lib/stripe-webhook-security";
 import { assertPersistedPaymentMatchesOrder } from "@/lib/payment-record-integrity";
 
@@ -38,6 +39,12 @@ async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof Lin
   // Production checkout must NEVER overwrite merchant-managed inventory, pricing
   // or activation flags from the local demonstration catalog.
   if (process.env.INNTIME_ALLOW_MOCK_CATALOG_SEED !== "true") return;
+  // An accidental host misconfiguration must never publish demonstration
+  // inventory, prices or bakery records into a real merchant database.
+  assertSimulationAllowed(
+    process.env.INNTIME_ALLOW_MOCK_CATALOG_SEED,
+    process.env.NODE_ENV,
+  );
   const { cakes, bakeries } = await import("@/data/mock");
   const requestedIds = new Set(items.map((i) => i.product_id));
   const requestedCakes = cakes.filter((cake) => requestedIds.has(cake.id));
