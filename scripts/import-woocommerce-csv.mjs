@@ -102,10 +102,32 @@ const stockFor = (row) => {
   const available = stockStatus !== "outofstock" && !(manageStock && stockQuantity === 0 && !["yes", "notify"].includes(backorders));
   return { stockStatus, manageStock, stockQuantity, available };
 };
+let connection;
+try {
+  connection = new URL(databaseUrl);
+} catch {
+  throw new Error("DATABASE_URL is not a valid PostgreSQL URL");
+}
+if (!["postgres:", "postgresql:"].includes(connection.protocol)) {
+  throw new Error("DATABASE_URL must use postgres:// or postgresql://");
+}
+const pgEnv = {
+  ...process.env,
+  PGHOST: connection.hostname.replace(/^\\[|\\]$/g, ""),
+  PGPORT: connection.port || "5432",
+  PGUSER: decodeURIComponent(connection.username),
+  PGPASSWORD: decodeURIComponent(connection.password),
+  PGDATABASE: decodeURIComponent(connection.pathname.replace(/^\\//, "")),
+  PGSSLMODE: connection.searchParams.get("sslmode") || "require",
+};
+if (connection.searchParams.has("application_name")) {
+  pgEnv.PGAPPNAME = connection.searchParams.get("application_name");
+}
+
 const bakeryCheck = spawnSync("psql", [
-  databaseUrl, "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c",
+  "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c",
   `select count(*) from public.bakeries where id='${bakeryId}'::uuid and active=true`,
-], { encoding: "utf8" });
+], { encoding: "utf8", env: pgEnv });
 if (bakeryCheck.error || bakeryCheck.status !== 0) {
   throw new Error("PostgreSQL connection/lookup failed: " + (bakeryCheck.stderr || bakeryCheck.error?.message || "unknown psql error"));
 }
@@ -263,10 +285,11 @@ if (!commit) {
   process.exit(0);
 }
 
-const applied = spawnSync("psql", [databaseUrl, "-X", "-v", "ON_ERROR_STOP=1"], {
+const applied = spawnSync("psql", ["-X", "-v", "ON_ERROR_STOP=1"], {
   input: statements.join("\n"),
   encoding: "utf8",
   maxBuffer: 20 * 1024 * 1024,
+  env: pgEnv,
 });
 if (applied.error || applied.status !== 0) {
   throw new Error("PostgreSQL import failed; transaction rolled back: " + (applied.stderr || applied.error?.message || "unknown psql error"));
