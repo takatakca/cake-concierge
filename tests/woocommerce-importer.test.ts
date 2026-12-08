@@ -1,0 +1,89 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { delimiter, join } from "node:path";
+
+const tempDirs: string[] = [];
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+function fixture() {
+  const dir = mkdtempSync(join(tmpdir(), "woocommerce-import-"));
+  tempDirs.push(dir);
+  const capture = join(dir, "captured.sql");
+  const fakePsql = join(dir, "psql");
+  const csv = join(dir, "products.csv");
+  const uuid = "00000000-0000-4000-8000-000000000001";
+  writeFileSync(fakePsql, `#!/usr/bin/env node
+const fs = require("node:fs");
+const args = process.argv.slice(2);
+if (args.includes("-c")) { process.stdout.write("1\\n"); process.exit(0); }
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (chunk) => input += chunk);
+process.stdin.on("end", () => fs.appendFileSync(process.env.PSQL_CAPTURE, input));
+`);
+  chmodSync(fakePsql, 0o755);
+  writeFileSync(csv, [
+    "ID,Type,Name,Published,Regular price,Sale price,Stock status,Manage stock?,Stock,Backorders allowed?,Parent,Attribute 1 name,Attribute 1 value(s),SKU,Slug",
+    '101,simple,"Gâteau vanille",1,36.00,,instock,0,,,,"Format","Standard",VAN-101,gateau-vanille',
+    '200,variable,"Gâteau chocolat",1,,,instock,0,,,,"Format","6 po,8 po",CHO-200,gateau-chocolat',
+    '201,variation,"Gâteau chocolat - 6 po",1,24.00,,instock,1,2,no,200,"Format","6 po",CHO-201,',
+    '202,variation,"Gâteau chocolat - 8 po",1,32.00,,instock,1,0,no,200,"Format","8 po",CHO-202,',
+  ].join("\n"));
+  return { dir, capture, fakePsql, csv, uuid };
+}
+
+function runImporter(f: ReturnType<typeof fixture>, commit = false) {
+  const importer = join(process.cwd(), "scripts/import-woocommerce-csv.mjs");
+  const env = {
+    ...process.env,
+    DATABASE_URL: "postgresql://catalog:test@127.0.0.1:5432/catalog",
+    PSQL_CAPTURE: f.capture,
+    PATH: f.dir + delimiter + process.env.PATH,
+  };
+  const args = [importer, "--csv", f.csv, "--bakery-id", f.uuid];
+  if (commit) args.push("--commit");
+  return spawnSync(process.execPath, args, { env, encoding: "utf8" });
+}
+
+describe("WooCommerce CSV PostgreSQL importer", () => {
+  test("dry-run validates the source and never sends catalogue SQL", () => {
+    const f = fixture();
+    const result = runImporter(f, false);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('"mode": "dry-run"');
+    expect(result.stdout).toContain('"products": 2');
+    expect(result.stdout).toContain('"variations": 2');
+    expect(() => readFileSync(f.capture, "utf8")).toThrow();
+  });
+
+  test("commit writes only CSV-backed products and variants in one transaction", () => {
+    const f = fixture();
+    const result = runImporter(f, true);
+    expect(result.status).toBe(0);
+    const sql = readFileSync(f.capture, "utf8");
+    expect(sql).toContain("BEGIN;");
+    expect(sql).toContain("COMMIT;");
+    expect(sql).toContain("INSERT INTO public.products");
+    expect(sql).toContain("ON CONFLICT (woo_product_id)");
+    expect(sql).toContain("INSERT INTO public.product_variants");
+    expect(sql).toContain("ON CONFLICT (woo_variation_id)");
+    expect(sql).toContain("woo_variation_id=201");
+    expect(sql).toContain("woo_variation_id=202");
+    expect(sql).not.toContain("INSERT INTO public.bakeries");
+    expect(sql).not.toContain("INSERT INTO public.product_option_groups");
+  });
+
+  test("rejects unsupported product types before writing", () => {
+    const f = fixture();
+    const source = readFileSync(f.csv, "utf8").replace("101,simple", "101,grouped");
+    writeFileSync(f.csv, source);
+    const result = runImporter(f, true);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("Unsupported WooCommerce product type");
+    expect(() => readFileSync(f.capture, "utf8")).toThrow();
+  });
+});
