@@ -1,3 +1,12 @@
+## Concurrent direct — Les Glaceurs (public-site review, 2026-12-08)
+
+- Their public store has structured product collections and filters, including cakes, custom cakes, corporate, wedding/events, vegan and seasonal collections. Product pages expose structured choices such as size/portions and cake flavour, plus a 48-hour order lead time for at least one custom collection. Source: https://lesglaceurs.ca/collections/gateaux and https://lesglaceurs.ca/products/gateau-collection-couture
+- FAQ documents a clear fulfillment journey (paid order → confirmation → preparation → packaging → courier/tracking or pickup), service areas across Montréal, North Shore and South Shore, and delivery fee range $9.99–$29.99. Source: https://lesglaceurs.ca/pages/faq
+- Competitive opportunities for Cake Concierge: (1) expose real variant/portion/option groups at product level; (2) make availability, preparation lead time and pickup/delivery choice explicit before checkout; (3) maintain clear order-status and tracking milestones; (4) create dedicated corporate/custom quote paths without pretending standard products are customizable.
+- This is public competitor research only. No prices/features copied into INNTIME catalogue; no competitor data imported. Do not treat these public details as Cake Concierge business rules.
+
+---
+
 ## 2026-12-08 — PostgreSQL WooCommerce catalog preparation (Taktak)
 
 - Created additive migration `supabase/migrations/20261208000100_woocommerce_catalog_foundation.sql`: extends existing products/product_variants with WooCommerce source identifiers, SKU, stock/permalink and attributes; adds normalized product option groups/options and customer-owned favorites with RLS. No catalogue/product/bakery rows are seeded. Existing bakeries/products/product_variants tables are reused.
