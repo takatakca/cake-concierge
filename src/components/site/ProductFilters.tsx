@@ -29,16 +29,16 @@ export function sizeOf(c: CatalogProduct): string[] {
   return [...out];
 }
 
-export function typeOf(c: Cake): string[] {
+export function typeOf(c: CatalogProduct): string[] {
   const hay = `${c.name} ${c.blurb} ${c.description ?? ""}`.toLowerCase();
   return TYPE_OPTIONS.filter((t) => t.keywords.some((k) => hay.includes(k))).map((t) => t.value);
 }
 
-export function minPrice(c: Cake): number {
+export function minPrice(c: CatalogProduct): number {
   return c.variants.reduce((a, v) => Math.min(a, v.price), Infinity);
 }
 
-export function matches(c: Cake, f: Filters): boolean {
+export function matches(c: CatalogProduct, f: Filters): boolean {
   const q = f.q.trim().toLowerCase();
   if (q) {
     const hay = [
