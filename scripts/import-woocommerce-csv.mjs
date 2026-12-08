@@ -197,25 +197,7 @@ for (const product of productByWooId.values()) {
       manage_stock=EXCLUDED.manage_stock,active=EXCLUDED.active,attributes=EXCLUDED.attributes;`);
   }
 
-  for (let index = 1; index <= 3; index += 1) {
-    const name = row[`Attribute ${index} name];
-    const values = row[`Attribute ${index} value(s)`];
-    if (!name || !values) continue;
-    const sourceKey = `woo-attribute-${index}`;
-    statements.push(`WITH product AS (
-      SELECT id FROM public.products WHERE woo_product_id=${product.id}
-    ), group_row AS (
-      INSERT INTO public.product_option_groups(product_id,source_key,name)
-      SELECT id,${sqlLiteral(sourceKey)},${sqlLiteral(name)} FROM product
-      ON CONFLICT(product_id,source_key) DO UPDATE SET name=EXCLUDED.name
-      RETURNING id
-    )
-    INSERT INTO public.product_options(option_group_id,source_key,name)
-    SELECT group_row.id,lower(trim(option_value)),trim(option_value)
-    FROM group_row CROSS JOIN unnest(string_to_array(${sqlLiteral(values)}, ',')) option_value
-    WHERE trim(option_value)<>''
-    ON CONFLICT(option_group_id,source_key) DO UPDATE SET name=EXCLUDED.name;`);
-  }
+
 }
 
 for (const row of variations) {
