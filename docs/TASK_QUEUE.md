@@ -1,3 +1,10 @@
+## 2026-12-08 — WooCommerce/PostgreSQL catalog preparation
+
+- **Done in branch** `codex/woocommerce-postgres-catalog-20261208`: additive SQL foundation and CSV import utility; no data seeded/imported. See `docs/AGENT_HANDOFF.md`.
+- **Not done:** migration not applied; importer/CI not executed; application routes still require real-data integration; no merge or production deployment.
+- **Matt input required:** WooCommerce CSV export from `inntime.ca` and existing active bakery UUID. Do not import Pizza Inntime data.
+- Domain attribution to Cake Concierge is settled by Matt; production cutover remains separately gated by backup/restore and exact release approvals.
+
 # INNTIME.CA — Task queue (priority order)
 
 ## 2026-12-06 — Current blocker-first LIVE release queue
