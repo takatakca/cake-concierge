@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { z } from "zod";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { CakeCard } from "@/components/site/CakeCard";
-import { cakes, categories } from "@/data/mock";
+import { getPublicCatalog } from "@/lib/catalogue.functions";
 import { FiltersPanel, matches, minPrice, type Filters } from "@/components/site/ProductFilters";
 
 const search = z.object({
@@ -19,6 +19,7 @@ type S = z.infer<typeof search>;
 
 export const Route = createFileRoute("/cakes/")({
   validateSearch: search,
+  loader: () => getPublicCatalog(),
   head: () => ({
     meta: [
       { title: "Commander en ligne — INNTIME" },
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/cakes/")({
 });
 
 function CakesPage() {
+  const { products, categories } = Route.useLoaderData();
   const sp = Route.useSearch();
   const navigate = useNavigate({ from: "/cakes" });
   const [drawer, setDrawer] = useState(false);
@@ -44,7 +46,7 @@ function CakesPage() {
     sameDay: sp.sameDay,
   };
 
-  const priceMax = useMemo(() => Math.ceil(cakes.reduce((a, c) => Math.max(a, minPrice(c)), 0) / 5) * 5, []);
+  const priceMax = useMemo(() => Math.ceil(products.reduce((a, c) => Math.max(a, minPrice(c)), 0) / 5) * 5, []);
   const active = categories.find((c) => c.slug === sp.category);
 
   const patch = (p: Partial<Filters>) =>
@@ -54,7 +56,7 @@ function CakesPage() {
 
   const clear = () => navigate({ search: {} });
 
-  const filtered = useMemo(() => cakes.filter((c) => matches(c, filters)), [filters]);
+  const filtered = useMemo(() => products.filter((c) => matches(c, filters)), [products, filters]);
 
   const activeCount =
     (filters.size ? 1 : 0) + (filters.type ? 1 : 0) + (filters.maxPrice != null ? 1 : 0) + (filters.sameDay ? 1 : 0);
@@ -65,7 +67,7 @@ function CakesPage() {
         <p className="text-sm text-muted-foreground">Commander</p>
         <h1 className="mt-1 font-display text-4xl">{active ? active.name : "Tous les produits"}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {active ? active.blurb : "Tous nos gâteaux et pâtisseries disponibles à la livraison ou en cueillette."}
+          {active?.blurb || "Produits actuellement publiés par nos commerces partenaires."}
         </p>
       </div>
 
@@ -132,7 +134,7 @@ function CakesPage() {
           </div>
           {filtered.length === 0 && (
             <div className="mt-12 text-center">
-              <p className="text-sm text-muted-foreground">Aucun produit pour cette recherche.</p>
+              <p className="text-sm text-muted-foreground">Aucun produit actif et disponible ne correspond à cette recherche.</p>
               <button onClick={clear} className="mt-3 rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
                 Effacer les filtres
               </button>
