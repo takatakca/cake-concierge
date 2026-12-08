@@ -146,7 +146,6 @@ function CheckoutPage() {
   }
 
   const deliveryFee = quote ? quote.fee_cents / 100 : null;
-  const displayedTotal = null;
   const canSubmit =
     !!name.trim() && !!phone.trim() && !!street.trim() && !submitting && !authLoading && !!user &&
     canPrepareServerCheckout && !!quote && !quoteExpired;
