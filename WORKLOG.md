@@ -1,6 +1,6 @@
 # Work log
 
-- 2026-12-08 | Taktak (ChatGPT) | codex/woocommerce-postgres-catalog-20261208 → PR pending | active | Additive PostgreSQL WooCommerce catalog foundation + CSV importer; no catalogue rows seeded; source export still required | review schema/importer, run CI, then hand Matt the exact CSV export step
+- 2026-12-08 | Taktak (ChatGPT) | codex/woocommerce-postgres-catalog-20261208 → PR pending | PR #6 open (CI not yet observed) | Additive PostgreSQL WooCommerce catalog foundation + CSV importer; competitor review Les Glaceurs; no catalogue rows seeded; CSV export still required | run/verify PR CI, inspect SQL/importer, integrate UI only with real CSV + bakery UUID; do not merge before green checks
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
