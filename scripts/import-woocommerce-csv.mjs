@@ -143,7 +143,6 @@ for (const row of variations) {
   }
 }
 
-const unsupportedColumns = ["Attribute 1 name", "Attribute 2 name", "Attribute 3 name"];
 const statements = ["BEGIN;"];
 const wooProductIds = [...productByWooId.keys()];
 const idArray = wooProductIds.length ? "ARRAY[" + wooProductIds.join(",") + "]::bigint[]" : "ARRAY[]::bigint[]";
@@ -239,7 +238,7 @@ for (const row of variations) {
     ${stock.manageStock},${active},${sqlJson(attributes)}
   FROM public.products WHERE woo_product_id=${parentId}
   ON CONFLICT (woo_variation_id) WHERE woo_variation_id IS NOT NULL
-  DO UPDATE SET label=EXCLUDED.label,price_cents=EXCLUDED.price_cents,sku=EXCLUDED.sku,
+  DO UPDATE SET product_id=EXCLUDED.product_id,label=EXCLUDED.label,price_cents=EXCLUDED.price_cents,sku=EXCLUDED.sku,
     stock_status=EXCLUDED.stock_status,stock_quantity=EXCLUDED.stock_quantity,
     manage_stock=EXCLUDED.manage_stock,active=EXCLUDED.active,attributes=EXCLUDED.attributes;`);
 }
