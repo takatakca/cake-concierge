@@ -1,3 +1,17 @@
+## 2026-12-08 — PostgreSQL WooCommerce catalog preparation (Taktak)
+
+- Created additive migration `supabase/migrations/20261208000100_woocommerce_catalog_foundation.sql`: extends existing products/product_variants with WooCommerce source identifiers, SKU, stock/permalink and attributes; adds normalized product option groups/options and customer-owned favorites with RLS. No catalogue/product/bakery rows are seeded. Existing bakeries/products/product_variants tables are reused.
+- Created `scripts/import-woocommerce-csv.mjs`: parses WooCommerce CSV, requires DATABASE_URL + an existing active bakery UUID, defaults to dry-run and requires explicit --commit; writes only supplied source rows via psql transaction. Product attributes are imported as option groups/options; variations become product_variants. It does not create bakery records.
+- Importer requires PostgreSQL client CLI `psql` and a valid database URL. No pg dependency or lockfile change was introduced.
+- Current branch: `codex/woocommerce-postgres-catalog-20261208`. Commits include migration `2c60690a`, importer `92de7302`, importer corrections `a646740f` and `5c65624e`, worklog claim `65e355ee`.
+- No CSV was available, no catalogue data imported, no database connection or migration applied, no live data changed. Importer not executed and CI not run yet. This is a preparation commit series, not production certification.
+- Matt's exact remaining gesture: export all products from WordPress `inntime.ca` → Products → All products → Export (all columns, all product types/categories), then deposit CSV. Also confirm the existing active bakery UUID to bind imported products. Do not use Pizza Inntime files/catalogue.
+- Domain decision: Matt confirmed Cake Concierge = `inntime.ca`; this is no longer an ownership blocker. This does not authorize production cutover, backups/restores, DNS, payments, Stripe, Uber or customer messaging.
+- Next: review SQL/importer, validate syntax and migration on disposable CI database; test dry-run with real owner-provided CSV; fix importer idempotency/attribute edge cases if needed; connect public product/bakery/favorites/recommendation/quick-view routes; compare direct competitor Les Glaceurs; only then consider merge after green CI. No production deploy.
+- Signed: Taktak.
+
+---
+
 # INNTIME.CA — Agent handoff
 
 ## 2026-12-06 — Final session source/CI readback (latest)
