@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import { cartPricingSummary, lineSubtotal, useCart } from "@/store/cart";
-import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -16,7 +15,7 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const { lines, remove, setQty, setOpen } = useCart();
-  const { subtotal, taxes, deliveryEstimate, serviceFee, total } = cartPricingSummary(lines);
+  const { subtotal } = cartPricingSummary(lines);
 
   useEffect(() => {
     setOpen(false);
@@ -37,12 +36,7 @@ function CartPage() {
           <ul className="space-y-3">
             {lines.map((l) => (
               <li key={l.id} className="flex gap-4 rounded-2xl border border-border bg-card p-4 shadow-card">
-                <img
-                  src={l.image || PLACEHOLDER_IMAGE}
-                  alt={l.name}
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
-                  className="h-24 w-24 rounded-xl object-cover bg-muted"
-                />
+                {l.image ? <img src={l.image} alt={l.name} onError={(event) => { event.currentTarget.style.display = "none"; }} className="h-24 w-24 rounded-xl object-cover bg-muted" /> : <div className="grid h-24 w-24 place-items-center rounded-xl bg-muted p-2 text-center text-xs text-muted-foreground">Photo non fournie</div> }
                 <div className="flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -79,12 +73,9 @@ function CartPage() {
             <h2 className="font-display text-2xl">Récapitulatif</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-muted-foreground">Sous-total</dt><dd>{subtotal.toFixed(2)} $</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Taxes (TPS + TVQ)</dt><dd>{taxes.toFixed(2)} $</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Livraison Uber Direct (est.)</dt><dd>{deliveryEstimate.toFixed(2)} $</dd></div>
-              <div className="flex justify-between"><dt className="text-muted-foreground">Frais de service</dt><dd>{serviceFee.toFixed(2)} $</dd></div>
-              <div className="mt-3 flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total</dt><dd>{total.toFixed(2)} $</dd></div>
+              <div className="mt-3 flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Sous-total des produits</dt><dd>{subtotal.toFixed(2)} $</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-muted-foreground">Le coût exact de la livraison est confirmé à la caisse via un devis Uber Direct en direct.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Taxes, frais de service et livraison sont calculés par le serveur à la caisse; aucun montant estimatif n’est ajouté ici.</p>
             <Link
               to="/checkout"
               className="mt-5 block w-full rounded-full bg-primary py-3 text-center text-sm font-semibold text-primary-foreground transition hover:opacity-90"
