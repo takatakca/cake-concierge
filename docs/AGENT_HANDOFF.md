@@ -1,3 +1,45 @@
+## 2026-12-08 — Current detailed handoff (ChatGPT GPT-6)
+
+**Branch / PR:** `codex/woocommerce-postgres-catalog-20261208` / draft PR #6. **Exact branch head:** `23f0fe3feb70c0ab300e0669e52fda21c8551260`. **Base:** `63c998b0c26d1e5d883d29de39f5b599e2112acf`. Compare: 57 commits ahead, 0 behind. GitHub PR endpoint reported mergeable=false at the last read; re-check before any merge. No commit from this branch is in main.
+
+### Work done in this continuation
+
+- Added `src/lib/catalogue.functions.ts`: public server-side catalogue queries using the Supabase/PostgreSQL RLS client; only active products, active bakeries and active/in-stock variants are exposed. Categories derive from real product category fields. Product option groups and options are read from PostgreSQL.
+- Migrated `src/routes/index.tsx`, `src/components/home/Sections.tsx`, `src/routes/cakes.index.tsx`, `src/routes/cakes.$slug.tsx`, `src/routes/bakeries.tsx`, `src/routes/bakeries.$slug.tsx`, `src/routes/recherche.tsx`, `src/lib/catalogue-search.ts`, `src/lib/recommendations.ts`, `src/components/site/CakeCard.tsx`, `src/components/site/QuickView.tsx`, `src/components/site/ProductFilters.tsx` to use the active DB catalog instead of mock products and bakeries.
+- Migrated `src/lib/favorites.ts`, `src/components/site/FavoriteButton.tsx`, `src/routes/favoris.tsx` to persist signed-in favorites in `customer_favorites` under RLS; guests retain local favorites and can merge them after sign-in.
+- Updated `src/lib/checkout.functions.ts` to price product add-ons only from the selected product's PostgreSQL option groups; browser labels/prices are ignored. Option IDs must be UUIDs, duplicates are rejected, group min/max selection limits are enforced.
+- Updated cart/checkout presentation (`src/store/cart.ts`, `src/routes/cart.tsx`, `src/routes/checkout.tsx`, `src/components/site/CartDrawer.tsx`) to remove fabricated browser tax/service/delivery estimates. Server-calculated pricing remains authoritative.
+- Updated authenticated reorder and admin image catalogue to resolve current products/variants from the DB. Removed the admin checkout-test route from the production route tree.
+- Added strict WooCommerce CSV parser and tests (`scripts/woocommerce-csv.mjs`, `scripts/woocommerce-csv.d.mts`, `tests/woocommerce-csv.test.ts`); added PostgreSQL importer `scripts/import-woocommerce-csv.mjs` with idempotent source IDs, active stock rules, variant creation, explicit unsupported-type failures, no bakery creation, dry-run by default and explicit `--commit`.
+- Added importer tests `tests/woocommerce-importer.test.ts`, structural RLS/migration test `supabase/tests/woocommerce_catalog_foundation.sql`, and added that SQL test to `.github/workflows/inntime.yml`.
+- Migration `supabase/migrations/20261208000100_woocommerce_catalog_foundation.sql` adds WooCommerce IDs, SKU, stock fields, active variants, product option groups/options and user favorites. Public option reads are scoped to active products and bakeries.
+
+### Verification actually observed
+
+- Earlier PR-head workflow [47995218585](https://github.com/takatakca/cake-concierge/actions/runs/47995218585) passed Build application and isolated Database migrations/tenant isolation, with deployment skipped, on SHA `235c2626a7e2c7c0c2340d97864dfb16fa93701d`.
+- The current head `23f0fe3...` has **no current workflow run/status attached** in the last GitHub check. Later route changes, importer tests and the final workflow SQL step are not CI-certified yet. Do not cite the earlier green run as proof for the current head.
+- Current PR remains draft; do not merge until exact-head CI succeeds and mergeability is rechecked.
+
+### Data and owner blockers
+
+- Drive handoff note records Matt's 2026-12-08 decision that Cake Concierge is the intended project for `inntime.ca`; this records domain choice only, not permission to change DNS or cut over. Existing public host still serves WooCommerce.
+- No authentic WooCommerce export CSV or active bakery UUID was found in the project Drive note. The importer has not been run and no catalogue rows were written.
+- No authorized production DB credentials/project or verified host/backup/restore point was available. The branch migration is still in the existing Supabase/PostgreSQL integration; Coolify self-hosted PostgreSQL connection and migration are not verified.
+- Standard WooCommerce attributes are stored on variants, not auto-created as add-on groups. True add-ons need explicit merchant/source data; no values are invented.
+- `/devis` now reads real bakery names but explicitly does not claim that a quote request was sent; the merchant notification channel is not connected. SMTP-only customer/vendor notifications remain unverified.
+- No Stripe charge/refund, Uber quote/dispatch, email/SMS, production migration, DNS change, deployment or customer order was performed.
+- No /services or /pricing route source was found in the repository; the public domain remains the legacy WooCommerce storefront, so public app route/SHA acceptance is not available.
+
+### Exact next steps
+
+1. Re-read this handoff and PR #6. Verify current branch HEAD and latest PR checks. Obtain a real CI run for the exact head `23f0fe3...` (new commits created by the GitHub connector have not surfaced new workflow runs so far); fix tests/build/type errors.
+2. Run the read-only LIVE parity audit on the exact branch and ensure no public route/component imports `@/data/mock`.
+3. Obtain the actual WooCommerce Products CSV and confirmed active bakery UUID; run importer dry-run against the authorized PostgreSQL target, inspect generated SQL, then only run `--commit` after the owner authorizes the target/write. No product data should be invented.
+4. Complete remaining language selector, registration discount popup (amount only from notes), mobile help bubble and Loi 25 consent/rights flow.
+5. Implement/verify SMTP notifications and remaining commerce features only with authorized provider configuration; no external send or billable provider operation without Matt's explicit YES per item.
+6. Keep issue #5 open until host/backup/rollback, public SHA and authorized real order/payment/delivery acceptance are proved.
+
+— Taktak
 ## 2026-12-08 — Additional review / competitor / importer correction
 
 - Direct competitor research: Les Glaceurs. Their site exposes category/collection navigation, size/portion and flavour variants, custom-cake lead times, clear paid-order → preparation → packing → delivery/tracking or pickup workflow, and delivery-area/fee information. Sources: https://lesglaceurs.ca/collections/gateaux ; https://lesglaceurs.ca/products/gateau-collection-couture ; https://lesglaceurs.ca/pages/faq . Opportunities: clear real variant/portion configuration, stock/prep lead time, pickup/delivery choice and status tracking, plus a separate corporate/custom quote path. Public research only; no competitor data reused.
