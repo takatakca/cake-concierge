@@ -49,7 +49,7 @@ for(const r of products){
  const stock=(r["Stock status"]||"").trim()||null;
  const vars=[bakeryId,slug,r.Name,r.Description||r["Short description"]||null,(r.Categories||"").split(",")[0]||null,price,(r.Images||"").split(",")[0]||null,(r.Published||"").toLowerCase()==="1",wooId,r.SKU||null,stock,r.Permalink||null];
  const psqlVals=vars.map(sqlLiteral).join(",");
- statements.push(`INSERT INTO public.products(bakery_id,slug,name,description,category,base_price_cents,image_url,active,woo_product_id,sku,stock_status,permalink,source_updated_at) VALUES(${psqlVals.slice(0,psqlVals.lastIndexOf(","))},now()) ON CONFLICT(bakery_id,slug) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,category=EXCLUDED.category,base_price_cents=EXCLUDED.base_price_cents,image_url=EXCLUDED.image_url,active=EXCLUDED.active,woo_product_id=EXCLUDED.woo_product_id,sku=EXCLUDED.sku,stock_status=EXCLUDED.stock_status,permalink=EXCLUDED.permalink,source_updated_at=now();`);
+ statements.push(`INSERT INTO public.products(bakery_id,slug,name,description,category,base_price_cents,image_url,active,woo_product_id,sku,stock_status,permalink,source_updated_at) VALUES(${psqlVals},now()) ON CONFLICT(bakery_id,slug) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,category=EXCLUDED.category,base_price_cents=EXCLUDED.base_price_cents,image_url=EXCLUDED.image_url,active=EXCLUDED.active,woo_product_id=EXCLUDED.woo_product_id,sku=EXCLUDED.sku,stock_status=EXCLUDED.stock_status,permalink=EXCLUDED.permalink,source_updated_at=now();`);
  statements.push(`SELECT id FROM public.products WHERE bakery_id=${sqlLiteral(bakeryId)}::uuid AND slug=${sqlLiteral(slug)};`);
  for(let i=1;i<=3;i++){
   const name=r["Attribute "+i+" name"],values=r["Attribute "+i+" value(s)"];
@@ -70,6 +70,6 @@ for(const r of variations){
 }
 statements.push("COMMIT;");
 if(!commit){console.log("Dry-run only. CSV parsed and target bakery checked. Re-run with --commit after reviewing the source export.");process.exit(0);}
-const applied=spawnSync("psql",[process.env.DATABASE_URL,"-X","-v","ON_ERROR_STOP=1"],{input:statements.join("\\n"),encoding:"utf8",maxBuffer:10*1024*1024});
+const applied=spawnSync("psql",[process.env.DATABASE_URL,"-X","-v","ON_ERROR_STOP=1"],{input:statements.join("\n"),encoding:"utf8",maxBuffer:10*1024*1024});
 if(applied.status!==0) throw new Error("PostgreSQL import failed and transaction rolled back: "+applied.stderr);
 console.log("Import committed from supplied WooCommerce CSV; no catalogue rows outside that source were created.");
