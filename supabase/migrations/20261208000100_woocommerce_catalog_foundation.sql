@@ -66,7 +66,7 @@ ALTER TABLE public.product_option_groups ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_options ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS product_option_groups_public_read ON public.product_option_groups;
 CREATE POLICY product_option_groups_public_read ON public.product_option_groups
-  FOR SELECT USING (EXISTS (SELECT 1 FROM public.products p WHERE p.id = product_id AND p.active));
+  FOR SELECT USING (EXISTS (SELECT 1 FROM public.products p JOIN public.bakeries b ON b.id=p.bakery_id WHERE p.id = product_id AND p.active AND b.active));
 DROP POLICY IF EXISTS product_option_groups_vendor_manage ON public.product_option_groups;
 CREATE POLICY product_option_groups_vendor_manage ON public.product_option_groups
   FOR ALL TO authenticated
@@ -74,7 +74,7 @@ CREATE POLICY product_option_groups_vendor_manage ON public.product_option_group
   WITH CHECK (EXISTS (SELECT 1 FROM public.products p JOIN public.bakeries b ON b.id=p.bakery_id WHERE p.id=product_id AND (b.owner_id=auth.uid() OR public.has_role(auth.uid(),'admin'))));
 DROP POLICY IF EXISTS product_options_public_read ON public.product_options;
 CREATE POLICY product_options_public_read ON public.product_options
-  FOR SELECT USING (EXISTS (SELECT 1 FROM public.product_option_groups g JOIN public.products p ON p.id=g.product_id WHERE g.id=option_group_id AND p.active));
+  FOR SELECT USING (EXISTS (SELECT 1 FROM public.product_option_groups g JOIN public.products p ON p.id=g.product_id JOIN public.bakeries b ON b.id=p.bakery_id WHERE g.id=option_group_id AND p.active AND b.active));
 DROP POLICY IF EXISTS product_options_vendor_manage ON public.product_options;
 CREATE POLICY product_options_vendor_manage ON public.product_options
   FOR ALL TO authenticated
@@ -84,5 +84,5 @@ GRANT SELECT ON public.product_option_groups, public.product_options TO anon, au
 GRANT INSERT, UPDATE, DELETE ON public.product_option_groups, public.product_options TO authenticated;
 GRANT ALL ON public.product_option_groups, public.product_options TO service_role;
 
-COMMENT ON TABLE public.product_option_groups IS 'WooCommerce product add-on groups such as coulis, garnishes and decorations; import only source-exported values.';
-COMMENT ON TABLE public.product_options IS 'Individual WooCommerce add-on choices; no catalogue values are seeded by this migration.';
+COMMENT ON TABLE public.product_option_groups IS 'Merchant-defined product add-on groups. Do not infer add-ons from standard WooCommerce variation attributes.';
+COMMENT ON TABLE public.product_options IS 'Merchant-defined add-on choices; no catalogue values are seeded by this migration.';
