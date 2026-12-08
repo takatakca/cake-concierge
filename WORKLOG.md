@@ -1,3 +1,5 @@
+- 2026-12-08 | ChatGPT GPT-6 | codex/woocommerce-postgres-catalog-20261208 → PR #6 (draft) | in progress; latest CI pending | Added PostgreSQL-backed public catalog read model; migrated homepage, catalog listing, product/bakery detail, search, favorites, quick view, recommendations, reorder and image admin; removed fake browser tax/delivery estimates; added WooCommerce CSV parser/importer and regression tests; prior CI 47995218585 passed on earlier head 235c2626, not on current head 23f0fe3 | next: obtain CI on exact current head, finish remaining non-catalogue pages and compliance UX, then await owner CSV/bakery UUID and authorized database/host actions
+
 # Work log
 
 - 2026-12-08 | Taktak (ChatGPT) | codex/woocommerce-postgres-catalog-20261208 → PR pending | PR #6 open (CI not yet observed) | Additive PostgreSQL WooCommerce catalog foundation + CSV importer; competitor review Les Glaceurs; no catalogue rows seeded; CSV export still required | run/verify PR CI, inspect SQL/importer, integrate UI only with real CSV + bakery UUID; do not merge before green checks
