@@ -1,3 +1,12 @@
+## 2026-12-08 — Additional review / competitor / importer correction
+
+- Direct competitor research: Les Glaceurs. Their site exposes category/collection navigation, size/portion and flavour variants, custom-cake lead times, clear paid-order → preparation → packing → delivery/tracking or pickup workflow, and delivery-area/fee information. Sources: https://lesglaceurs.ca/collections/gateaux ; https://lesglaceurs.ca/products/gateau-collection-couture ; https://lesglaceurs.ca/pages/faq . Opportunities: clear real variant/portion configuration, stock/prep lead time, pickup/delivery choice and status tracking, plus a separate corporate/custom quote path. Public research only; no competitor data reused.
+- Review of importer found and corrected a malformed source-code statement block before asking for CI. Current importer head commit: `2677a4e4e5152a5f4aee99605075c05747994142`. It also requires DATABASE_URL and computes a variable product's base price from imported variation prices when WooCommerce parent price is blank/zero.
+- CI lookup for the exact head returned no workflow run yet; do not claim tests or build passed. PR #6 remains draft/open, not merged. Confirm GitHub Actions check arrival and inspect logs.
+- No CSV or bakery UUID supplied; no migration applied or import run. UI mock routes remain unchanged. No production or Stripe actions.
+
+---
+
 ## Concurrent direct — Les Glaceurs (public-site review, 2026-12-08)
 
 - Their public store has structured product collections and filters, including cakes, custom cakes, corporate, wedding/events, vegan and seasonal collections. Product pages expose structured choices such as size/portions and cake flavour, plus a 48-hour order lead time for at least one custom collection. Source: https://lesglaceurs.ca/collections/gateaux and https://lesglaceurs.ca/products/gateau-collection-couture
