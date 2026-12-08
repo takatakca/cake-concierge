@@ -77,5 +77,5 @@ export function cartPricingSummary(lines: CartLine[]) {
   const subtotal = cartSubtotal(lines);
   // Do not invent tax, delivery or service-fee estimates in the browser.
   // The server recomputes all charges from the active pricing configuration.
-  return { subtotal, total: subtotal };
+  return { subtotal };
 }
