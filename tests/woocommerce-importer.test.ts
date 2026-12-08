@@ -71,8 +71,8 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     expect(sql).toContain("ON CONFLICT (woo_product_id)");
     expect(sql).toContain("INSERT INTO public.product_variants");
     expect(sql).toContain("ON CONFLICT (woo_variation_id)");
-    expect(sql).toContain("woo_variation_id=201");
-    expect(sql).toContain("woo_variation_id=202");
+    expect(sql).toContain(",201,");
+    expect(sql).toContain(",202,");
     expect(sql).not.toContain("INSERT INTO public.bakeries");
     expect(sql).not.toContain("INSERT INTO public.product_option_groups");
   });
