@@ -9,11 +9,13 @@ import { interpretLocally, sizesForServings, type SearchConstraints } from "@/li
 import { fallbackSuggestions, searchCatalogue, type SearchHit } from "@/lib/catalogue-search";
 import { isEnabled } from "@/lib/feature-flags";
 import { Sparkles } from "lucide-react";
+import { getPublicCatalog } from "@/lib/catalogue.functions";
 
 const SearchParams = z.object({ q: z.string().optional() });
 
 export const Route = createFileRoute("/recherche")({
   validateSearch: SearchParams,
+  loader: () => getPublicCatalog(),
   head: () => ({
     meta: [
       { title: "Recherche intelligente de gâteaux | INNTIME" },
@@ -64,6 +66,7 @@ const BUDGETS = [
 ];
 
 function SearchPage() {
+  const { products } = Route.useLoaderData();
   const { q } = Route.useSearch();
   const navigate = useNavigate({ from: "/recherche" });
   const runAi = useServerFn(interpretSearch);
@@ -101,12 +104,12 @@ function SearchPage() {
   }, [q]);
 
   const hits: SearchHit[] = useMemo(
-    () => (constraints ? searchCatalogue(constraints) : []),
-    [constraints],
+    () => (constraints ? searchCatalogue(constraints, products) : []),
+    [constraints, products],
   );
   const alternatives = useMemo(
-    () => (constraints && hits.length === 0 ? fallbackSuggestions(constraints) : []),
-    [constraints, hits.length],
+    () => (constraints && hits.length === 0 ? fallbackSuggestions(constraints, products) : []),
+    [constraints, hits.length, products],
   );
 
   const refine = (fn: (c: SearchConstraints) => SearchConstraints) => {
