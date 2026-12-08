@@ -88,6 +88,12 @@ function categorySlug(value: string) {
 
 async function loadPublicCatalog() {
   const client = publicDatabaseClient();
+  const { data: bakeryRows, error: bakeryError } = await client.from("bakeries")
+    .select("id,slug,name,area,blurb,cover_url,prep_minutes,same_day,rating,active")
+    .eq("active", true)
+    .order("name", { ascending: true });
+  if (bakeryError) throw new Error("LIVE_CATALOG_UNAVAILABLE");
+
   const { data, error } = await (client.from("products") as any)
     .select(`
       id,slug,name,bakery_id,base_price_cents,category,description,image_url,active,
@@ -102,6 +108,13 @@ async function loadPublicCatalog() {
   if (error) throw new Error("LIVE_CATALOG_UNAVAILABLE");
   const products: CatalogProduct[] = [];
   const bakeryMap = new Map<string, CatalogBakery>();
+  for (const row of (bakeryRows ?? []) as RawBakery[]) {
+    bakeryMap.set(row.id, {
+      id: row.id, slug: row.slug, name: row.name, area: row.area,
+      blurb: row.blurb, cover: row.cover_url, prepMins: row.prep_minutes,
+      sameDay: row.same_day, rating: row.rating,
+    });
+  }
 
   for (const row of (data ?? []) as RawProduct[]) {
     const bakeryRow = Array.isArray(row.bakeries) ? row.bakeries[0] : row.bakeries;
