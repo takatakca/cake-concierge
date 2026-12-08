@@ -950,6 +950,13 @@ export type Database = {
           label: string
           price_cents: number
           product_id: string
+          woo_variation_id: number | null
+          sku: string | null
+          stock_status: string | null
+          stock_quantity: number | null
+          manage_stock: boolean
+          active: boolean
+          attributes: Json
         }
         Insert: {
           created_at?: string
@@ -957,6 +964,13 @@ export type Database = {
           label: string
           price_cents: number
           product_id: string
+          woo_variation_id?: number | null
+          sku?: string | null
+          stock_status?: string | null
+          stock_quantity?: number | null
+          manage_stock?: boolean
+          active?: boolean
+          attributes?: Json
         }
         Update: {
           created_at?: string
@@ -964,6 +978,13 @@ export type Database = {
           label?: string
           price_cents?: number
           product_id?: string
+          woo_variation_id?: number | null
+          sku?: string | null
+          stock_status?: string | null
+          stock_quantity?: number | null
+          manage_stock?: boolean
+          active?: boolean
+          attributes?: Json
         }
         Relationships: [
           {
@@ -974,6 +995,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      product_option_groups: {
+        Row: { id: string; product_id: string; source_key: string; name: string; required: boolean; min_selections: number; max_selections: number; sort_order: number }
+        Insert: { id?: string; product_id: string; source_key: string; name: string; required?: boolean; min_selections?: number; max_selections?: number; sort_order?: number }
+        Update: { id?: string; product_id?: string; source_key?: string; name?: string; required?: boolean; min_selections?: number; max_selections?: number; sort_order?: number }
+        Relationships: [{ foreignKeyName: "product_option_groups_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }]
+      }
+      product_options: {
+        Row: { id: string; option_group_id: string; source_key: string; name: string; price_delta_cents: number; sort_order: number }
+        Insert: { id?: string; option_group_id: string; source_key: string; name: string; price_delta_cents?: number; sort_order?: number }
+        Update: { id?: string; option_group_id?: string; source_key?: string; name?: string; price_delta_cents?: number; sort_order?: number }
+        Relationships: [{ foreignKeyName: "product_options_option_group_id_fkey"; columns: ["option_group_id"]; isOneToOne: false; referencedRelation: "product_option_groups"; referencedColumns: ["id"] }]
+      }
+      customer_favorites: {
+        Row: { user_id: string; product_id: string; created_at: string }
+        Insert: { user_id: string; product_id: string; created_at?: string }
+        Update: { user_id?: string; product_id?: string; created_at?: string }
+        Relationships: [{ foreignKeyName: "customer_favorites_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }]
       }
       products: {
         Row: {
@@ -988,6 +1027,13 @@ export type Database = {
           name: string
           slug: string
           updated_at: string
+          woo_product_id: number | null
+          sku: string | null
+          stock_status: string | null
+          stock_quantity: number | null
+          manage_stock: boolean
+          permalink: string | null
+          source_updated_at: string | null
         }
         Insert: {
           active?: boolean
@@ -1001,6 +1047,13 @@ export type Database = {
           name: string
           slug: string
           updated_at?: string
+          woo_product_id?: number | null
+          sku?: string | null
+          stock_status?: string | null
+          stock_quantity?: number | null
+          manage_stock?: boolean
+          permalink?: string | null
+          source_updated_at?: string | null
         }
         Update: {
           active?: boolean
@@ -1014,6 +1067,13 @@ export type Database = {
           name?: string
           slug?: string
           updated_at?: string
+          woo_product_id?: number | null
+          sku?: string | null
+          stock_status?: string | null
+          stock_quantity?: number | null
+          manage_stock?: boolean
+          permalink?: string | null
+          source_updated_at?: string | null
         }
         Relationships: [
           {
