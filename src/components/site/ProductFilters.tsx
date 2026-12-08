@@ -1,4 +1,4 @@
-import type { Cake } from "@/data/mock";
+import type { CatalogProduct } from "@/lib/catalogue.functions";
 
 export type Filters = {
   q: string;
@@ -18,7 +18,7 @@ export const TYPE_OPTIONS: { value: string; label: string; keywords: string[] }[
   { value: "vanille", label: "Vanille & caramel", keywords: ["vanille", "vanilla", "caramel", "dulce", "tiramisu", "amaretto", "cafe", "café"] },
 ];
 
-export function sizeOf(c: Cake): string[] {
+export function sizeOf(c: CatalogProduct): string[] {
   const out = new Set<string>();
   for (const v of c.variants) {
     if (v.size.includes('6"')) out.add('6"');
@@ -30,7 +30,7 @@ export function sizeOf(c: Cake): string[] {
 }
 
 export function typeOf(c: Cake): string[] {
-  const hay = `${c.name} ${c.blurb} ${(c.flavours ?? []).join(" ")}`.toLowerCase();
+  const hay = `${c.name} ${c.blurb} ${c.description ?? ""}`.toLowerCase();
   return TYPE_OPTIONS.filter((t) => t.keywords.some((k) => hay.includes(k))).map((t) => t.value);
 }
 
@@ -46,9 +46,7 @@ export function matches(c: Cake, f: Filters): boolean {
       c.slug,
       c.blurb,
       c.description ?? "",
-      (c.seoKeywords ?? []).join(" "),
-      (c.flavours ?? []).join(" "),
-      (c.fillings ?? []).join(" "),
+      c.categoryName ?? "",
       c.categories.join(" "),
     ]
       .join(" ")
