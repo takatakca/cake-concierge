@@ -6,9 +6,11 @@ import { resumeOrderPayment } from "@/lib/payment-recovery.functions";
 import { StripePaymentForm } from "@/components/site/StripePaymentForm";
 import { deliveryStatusLabel, orderStatusLabel } from "@/lib/delivery";
 import { useCart } from "@/store/cart";
-import { cakes, bakeries, DEFAULT_BAKERY_ID } from "@/data/mock";
+import { getPublicCatalog } from "@/lib/catalogue.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/orders/$orderId")({
+  loader: () => getPublicCatalog(),
   head: () => ({
     meta: [
       { title: "Détail de commande — INNTIME" },
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/orders/$orderId")({
 });
 
 function OrderDetailPage() {
+  const { products } = Route.useLoaderData();
   const { orderId } = Route.useParams();
   const navigate = useNavigate();
   const fetchDetail = useServerFn(getOrderDetail);
@@ -74,27 +77,31 @@ function OrderDetailPage() {
 
   const reorder = () => {
     let added = 0;
-    for (const it of items) {
-      const cake = cakes.find((c) => c.id === it.product_id);
-      if (!cake) continue;
-      const variant = cake.variants.find((v) => v.size === it.variant_snapshot) ?? cake.variants[0];
+    let unavailable = 0;
+    for (const item of items) {
+      const product = products.find((candidate) => candidate.id === item.product_id);
+      if (!product) { unavailable += 1; continue; }
+      const variant = product.variants.find((candidate) => candidate.size === item.variant_snapshot);
+      if (!variant) { unavailable += 1; continue; }
       add({
-        productId: cake.id,
-        cakeSlug: cake.slug,
-        name: cake.name,
-        bakeryId: bakeries.find((b) => b.slug === cake.bakerySlug)?.id ?? DEFAULT_BAKERY_ID,
-        bakerySlug: cake.bakerySlug,
+        productId: product.id,
+        cakeSlug: product.slug,
+        name: product.name,
+        bakeryId: product.bakeryId,
+        bakerySlug: product.bakerySlug,
         variantId: variant.id,
         size: variant.size,
         price: variant.price,
         unitPriceSnapshot: variant.price,
-        qty: it.quantity,
-        image: cake.image,
+        qty: item.quantity,
+        image: product.image ?? "",
         modifiers: [],
       });
-      added++;
+      added += 1;
     }
     if (added > 0) void navigate({ to: "/cart" });
+    if (unavailable > 0) toast.warning(`${unavailable} article(s) ne sont plus disponibles au même format et ont été ignorés.`);
+    if (added === 0) toast.error("Aucun article de cette commande n'est actuellement disponible.");
   };
 
   return (
