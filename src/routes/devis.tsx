@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { bakeries } from "@/data/mock";
+import { getPublicCatalog } from "@/lib/catalogue.functions";
 
 export const Route = createFileRoute("/devis")({
+  loader: () => getPublicCatalog(),
   head: () => ({
     meta: [
       { title: "Obtenir un devis — Gâteaux personnalisés INNTIME" },
@@ -15,17 +16,11 @@ export const Route = createFileRoute("/devis")({
 });
 
 function QuotePage() {
-  const [sent, setSent] = useState(false);
+  const { bakeries } = Route.useLoaderData();
+  const [submissionNotice, setSubmissionNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<"pickup" | "delivery">("delivery");
 
-  if (sent) {
-    return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <h1 className="font-display text-4xl">Demande envoyée !</h1>
-        <p className="mt-3 text-muted-foreground">Notre équipe vous reviendra par courriel sous 24 heures avec un devis personnalisé.</p>
-      </div>
-    );
-  }
+
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
@@ -36,7 +31,7 @@ function QuotePage() {
       </p>
 
       <form
-        onSubmit={(e) => { e.preventDefault(); setSent(true); }}
+        onSubmit={(e) => { e.preventDefault(); setSubmissionNotice("Aucune demande n’a été envoyée : le canal de réception du commerce n’est pas encore configuré."); }}
         className="mt-8 grid gap-4 rounded-3xl border border-border bg-card p-6 shadow-card md:grid-cols-2"
       >
         <Field label="Nom complet" name="name" required />
@@ -86,8 +81,9 @@ function QuotePage() {
           <Label>Détails / message</Label>
           <textarea name="details" rows={4} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" placeholder="Décrivez votre vision du gâteau..." />
         </div>
-        <button className="mt-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground md:col-span-2">
-          Envoyer ma demande
+        {submissionNotice && <p role="alert" className="md:col-span-2 rounded-xl border border-border bg-muted p-3 text-sm text-muted-foreground">{submissionNotice}</p>}
+        <button disabled className="mt-2 cursor-not-allowed rounded-full bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground md:col-span-2">
+          Demande en ligne indisponible
         </button>
       </form>
     </div>
