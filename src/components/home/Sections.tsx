@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Reveal, stagger } from "@/lib/motion";
-import { categories, cakes, cakeImage } from "@/data/mock";
+import type { CatalogProduct } from "@/lib/catalogue.functions";
 import { CakeCard } from "@/components/site/CakeCard";
 
 /* ------------------------------- Tracking lookup ------------------------------ */
@@ -136,65 +136,45 @@ export function KnowledgeGuides() {
 
 /* -------------------------------- Categories -------------------------------- */
 
-const FEATURED = [
-  "gateaux-6",
-  "gateaux-8",
-  "gateaux-10",
-  "gateaux-fromage",
-  "cupcakes",
-  "patisseries",
-  "signature",
-  "viennoiseries",
-  "pizza-froide",
-  "fete-meres",
-  "fete-peres",
-];
-
-export function CategoryRail() {
-  const cats = FEATURED.map((slug) => categories.find((c) => c.slug === slug)).filter(Boolean) as typeof categories;
-
+export function CategoryRail({ categories, products }: {
+  categories: Array<{ slug: string; name: string; blurb: string }>;
+  products: CatalogProduct[];
+}) {
+  const visibleCategories = categories.filter((category) =>
+    products.some((product) => product.categories.includes(category.slug)),
+  );
   return (
     <section className="mx-auto max-w-7xl px-4 py-14">
       <Reveal>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-3xl">Parcourir par catégorie</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Du dernier moment aux grandes occasions.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Catégories présentes dans le catalogue actif.</p>
           </div>
           <Link to="/cakes" className="text-sm font-medium text-primary hover:underline">Tout le catalogue →</Link>
         </div>
       </Reveal>
-
       <div className="-mx-4 mt-6 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-        {cats.map((c, i) => {
-          const count = cakes.filter((k) => k.categories.includes(c.slug)).length;
-          const sameDay = cakes.some((k) => k.categories.includes(c.slug) && k.sameDay);
+        {visibleCategories.map((category, index) => {
+          const categoryProducts = products.filter((product) => product.categories.includes(category.slug));
+          const image = categoryProducts.find((product) => product.image)?.image;
+          const sameDay = categoryProducts.some((product) => product.sameDay);
           return (
-            <Reveal key={c.slug} delay={stagger(i, 45)} className="min-w-[74%] snap-start sm:min-w-0">
-              <Link
-                to="/cakes"
-                search={{ category: c.slug }}
-                className="group relative block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img
-                    src={c.image}
-                    alt={c.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+            <Reveal key={category.slug} delay={stagger(index, 45)} className="min-w-[74%] snap-start sm:min-w-0">
+              <Link to="/cakes" search={{ category: category.slug }}
+                className="group relative block h-full overflow-hidden rounded-2xl border border-border bg-card shadow-card transition hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <div className="aspect-[4/3] overflow-hidden bg-muted">
+                  {image ? <img src={image} alt={category.name} loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    : <div className="grid h-full w-full place-items-center text-xs text-muted-foreground">Images non fournies</div>}
                 </div>
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-lg">{c.name}</h3>
-                    {sameDay && (
-                      <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-foreground">
-                        Jour même
-                      </span>
-                    )}
+                    <h3 className="font-display text-lg">{category.name}</h3>
+                    {sameDay && <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-foreground">Jour même</span>}
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{c.blurb}</p>
-                  {count > 0 && <p className="mt-2 text-[11px] text-muted-foreground">{count} produits</p>}
+                  {category.blurb && <p className="mt-1 text-xs text-muted-foreground">{category.blurb}</p>}
+                  <p className="mt-2 text-[11px] text-muted-foreground">{categoryProducts.length} produits actifs</p>
                 </div>
               </Link>
             </Reveal>
@@ -207,54 +187,29 @@ export function CategoryRail() {
 
 /* ------------------------------ Product rails ------------------------------- */
 
-function pick(predicate: (c: (typeof cakes)[number]) => boolean, limit = 8) {
-  const seen = new Set<string>();
-  const out: typeof cakes = [];
-  for (const c of cakes) {
-    if (out.length >= limit) break;
-    if (seen.has(c.slug) || !predicate(c)) continue;
-    seen.add(c.slug);
-    out.push(c);
+export function ProductRails({ products, categories }: {
+  products: CatalogProduct[];
+  categories: Array<{ slug: string; name: string; blurb: string }>;
+}) {
+  const rails: Array<{ title: string; items: CatalogProduct[]; search?: { category: string } }> = [];
+  const sameDay = products.filter((product) => product.sameDay);
+  if (sameDay.length) rails.push({ title: "Livraison aujourd'hui", items: sameDay.slice(0, 8) });
+  for (const category of categories) {
+    const items = products.filter((product) => product.categories.includes(category.slug));
+    if (items.length >= 2) rails.push({ title: category.name, items: items.slice(0, 8), search: { category: category.slug } });
   }
-  return out;
-}
-
-const hasImage = (c: (typeof cakes)[number]) => Boolean(cakeImage(c));
-const inCat = (c: (typeof cakes)[number], slug: string) => c.categories.includes(slug);
-const matches = (c: (typeof cakes)[number], words: string[]) =>
-  words.some((w) => c.name.toLowerCase().includes(w));
-
-export function ProductRails() {
-  const rails: { title: string; items: typeof cakes; search?: { category: string } }[] = [
-    { title: "Populaires", items: pick((c) => c.hasRealImage) },
-    { title: "Livraison aujourd'hui", items: pick((c) => c.sameDay && hasImage(c)) },
-    { title: "Gâteaux au chocolat", items: pick((c) => matches(c, ["chocolat", "nutella", "ferrero"])) },
-    { title: "Gâteaux aux fruits", items: pick((c) => matches(c, ["fraise", "fruit", "framboise", "citron", "mangue"])) },
-    { title: "Cheesecakes", items: pick((c) => inCat(c, "gateaux-fromage") || inCat(c, "gateaux-fromage-10")) },
-    { title: 'Formats 6"', items: pick((c) => inCat(c, "gateaux-6")), search: { category: "gateaux-6" } },
-    { title: 'Formats 8"', items: pick((c) => inCat(c, "gateaux-8")), search: { category: "gateaux-8" } },
-    { title: 'Formats 10"', items: pick((c) => inCat(c, "gateaux-10")), search: { category: "gateaux-10" } },
-    { title: "Petits plaisirs", items: pick((c) => inCat(c, "patisseries") || inCat(c, "cupcakes") || inCat(c, "biscuits-biscotti")) },
-  ].filter((r) => r.items.length > 0);
-
   return (
     <div className="space-y-12 py-4">
       {rails.map((rail) => (
         <section key={rail.title} className="mx-auto max-w-7xl px-4">
           <div className="flex items-end justify-between gap-3">
             <h2 className="font-display text-2xl sm:text-3xl">{rail.title}</h2>
-            <Link
-              to="/cakes"
-              search={rail.search ?? {}}
-              className="shrink-0 text-sm font-medium text-primary hover:underline"
-            >
-              Voir tout →
-            </Link>
+            <Link to="/cakes" search={rail.search ?? {}} className="shrink-0 text-sm font-medium text-primary hover:underline">Voir tout →</Link>
           </div>
           <div className="-mx-4 mt-5 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 md:grid-cols-3 lg:grid-cols-4">
-            {rail.items.map((c, i) => (
-              <Reveal key={c.slug} delay={stagger(i, 40)} className="min-w-[66%] snap-start sm:min-w-0">
-                <CakeCard cake={c} />
+            {rail.items.map((product, index) => (
+              <Reveal key={product.id} delay={stagger(index, 40)} className="min-w-[66%] snap-start sm:min-w-0">
+                <CakeCard cake={product} />
               </Reveal>
             ))}
           </div>
