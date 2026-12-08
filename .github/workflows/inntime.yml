@@ -78,7 +78,8 @@ jobs:
         run: |
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/stripe_webhook_claim.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customer_order_visibility.sql
-          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/checkout_order.sql\n          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/woocommerce_catalog_foundation.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/checkout_order.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/woocommerce_catalog_foundation.sql
         env:
           PGHOST: 127.0.0.1
           PGPORT: "54322"
