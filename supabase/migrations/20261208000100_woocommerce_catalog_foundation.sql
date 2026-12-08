@@ -4,6 +4,8 @@ ALTER TABLE public.products
   ADD COLUMN IF NOT EXISTS woo_product_id BIGINT,
   ADD COLUMN IF NOT EXISTS sku TEXT,
   ADD COLUMN IF NOT EXISTS stock_status TEXT,
+  ADD COLUMN IF NOT EXISTS stock_quantity INTEGER,
+  ADD COLUMN IF NOT EXISTS manage_stock BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS permalink TEXT,
   ADD COLUMN IF NOT EXISTS source_updated_at TIMESTAMPTZ;
 CREATE UNIQUE INDEX IF NOT EXISTS products_woo_product_id_unique
@@ -13,6 +15,9 @@ ALTER TABLE public.product_variants
   ADD COLUMN IF NOT EXISTS woo_variation_id BIGINT,
   ADD COLUMN IF NOT EXISTS sku TEXT,
   ADD COLUMN IF NOT EXISTS stock_status TEXT,
+  ADD COLUMN IF NOT EXISTS stock_quantity INTEGER,
+  ADD COLUMN IF NOT EXISTS manage_stock BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT true,
   ADD COLUMN IF NOT EXISTS attributes JSONB NOT NULL DEFAULT '{}'::jsonb;
 CREATE UNIQUE INDEX IF NOT EXISTS product_variants_woo_variation_id_unique
   ON public.product_variants(woo_variation_id) WHERE woo_variation_id IS NOT NULL;
