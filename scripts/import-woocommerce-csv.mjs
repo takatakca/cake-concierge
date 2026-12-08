@@ -1,79 +1,285 @@
 #!/usr/bin/env node
 /**
- * Import a WooCommerce Products CSV into the existing INNTIME Supabase/PostgreSQL schema.
- * Requires DATABASE_URL and an explicit existing bakery UUID (--bakery-id).
- * No rows are invented; only CSV rows are imported. Dry-run is the default.
+ * Import an authentic WooCommerce Products CSV into the existing PostgreSQL catalog.
+ * Requires DATABASE_URL and an explicit existing active bakery UUID.
+ * Dry-run is the default. --commit is required to write.
  */
 import fs from "node:fs";
 import process from "node:process";
 import { spawnSync } from "node:child_process";
+import { parseWooCommerceCsv } from "./woocommerce-csv.mjs";
 
-function parseCsv(input) {
-  const rows=[]; let row=[], field="", quoted=false;
-  for(let i=0;i<input.length;i++){
-    const c=input[i];
-    if(quoted){ if(c==='"' && input[i+1]==='"'){field+='"';i++;} else if(c==='"') quoted=false; else field+=c; }
-    else if(c==='"') quoted=true;
-    else if(c===","){row.push(field);field="";}
-    else if(c==="\n"){row.push(field.replace(/\r$/,"")); if(row.some(v=>v!=="")) rows.push(row); row=[];field="";}
-    else field+=c;
+const arg = (name) => {
+  const index = process.argv.indexOf(name);
+  return index < 0 ? null : process.argv[index + 1];
+};
+const csvPath = arg("--csv");
+const bakeryId = arg("--bakery-id");
+const commit = process.argv.includes("--commit");
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) throw new Error("DATABASE_URL is required");
+if (!csvPath || !bakeryId) {
+  throw new Error("Usage: DATABASE_URL=... node scripts/import-woocommerce-csv.mjs --csv products.csv --bakery-id <existing UUID> [--commit]");
+}
+if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(bakeryId)) {
+  throw new Error("--bakery-id must be an existing UUID");
+}
+
+const rows = parseWooCommerceCsv(fs.readFileSync(csvPath, "utf8"));
+const requiredHeaders = ["ID", "Type", "Name", "Published"];
+for (const header of requiredHeaders) {
+  if (!Object.hasOwn(rows[0] ?? {}, header)) throw new Error(`WooCommerce CSV is missing required column: ${header}`);
+}
+
+const sqlLiteral = (value) => {
+  if (value === null || value === undefined) return "NULL";
+  const text = String(value);
+  if (text.includes("\0")) throw new Error("CSV contains a NUL character that PostgreSQL cannot store");
+  return "'" + text.replace(/'/g, "''") + "'";
+};
+const sqlJson = (value) => sqlLiteral(JSON.stringify(value)) + "::jsonb";
+const flag = (value) => ["1", "yes", "true", "publish", "published"].includes(String(value ?? "").trim().toLowerCase());
+const parseId = (value, label) => {
+  const id = Number(String(value ?? "").trim());
+  if (!Number.isSafeInteger(id) || id <= 0) throw new Error(`Invalid WooCommerce ${label}: ${value}`);
+  return id;
+};
+const parseCents = (value, label, { allowEmpty = false } = {}) => {
+  const text = String(value ?? "").trim();
+  if (!text && allowEmpty) return null;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) throw new Error(`Invalid ${label}: ${value}`);
+  const cents = Math.round(Number(text) * 100);
+  if (!Number.isSafeInteger(cents) || cents < 0) throw new Error(`Invalid ${label}: ${value}`);
+  return cents;
+};
+const slugify = (value) => String(value).toLowerCase().normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "").slice(0, 180);
+const firstImage = (value) => String(value ?? "").split(",").map((part) => part.trim()).find(Boolean) ?? null;
+const firstCategory = (value) => {
+  const first = String(value ?? "").split(",").map((part) => part.trim()).find(Boolean);
+  return first ? first.split(">").map((part) => part.trim()).filter(Boolean).at(-1) ?? first : null;
+};
+const saleIsActive = (row) => {
+  const sale = String(row["Sale price"] ?? "").trim();
+  if (!sale) return false;
+  const now = Date.now();
+  const start = String(row["Date sale price starts"] ?? "").trim();
+  const end = String(row["Date sale price ends"] ?? "").trim();
+  const startTime = start ? Date.parse(start + "T00:00:00Z") : Number.NEGATIVE_INFINITY;
+  const endTime = end ? Date.parse(end + "T23:59:59Z") : Number.POSITIVE_INFINITY;
+  if ((start && !Number.isFinite(startTime)) || (end && !Number.isFinite(endTime))) {
+    throw new Error("Invalid WooCommerce sale date");
   }
-  if(quoted) throw new Error("CSV has an unterminated quoted field");
-  if(field.length||row.length){row.push(field.replace(/\r$/,""));if(row.some(v=>v!==""))rows.push(row);}
-  if(!rows.length) throw new Error("CSV is empty");
-  const headers=rows.shift().map(h=>h.trim());
-  return rows.map(values=>Object.fromEntries(headers.map((h,i)=>[h,values[i]??""])));
+  return now >= startTime && now <= endTime;
+};
+const priceFor = (row, label, allowEmpty = false) => {
+  const regular = parseCents(row["Regular price"] || row.Price, label, { allowEmpty: true });
+  const sale = saleIsActive(row) ? parseCents(row["Sale price"], label + " sale price") : null;
+  const result = sale ?? regular;
+  if (result === null && !allowEmpty) throw new Error(`Missing ${label} for WooCommerce row ${row.ID}`);
+  return result;
+};
+const stockFor = (row) => {
+  const stockStatus = String(row["Stock status"] ?? "").trim().toLowerCase()
+    || (String(row["In stock?"] ?? "").trim() ? (flag(row["In stock?"]) ? "instock" : "outofstock") : null);
+  const manageStock = flag(row["Manage stock?"]);
+  const quantityText = String(row.Stock ?? "").trim();
+  const stockQuantity = quantityText ? Number(quantityText) : null;
+  if (stockQuantity !== null && (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
+    throw new Error(`Invalid stock quantity for WooCommerce row ${row.ID}`);
+  }
+  const backorders = String(row["Backorders allowed?"] ?? "").trim().toLowerCase();
+  const available = stockStatus !== "outofstock" && !(manageStock && stockQuantity === 0 && !["yes", "notify"].includes(backorders));
+  return { stockStatus, manageStock, stockQuantity, available };
+};
+const bakeryCheck = spawnSync("psql", [
+  databaseUrl, "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c",
+  `select count(*) from public.bakeries where id='${bakeryId}'::uuid and active=true`,
+], { encoding: "utf8" });
+if (bakeryCheck.error || bakeryCheck.status !== 0) {
+  throw new Error("PostgreSQL connection/lookup failed: " + (bakeryCheck.stderr || bakeryCheck.error?.message || "unknown psql error"));
 }
-const arg=(name)=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1]};
-const csvPath=arg("--csv"), bakeryId=arg("--bakery-id"), commit=process.argv.includes("--commit");
-if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
-if(!csvPath||!bakeryId) throw new Error("Usage: DATABASE_URL=... node scripts/import-woocommerce-csv.mjs --csv products.csv --bakery-id <existing UUID> [--commit]");
-if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(bakeryId)) throw new Error("--bakery-id must be an existing UUID");
-const rows=parseCsv(fs.readFileSync(csvPath,"utf8"));
+if (bakeryCheck.stdout.trim() !== "1") {
+  throw new Error("Bakery UUID not found or inactive; importer never creates fictional bakeries");
+}
 
-const sqlLiteral=(v)=>v===null||v===undefined?"NULL":"'"+String(v).replace(/'/g,"''")+"'";
-const sqlJson=(v)=>sqlLiteral(JSON.stringify(v))+"::jsonb";
-const bakeryExists=spawnSync("psql",[process.env.DATABASE_URL,"-X","-A","-t","-v","ON_ERROR_STOP=1","-c",`select count(*) from public.bakeries where id='${bakeryId}'::uuid and active=true`],{encoding:"utf8"});
-if(bakeryExists.status!==0) throw new Error("psql connection/lookup failed: "+bakeryExists.stderr);
-if(bakeryExists.stdout.trim()!=="1") throw new Error("Bakery UUID not found or inactive; importer never creates fictional bakeries");
-const products=rows.filter(r=>(r.Type||"").toLowerCase()!=="variation" && (r.Name||"").trim());
-const variations=rows.filter(r=>(r.Type||"").toLowerCase()==="variation");
-const statements=["BEGIN;"];
-const productIds=new Map();
-console.log(JSON.stringify({mode:commit?"commit":"dry-run",csvRows:rows.length,products:products.length,variations:variations.length,bakeryId},null,2));
-for(const r of products){
- const wooId=Number(r.ID); if(!Number.isSafeInteger(wooId)||wooId<=0) throw new Error("Invalid WooCommerce product ID");
- const priceText=(r["Regular price"]||r.Price||"").trim();
- const price=priceText?Math.round(Number(priceText)*100):0;
- if(!Number.isSafeInteger(price)||price<0) throw new Error("Invalid price for product "+wooId);
- const slug=(r.Slug||String(r.Name).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")).slice(0,180);
- const stock=(r["Stock status"]||"").trim()||null;
- const vars=[bakeryId,slug,r.Name,r.Description||r["Short description"]||null,(r.Categories||"").split(",")[0]||null,price,(r.Images||"").split(",")[0]||null,(r.Published||"").toLowerCase()==="1",wooId,r.SKU||null,stock,r.Permalink||null];
- const psqlVals=vars.map(sqlLiteral).join(",");
- statements.push(`INSERT INTO public.products(bakery_id,slug,name,description,category,base_price_cents,image_url,active,woo_product_id,sku,stock_status,permalink,source_updated_at) VALUES(${psqlVals},now()) ON CONFLICT(bakery_id,slug) DO UPDATE SET name=EXCLUDED.name,description=EXCLUDED.description,category=EXCLUDED.category,base_price_cents=EXCLUDED.base_price_cents,image_url=EXCLUDED.image_url,active=EXCLUDED.active,woo_product_id=EXCLUDED.woo_product_id,sku=EXCLUDED.sku,stock_status=EXCLUDED.stock_status,permalink=EXCLUDED.permalink,source_updated_at=now();`);
- statements.push(`SELECT id FROM public.products WHERE bakery_id=${sqlLiteral(bakeryId)}::uuid AND slug=${sqlLiteral(slug)};`);
- for(let i=1;i<=3;i++){
-  const name=r["Attribute "+i+" name"],values=r["Attribute "+i+" value(s)"];
-  if(!name||!values) continue;
-  const key="woo-attribute-"+i;
-  statements.push(`WITH p AS (SELECT id FROM public.products WHERE bakery_id=${sqlLiteral(bakeryId)}::uuid AND slug=${sqlLiteral(slug)}), g AS (INSERT INTO public.product_option_groups(product_id,source_key,name) SELECT id,${sqlLiteral(key)},${sqlLiteral(name)} FROM p ON CONFLICT(product_id,source_key) DO UPDATE SET name=EXCLUDED.name RETURNING id) INSERT INTO public.product_options(option_group_id,source_key,name) SELECT g.id, lower(trim(v)), trim(v) FROM g CROSS JOIN unnest(string_to_array(${sqlLiteral(values)}, ',')) v WHERE trim(v)<>'' ON CONFLICT(option_group_id,source_key) DO UPDATE SET name=EXCLUDED.name;`);
- }
- productIds.set(wooId,{slug});
+const products = rows.filter((row) => String(row.Type).toLowerCase() !== "variation");
+const variations = rows.filter((row) => String(row.Type).toLowerCase() === "variation");
+const supportedTypes = new Set(["simple", "variable"]);
+const seenIds = new Set();
+for (const row of products) {
+  const id = parseId(row.ID, "product ID");
+  if (seenIds.has(id)) throw new Error(`Duplicate WooCommerce product ID ${id}`);
+  seenIds.add(id);
+  const type = String(row.Type).toLowerCase();
+  if (!supportedTypes.has(type)) throw new Error(`Unsupported WooCommerce product type "${type}" (ID ${id}); no partial import was generated`);
+  if (!String(row.Name ?? "").trim()) throw new Error(`Missing product name for WooCommerce product ${id}`);
+  if (!row.Slug && !slugify(row.Name)) throw new Error(`Cannot derive a valid slug for WooCommerce product ${id}`);
+  if (type === "simple") priceFor(row, "product price");
 }
-for(const r of variations){
- const parent=Number(r.Parent),product=productIds.get(parent); if(!product) continue;
- const variationId=Number(r.ID); if(!Number.isSafeInteger(variationId)||variationId<=0) throw new Error("Invalid variation ID");
- const price=Math.round(Number(r["Regular price"]||r.Price||0)*100);
- if(!Number.isSafeInteger(price)||price<0) throw new Error("Invalid variation price "+variationId);
- const attrs={}; for(let i=1;i<=3;i++){const k=r["Attribute "+i+" name"],v=r["Attribute "+i+" value(s)"];if(k&&v)attrs[k]=v;}
- const label=Object.values(attrs).join(" / ")||r.Name||"Variation "+variationId;
- statements.push(`INSERT INTO public.product_variants(product_id,label,price_cents,woo_variation_id,sku,stock_status,attributes) SELECT id,${sqlLiteral(label)},${price},${variationId},${sqlLiteral(r.SKU||null)},${sqlLiteral(r["Stock status"]||null)},${sqlJson(attrs)} FROM public.products WHERE bakery_id=${sqlLiteral(bakeryId)}::uuid AND slug=${sqlLiteral(product.slug)} ON CONFLICT (woo_variation_id) WHERE woo_variation_id IS NOT NULL DO UPDATE SET label=EXCLUDED.label,price_cents=EXCLUDED.price_cents,sku=EXCLUDED.sku,stock_status=EXCLUDED.stock_status,attributes=EXCLUDED.attributes;`);
+for (const row of variations) {
+  const id = parseId(row.ID, "variation ID");
+  if (seenIds.has(id)) throw new Error(`Duplicate WooCommerce ID ${id}`);
+  seenIds.add(id);
+  if (!row.Parent) throw new Error(`Variation ${id} has no parent product ID`);
+  priceFor(row, "variation price");
 }
-for(const [wooId,product] of productIds){
- statements.push(`UPDATE public.products p SET base_price_cents=(SELECT min(v.price_cents) FROM public.product_variants v WHERE v.product_id=p.id), source_updated_at=now() WHERE p.bakery_id=${sqlLiteral(bakeryId)}::uuid AND p.slug=${sqlLiteral(product.slug)} AND p.woo_product_id=${wooId} AND p.base_price_cents=0 AND EXISTS (SELECT 1 FROM public.product_variants v WHERE v.product_id=p.id);`);
+
+const productByWooId = new Map(products.map((row) => [Number(row.ID), {
+  row,
+  id: Number(row.ID),
+  type: String(row.Type).toLowerCase(),
+  slug: String(row.Slug || slugify(row.Name)).slice(0, 180),
+}]));
+for (const row of variations) {
+  const parentId = parseId(row.Parent, "variation parent ID");
+  if (!productByWooId.has(parentId)) {
+    throw new Error(`Variation ${row.ID} references parent ${parentId}, which is absent from the CSV`);
+  }
+  if (productByWooId.get(parentId).type !== "variable") {
+    throw new Error(`Variation ${row.ID} belongs to non-variable product ${parentId}`);
+  }
+}
+
+const unsupportedColumns = ["Attribute 1 name", "Attribute 2 name", "Attribute 3 name"];
+const statements = ["BEGIN;"];
+const wooProductIds = [...productByWooId.keys()];
+const idArray = wooProductIds.length ? "ARRAY[" + wooProductIds.join(",") + "]::bigint[]" : "ARRAY[]::bigint[]";
+statements.push(`DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.products
+    WHERE woo_product_id = ANY(${idArray}) AND bakery_id <> ${sqlLiteral(bakeryId)}::uuid
+  ) THEN
+    RAISE EXCEPTION 'A WooCommerce product is already linked to a different bakery UUID';
+  END IF;
+END $$;`);
+
+for (const product of productByWooId.values()) {
+  const row = product.row;
+  const price = priceFor(row, "product price", product.type === "variable") ?? 0;
+  const stock = stockFor(row);
+  const published = flag(row.Published);
+  const active = published && stock.available;
+  const productValues = [
+    bakeryId, product.slug, String(row.Name).trim(),
+    row.Description || row["Short description"] || null,
+    firstCategory(row.Categories), price, firstImage(row.Images),
+    active, product.id, row.SKU || null, stock.stockStatus,
+    stock.stockQuantity, stock.manageStock, row.Permalink || null,
+  ];
+  statements.push(`INSERT INTO public.products(
+    bakery_id,slug,name,description,category,base_price_cents,image_url,active,
+    woo_product_id,sku,stock_status,stock_quantity,manage_stock,permalink,source_updated_at
+  ) VALUES(${productValues.map(sqlLiteral).join(",")},now())
+  ON CONFLICT (woo_product_id) WHERE woo_product_id IS NOT NULL
+  DO UPDATE SET
+    slug=EXCLUDED.slug,name=EXCLUDED.name,description=EXCLUDED.description,
+    category=EXCLUDED.category,base_price_cents=EXCLUDED.base_price_cents,
+    image_url=EXCLUDED.image_url,active=EXCLUDED.active,sku=EXCLUDED.sku,
+    stock_status=EXCLUDED.stock_status,stock_quantity=EXCLUDED.stock_quantity,
+    manage_stock=EXCLUDED.manage_stock,permalink=EXCLUDED.permalink,source_updated_at=now();`);
+  statements.push(`UPDATE public.product_variants
+    SET active=false
+    WHERE product_id=(SELECT id FROM public.products WHERE woo_product_id=${product.id});`);
+
+  if (product.type === "simple") {
+    const variantLabel = String(row["Attribute 1 value(s)"] || "Format standard").trim();
+    statements.push(`INSERT INTO public.product_variants(
+      product_id,label,price_cents,woo_variation_id,sku,stock_status,stock_quantity,manage_stock,active,attributes
+    ) SELECT id,${sqlLiteral(variantLabel)},${priceFor(row, "product price")},${product.id},
+      ${sqlLiteral(row.SKU || null)},${sqlLiteral(stock.stockStatus)},${sqlLiteral(stock.stockQuantity)},
+      ${stock.manageStock},${active},'{}'::jsonb
+    FROM public.products WHERE woo_product_id=${product.id}
+    ON CONFLICT (woo_variation_id) WHERE woo_variation_id IS NOT NULL
+    DO UPDATE SET label=EXCLUDED.label,price_cents=EXCLUDED.price_cents,sku=EXCLUDED.sku,
+      stock_status=EXCLUDED.stock_status,stock_quantity=EXCLUDED.stock_quantity,
+      manage_stock=EXCLUDED.manage_stock,active=EXCLUDED.active,attributes=EXCLUDED.attributes;`);
+  }
+
+  for (let index = 1; index <= 3; index += 1) {
+    const name = row[`Attribute ${index} name];
+    const values = row[`Attribute ${index} value(s)`];
+    if (!name || !values) continue;
+    const sourceKey = `woo-attribute-${index}`;
+    statements.push(`WITH product AS (
+      SELECT id FROM public.products WHERE woo_product_id=${product.id}
+    ), group_row AS (
+      INSERT INTO public.product_option_groups(product_id,source_key,name)
+      SELECT id,${sqlLiteral(sourceKey)},${sqlLiteral(name)} FROM product
+      ON CONFLICT(product_id,source_key) DO UPDATE SET name=EXCLUDED.name
+      RETURNING id
+    )
+    INSERT INTO public.product_options(option_group_id,source_key,name)
+    SELECT group_row.id,lower(trim(option_value)),trim(option_value)
+    FROM group_row CROSS JOIN unnest(string_to_array(${sqlLiteral(values)}, ',')) option_value
+    WHERE trim(option_value)<>''
+    ON CONFLICT(option_group_id,source_key) DO UPDATE SET name=EXCLUDED.name;`);
+  }
+}
+
+for (const row of variations) {
+  const variationId = parseId(row.ID, "variation ID");
+  const parentId = parseId(row.Parent, "variation parent ID");
+  const stock = stockFor(row);
+  const published = row.Published === "" ? flag(productByWooId.get(parentId).row.Published) : flag(row.Published);
+  const active = published && stock.available;
+  const attributes = {};
+  for (let index = 1; index <= 3; index += 1) {
+    const name = row[`Attribute ${index} name`];
+    const value = row[`Attribute ${index} value(s)`];
+    if (name && value) attributes[name] = value;
+  }
+  const label = Object.values(attributes).join(" / ") || String(row.Name || `Format ${variationId}`);
+  statements.push(`INSERT INTO public.product_variants(
+    product_id,label,price_cents,woo_variation_id,sku,stock_status,stock_quantity,manage_stock,active,attributes
+  ) SELECT id,${sqlLiteral(label)},${priceFor(row, "variation price")},${variationId},
+    ${sqlLiteral(row.SKU || null)},${sqlLiteral(stock.stockStatus)},${sqlLiteral(stock.stockQuantity)},
+    ${stock.manageStock},${active},${sqlJson(attributes)}
+  FROM public.products WHERE woo_product_id=${parentId}
+  ON CONFLICT (woo_variation_id) WHERE woo_variation_id IS NOT NULL
+  DO UPDATE SET label=EXCLUDED.label,price_cents=EXCLUDED.price_cents,sku=EXCLUDED.sku,
+    stock_status=EXCLUDED.stock_status,stock_quantity=EXCLUDED.stock_quantity,
+    manage_stock=EXCLUDED.manage_stock,active=EXCLUDED.active,attributes=EXCLUDED.attributes;`);
+}
+
+for (const product of productByWooId.values()) {
+  if (product.type !== "variable") continue;
+  statements.push(`UPDATE public.products p
+    SET base_price_cents=COALESCE((
+      SELECT min(v.price_cents) FROM public.product_variants v
+      WHERE v.product_id=p.id AND v.active
+    ),0),
+    active=p.active AND EXISTS (
+      SELECT 1 FROM public.product_variants v WHERE v.product_id=p.id AND v.active
+    ),
+    source_updated_at=now()
+    WHERE p.woo_product_id=${product.id};`);
 }
 statements.push("COMMIT;");
-if(!commit){console.log("Dry-run only. CSV parsed and target bakery checked. Re-run with --commit after reviewing the source export.");process.exit(0);}
-const applied=spawnSync("psql",[process.env.DATABASE_URL,"-X","-v","ON_ERROR_STOP=1"],{input:statements.join("\n"),encoding:"utf8",maxBuffer:10*1024*1024});
-if(applied.status!==0) throw new Error("PostgreSQL import failed and transaction rolled back: "+applied.stderr);
-console.log("Import committed from supplied WooCommerce CSV; no catalogue rows outside that source were created.");
+
+console.log(JSON.stringify({
+  mode: commit ? "commit" : "dry-run",
+  csvRows: rows.length,
+  products: products.length,
+  variations: variations.length,
+  simpleProducts: [...productByWooId.values()].filter((product) => product.type === "simple").length,
+  variableProducts: [...productByWooId.values()].filter((product) => product.type === "variable").length,
+  bakeryId,
+}, null, 2));
+
+if (!commit) {
+  console.log("Dry-run only: source CSV and bakery mapping validated; no catalogue rows were written.");
+  process.exit(0);
+}
+
+const applied = spawnSync("psql", [databaseUrl, "-X", "-v", "ON_ERROR_STOP=1"], {
+  input: statements.join("\n"),
+  encoding: "utf8",
+  maxBuffer: 20 * 1024 * 1024,
+});
+if (applied.error || applied.status !== 0) {
+  throw new Error("PostgreSQL import failed; transaction rolled back: " + (applied.stderr || applied.error?.message || "unknown psql error"));
+}
+console.log("Import committed from the supplied WooCommerce CSV. No rows outside that source were created.");
