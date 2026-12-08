@@ -1,0 +1,34 @@
+import { describe, expect, test } from "bun:test";
+import { parseWooCommerceCsv } from "../scripts/woocommerce-csv.mjs";
+
+describe("parseWooCommerceCsv", () => {
+  test("handles BOM, CRLF, quoted commas and escaped quotes", () => {
+    const rows = parseWooCommerceCsv('\uFEFFID,Name,Description\r\n1,"Gâteau, fraise","Il dit ""bonjour"""\r\n');
+    expect(rows).toEqual([{ ID: "1", Name: "Gâteau, fraise", Description: 'Il dit "bonjour"' }]);
+  });
+
+  test("preserves line breaks inside quoted fields and trailing empty columns", () => {
+    const rows = parseWooCommerceCsv('ID,Name,Description,SKU\n2,Cake,"line one\nline two",\n');
+    expect(rows).toEqual([{ ID: "2", Name: "Cake", Description: "line one\nline two", SKU: "" }]);
+  });
+
+  test("skips blank lines and fills omitted trailing values", () => {
+    const rows = parseWooCommerceCsv("ID,Name,SKU\n\n3,Cake\n");
+    expect(rows).toEqual([{ ID: "3", Name: "Cake", SKU: "" }]);
+  });
+
+  test("rejects malformed quoted fields", () => {
+    expect(() => parseWooCommerceCsv('ID,Name\n1,"unfinished')).toThrow("unterminated quoted field");
+    expect(() => parseWooCommerceCsv('ID,Name\n1,un"escaped')).toThrow("quote inside an unquoted field");
+  });
+
+  test("rejects empty and ambiguous headers", () => {
+    expect(() => parseWooCommerceCsv("\n")).toThrow("CSV is empty");
+    expect(() => parseWooCommerceCsv("ID,,Name\n1,x,y")).toThrow("empty column header");
+    expect(() => parseWooCommerceCsv("ID,Name,Name\n1,x,y")).toThrow("duplicate column headers");
+  });
+
+  test("rejects rows with excess non-empty values", () => {
+    expect(() => parseWooCommerceCsv("ID,Name\n1,Cake,unexpected")).toThrow("more values than the header");
+  });
+});
