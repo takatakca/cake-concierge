@@ -46,7 +46,7 @@ function CakesPage() {
     sameDay: sp.sameDay,
   };
 
-  const priceMax = useMemo(() => Math.ceil(products.reduce((a, c) => Math.max(a, minPrice(c)), 0) / 5) * 5, []);
+  const priceMax = useMemo(() => Math.ceil(products.reduce((a, c) => Math.max(a, minPrice(c)), 0) / 5) * 5, [products]);
   const active = categories.find((c) => c.slug === sp.category);
 
   const patch = (p: Partial<Filters>) =>
