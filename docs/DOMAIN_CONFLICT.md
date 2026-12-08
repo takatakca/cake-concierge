@@ -19,3 +19,10 @@
 6. No automatic deploys from `main`; exact-SHA manual dispatch and production review. The release guard intentionally blocks when public routes reference local preview inventory.
 
 **Status:** unresolved / no cutover. The coding work in `cake-concierge` can proceed independently. Continue tracking [issue #5](https://github.com/takatakca/cake-concierge/issues/5) until the owner confirms the live destination.
+
+
+## 2026-12-08 — Owner's project choice recorded in Drive
+
+The dedicated Cake Concierge Drive handoff note (Google Doc ID `16lBzBzrWD3mIN2-jOyQFkDlbsmTJNPM4_J9uEK8TC5Q`) records that Matt confirmed **Cake Concierge is the project intended for `inntime.ca`**. This clarifies which application the owner intends to use; it is **not** authorization to change DNS, overwrite the current WooCommerce storefront, or perform the production cutover.
+
+Still required before any public switch: identify the current hosting account/runtime, obtain the authorized production database and operator access, produce and verify a restorable WooCommerce backup and rollback plan, reconcile the actual catalogue and business promises, and obtain Matt's explicit cutover approval. Keep issue #5 open. The separate `takatakca/INNTIME.CA` Pizza Inntime repository still exists; do not deploy it to this hostname.
