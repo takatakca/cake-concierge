@@ -26,6 +26,7 @@ function parseCsv(input) {
 }
 const arg=(name)=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1]};
 const csvPath=arg("--csv"), bakeryId=arg("--bakery-id"), commit=process.argv.includes("--commit");
+if(!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
 if(!csvPath||!bakeryId) throw new Error("Usage: DATABASE_URL=... node scripts/import-woocommerce-csv.mjs --csv products.csv --bakery-id <existing UUID> [--commit]");
 if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(bakeryId)) throw new Error("--bakery-id must be an existing UUID");
 const rows=parseCsv(fs.readFileSync(csvPath,"utf8"));
@@ -45,7 +46,7 @@ for(const r of products){
  const priceText=(r["Regular price"]||r.Price||"").trim();
  const price=priceText?Math.round(Number(priceText)*100):0;
  if(!Number.isSafeInteger(price)||price<0) throw new Error("Invalid price for product "+wooId);
- const slug=(r.Slug||String(r.Name).toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")).slice(0,180);
+ const slug=(r.Slug||String(r.Name).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")).slice(0,180);
  const stock=(r["Stock status"]||"").trim()||null;
  const vars=[bakeryId,slug,r.Name,r.Description||r["Short description"]||null,(r.Categories||"").split(",")[0]||null,price,(r.Images||"").split(",")[0]||null,(r.Published||"").toLowerCase()==="1",wooId,r.SKU||null,stock,r.Permalink||null];
  const psqlVals=vars.map(sqlLiteral).join(",");
@@ -68,7 +69,7 @@ for(const r of variations){
  const label=Object.values(attrs).join(" / ")||r.Name||"Variation "+variationId;
  statements.push(`INSERT INTO public.product_variants(product_id,label,price_cents,woo_variation_id,sku,stock_status,attributes) SELECT id,${sqlLiteral(label)},${price},${variationId},${sqlLiteral(r.SKU||null)},${sqlLiteral(r["Stock status"]||null)},${sqlJson(attrs)} FROM public.products WHERE bakery_id=${sqlLiteral(bakeryId)}::uuid AND slug=${sqlLiteral(product.slug)} ON CONFLICT (woo_variation_id) WHERE woo_variation_id IS NOT NULL DO UPDATE SET label=EXCLUDED.label,price_cents=EXCLUDED.price_cents,sku=EXCLUDED.sku,stock_status=EXCLUDED.stock_status,attributes=EXCLUDED.attributes;`);
 }
-statements.push("COMMIT;");
+for(const [wooId,product] of productIds){\n statements.push(`UPDATE public.products p SET base_price_cents=(SELECT min(v.price_cents) FROM public.product_variants v WHERE v.product_id=p.id), source_updated_at=now() WHERE p.bakery_id=${sqlLiteral(bakeryId)}::uuid AND p.slug=${sqlLiteral(product.slug)} AND p.woo_product_id=${wooId} AND p.base_price_cents=0 AND EXISTS (SELECT 1 FROM public.product_variants v WHERE v.product_id=p.id);`);\n}\nstatements.push("COMMIT;");
 if(!commit){console.log("Dry-run only. CSV parsed and target bakery checked. Re-run with --commit after reviewing the source export.");process.exit(0);}
 const applied=spawnSync("psql",[process.env.DATABASE_URL,"-X","-v","ON_ERROR_STOP=1"],{input:statements.join("\n"),encoding:"utf8",maxBuffer:10*1024*1024});
 if(applied.status!==0) throw new Error("PostgreSQL import failed and transaction rolled back: "+applied.stderr);
