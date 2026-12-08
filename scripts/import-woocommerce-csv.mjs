@@ -67,8 +67,16 @@ const saleIsActive = (row) => {
   const now = Date.now();
   const start = String(row["Date sale price starts"] ?? "").trim();
   const end = String(row["Date sale price ends"] ?? "").trim();
-  const startTime = start ? Date.parse(start + "T00:00:00Z") : Number.NEGATIVE_INFINITY;
-  const endTime = end ? Date.parse(end + "T23:59:59Z") : Number.POSITIVE_INFINITY;
+  const parseWooDate = (value, endOfDay) => {
+    if (!value) return endOfDay ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+      return Date.parse(value + (endOfDay ? "T23:59:59Z" : "T00:00:00Z"));
+    }
+    const normalized = value.includes("T") ? value : value.replace(" ", "T") + "Z";
+    return Date.parse(normalized);
+  };
+  const startTime = parseWooDate(start, false);
+  const endTime = parseWooDate(end, true);
   if ((start && !Number.isFinite(startTime)) || (end && !Number.isFinite(endTime))) {
     throw new Error("Invalid WooCommerce sale date");
   }
