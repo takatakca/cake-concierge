@@ -1,3 +1,23 @@
+## 2026-12-08 — Current continuation queue (PR #6 draft)
+
+| Priority | State | Work / acceptance |
+| --- | --- | --- |
+| P0 | Code on PR #6; exact-head CI pending | Verify build, Bun tests (including new CSV importer tests), TypeScript, built Worker and ephemeral PostgreSQL migration/RLS checks on head `23f0fe3...`; fix failures before marking ready |
+| P0 | Implemented in branch; not yet production verified | PostgreSQL read model for homepage, /cakes, product detail, bakeries, search, recommendations, quick view, favorites, reorder and admin images; ensure all public route/component imports of `@/data/mock` are removed and LIVE parity audit passes |
+| P0 | Prepared; source data missing | Run WooCommerce importer only after authentic CSV and active bakery UUID are supplied; review dry-run SQL first; importer never creates bakeries or guesses data |
+| P0 | Owner/runtime blocked | Connect authorized production PostgreSQL target, confirm Coolify host/runtime and restore point; no other TAKATAK project database may be substituted |
+| P0 | Owner decision / release gate | Issue #5: domain decision recorded in Drive as Cake Concierge intended for inntime.ca, but public cutover still requires Matt's explicit authorization, host backup and rollback |
+| P1 | Not implemented | SMTP-only notifications and merchant/customer operational receipts; no external sends without Matt's item-specific approval |
+| P1 | Not implemented / requires source data | Genuine add-on options, custom-cake request workflow, delivery time slots, corporate/repeat orders and gift cards; do not invent catalog values |
+| P1 | Not implemented | FR/EN/ES visible selector with browser default and persisted preference; essential UI translations only |
+| P1 | Not implemented | Trilingual registration discount popup; use only discount amount confirmed in project notes |
+| P1 | Not implemented | Discreet help bubble, tested on mobile without covering actions |
+| P1 | Not implemented | Loi 25: FR/EN privacy policy, Pierre Lévesque as responsible person, real cookie consent and functioning rights requests |
+| P0 | Owner/provider acceptance blocked | Stripe live signed payment/retry/refund, Uber live quote/dispatch/reconciliation and notifications; preserve existing Stripe keys and no billable provider operations without item-specific approval |
+| P0 | Not verified LIVE | Public /services and /pricing response, public release SHA, real customer/merchant/payment/delivery acceptance |
+
+No catalogue CSV import, production migration, deployment, payment, courier booking, DNS change or external notification was performed by this branch session.
+
 ## 2026-12-08 — WooCommerce/PostgreSQL catalog preparation
 
 - **Done in branch** `codex/woocommerce-postgres-catalog-20261208`: additive SQL foundation and CSV import utility; no data seeded/imported. See `docs/AGENT_HANDOFF.md`.
