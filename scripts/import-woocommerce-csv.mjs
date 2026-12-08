@@ -69,7 +69,10 @@ for(const r of variations){
  const label=Object.values(attrs).join(" / ")||r.Name||"Variation "+variationId;
  statements.push(`INSERT INTO public.product_variants(product_id,label,price_cents,woo_variation_id,sku,stock_status,attributes) SELECT id,${sqlLiteral(label)},${price},${variationId},${sqlLiteral(r.SKU||null)},${sqlLiteral(r["Stock status"]||null)},${sqlJson(attrs)} FROM public.products WHERE bakery_id=${sqlLiteral(bakeryId)}::uuid AND slug=${sqlLiteral(product.slug)} ON CONFLICT (woo_variation_id) WHERE woo_variation_id IS NOT NULL DO UPDATE SET label=EXCLUDED.label,price_cents=EXCLUDED.price_cents,sku=EXCLUDED.sku,stock_status=EXCLUDED.stock_status,attributes=EXCLUDED.attributes;`);
 }
-for(const [wooId,product] of productIds){\n statements.push(`UPDATE public.products p SET base_price_cents=(SELECT min(v.price_cents) FROM public.product_variants v WHERE v.product_id=p.id), source_updated_at=now() WHERE p.bakery_id=${sqlLiteral(bakeryId)}::uuid AND p.slug=${sqlLiteral(product.slug)} AND p.woo_product_id=${wooId} AND p.base_price_cents=0 AND EXISTS (SELECT 1 FROM public.product_variants v WHERE v.product_id=p.id);`);\n}\nstatements.push("COMMIT;");
+for(const [wooId,product] of productIds){
+ statements.push(`UPDATE public.products p SET base_price_cents=(SELECT min(v.price_cents) FROM public.product_variants v WHERE v.product_id=p.id), source_updated_at=now() WHERE p.bakery_id=${sqlLiteral(bakeryId)}::uuid AND p.slug=${sqlLiteral(product.slug)} AND p.woo_product_id=${wooId} AND p.base_price_cents=0 AND EXISTS (SELECT 1 FROM public.product_variants v WHERE v.product_id=p.id);`);
+}
+statements.push("COMMIT;");
 if(!commit){console.log("Dry-run only. CSV parsed and target bakery checked. Re-run with --commit after reviewing the source export.");process.exit(0);}
 const applied=spawnSync("psql",[process.env.DATABASE_URL,"-X","-v","ON_ERROR_STOP=1"],{input:statements.join("\n"),encoding:"utf8",maxBuffer:10*1024*1024});
 if(applied.status!==0) throw new Error("PostgreSQL import failed and transaction rolled back: "+applied.stderr);
