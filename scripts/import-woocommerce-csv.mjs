@@ -69,7 +69,7 @@ const saleIsActive = (row) => {
   const end = String(row["Date sale price ends"] ?? "").trim();
   const parseWooDate = (value, endOfDay) => {
     if (!value) return endOfDay ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
-    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       return Date.parse(value + (endOfDay ? "T23:59:59Z" : "T00:00:00Z"));
     }
     const normalized = value.includes("T") ? value : value.replace(" ", "T") + "Z";
@@ -113,11 +113,11 @@ if (!["postgres:", "postgresql:"].includes(connection.protocol)) {
 }
 const pgEnv = {
   ...process.env,
-  PGHOST: connection.hostname.replace(/^\\[|\\]$/g, ""),
+  PGHOST: connection.hostname.replace(/^\[|\]$/g, ""),
   PGPORT: connection.port || "5432",
   PGUSER: decodeURIComponent(connection.username),
   PGPASSWORD: decodeURIComponent(connection.password),
-  PGDATABASE: decodeURIComponent(connection.pathname.replace(/^\\//, "")),
+  PGDATABASE: decodeURIComponent(connection.pathname.replace(/^\//, "")),
   PGSSLMODE: connection.searchParams.get("sslmode") || "require",
 };
 if (connection.searchParams.has("application_name")) {
