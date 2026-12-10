@@ -1,3 +1,21 @@
+## 2026-12-10 — Exact-head CI and LIVE blockers
+
+| Priority | State | Work / acceptance |
+| --- | --- | --- |
+| P0 | **Fix committed; exact-head CI in progress** | `scripts/verify-mobile-storefront.mjs` now retries transient Chromium cache cleanup failures. Verify run [48673485153](https://github.com/takatakca/cake-concierge/actions/runs/48673485153) on SHA `dc7f0675...`; require Build application and Database jobs to succeed. |
+| P0 | Blocked: owner data | Obtain the authentic WordPress/WooCommerce Products export and confirm the existing active bakery UUID; only then inspect importer dry-run output. No inferred catalogue or bakery records. |
+| P0 | Blocked: production host/data | Identify the authorized Supabase/PostgreSQL project, Coolify/Cloudflare runtime target, current store host, verified offsite backup and tested rollback. Do not borrow another TAKATAK database. |
+| P0 | Partially implemented; not LIVE-certified | Complete catalogue, variants/options, branch, price, stock and delivery-rule parity using approved source data; keep all preview records clearly non-production. |
+| P0 | Manual owner release gate | Publish only after Matt's explicit per-release approval for the exact SHA, approved target, backup/restore and required protected-environment review; verify public HTTPS release fingerprint. No DNS change or workflow_dispatch by this agent. |
+| P0 | Not LIVE-accepted | No real order/payment/courier test under this instruction: external operations and real orders are prohibited. Product owners must arrange any future acceptance separately. |
+| P1 | Outstanding product scope | SMTP notifications, true custom-cake quote workflow, time slots, corporate/repeat orders, gift cards, FR/EN/ES selector, discount rules from approved notes, mobile help and Loi 25 consent/rights UX. |
+
+**2026-12-10 CI repair:** run 48665227783 passed tests/build/typecheck and isolated database checks; Worker smoke and mobile assertions passed but cleanup raised `ENOTEMPTY`. Retry fix committed as `dc7f0675...`; run 48673485153 pending at last read. Previous green run 47995218585 is for an older SHA only.
+
+**LIVE observation:** homepage still WooCommerce; no new app deployment or SHA fingerprint confirmed. Keep issue #5 open. Domain choice (Cake Concierge intended for inntime.ca) does not grant cutover authority.
+
+No CSV import, production SQL migration, deploy, order, charge/refund, courier booking, SMTP/SMS, DNS or credential operation was performed.
+
 ## 2026-12-08 — Current continuation queue (PR #6 draft)
 
 | Priority | State | Work / acceptance |
