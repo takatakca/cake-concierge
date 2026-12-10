@@ -1,3 +1,11 @@
+## 2026-12-10 — Owner intention confirmed; live cutover not proven
+
+The branch contains the 2026-12-08 Drive handoff decision that Cake Concierge is the intended project for `inntime.ca`. Treat this as the selected product/repository, not as permission to replace the existing storefront or alter DNS.
+
+A read-only homepage open on 2026-12-10 still showed the live WooCommerce cake store and its legacy claims (one-hour delivery, Québec-wide coverage, late service, tracking and payment after checkout). No matching Worker release SHA was visible or verified. The /api/public/health, /services and /pricing endpoints were not independently retrievable in the web check; older handoff records report 404 for those routes. No checkout or transaction was attempted.
+
+**Release status:** intent selected; host ownership, independently restorable backup, restore rehearsal, rollback, catalogue/terms parity, production database and exact-SHA manual release remain unverified. No DNS, deploy, production DB or external-provider operation was performed.
+
 # INNTIME.CA — conflicting repositories and LIVE release ownership
 
 **Verified 2026-12-06, read-only.** This is a blocker record, not a decision to move a domain.
