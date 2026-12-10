@@ -1,3 +1,21 @@
+## 2026-12-10 — Exact code CI passed; release blockers remain
+
+| Priority | State | Work / acceptance |
+| --- | --- | --- |
+| P0 | **Code-fix CI passed** | Run [48673485153](https://github.com/takatakca/cake-concierge/actions/runs/48673485153) on `dc7f0675...`: Build application and isolated PostgreSQL jobs succeeded; built Worker, mobile checks at 320/390px and artifact upload succeeded; deploy skipped. Verify newest docs-only-head run [48673938862](https://github.com/takatakca/cake-concierge/actions/runs/48673938862) on `8f24e130...` once it starts/completes. |
+| P0 | Blocked: owner data | Obtain authentic WordPress/WooCommerce Products export and confirm the existing active bakery UUID; only then inspect importer dry-run output. No inferred catalogue or bakery records. |
+| P0 | Blocked: production host/data | Identify authorized Supabase/PostgreSQL project, Coolify/Cloudflare runtime target, current store host, verified offsite backup and tested rollback. Do not borrow another TAKATAK database. |
+| P0 | Partially implemented; not LIVE-certified | Complete catalogue, variants/options, branch, price, stock and delivery-rule parity using approved source data; keep preview records non-production. |
+| P0 | Manual owner release gate | Publish only after explicit per-release approval for exact SHA, approved target, backup/restore and protected-environment review; verify public HTTPS release fingerprint. No DNS change or workflow_dispatch by this agent. |
+| P0 | Not LIVE-accepted | No real order/payment/courier test under this instruction: external operations and real orders are prohibited. Product owner must arrange any future acceptance separately. |
+| P1 | Outstanding product scope | SMTP notifications, true custom-cake quote workflow, time slots, corporate/repeat orders, gift cards, FR/EN/ES selector, approved discount rules, mobile help and Loi 25 consent/rights UX. |
+
+**CI failure diagnosis and repair:** run 48665227783 failed only at Chromium profile cleanup (ENOTEMPTY) after Worker and mobile assertions succeeded. Added bounded recursive cleanup retry in `scripts/verify-mobile-storefront.mjs`; code run 48673485153 is green. Documentation updates added current run references, live observations and the competitor review. Exact-head docs run still requires verification.
+
+**LIVE observation:** homepage remains WooCommerce; no new-app deployment or public SHA fingerprint confirmed. Keep issue #5 open. Domain intention (Cake Concierge for inntime.ca) does not grant cutover authority.
+
+No CSV import, production SQL migration, deploy, order, charge/refund, courier booking, SMTP/SMS, DNS or credential operation was performed.
+
 ## 2026-12-10 — Exact-head CI and LIVE blockers
 
 | Priority | State | Work / acceptance |
