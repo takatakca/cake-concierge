@@ -92,7 +92,10 @@ async function loadPublicCatalog() {
     .select("id,slug,name,area,blurb,cover_url,prep_minutes,same_day,rating,active")
     .eq("active", true)
     .order("name", { ascending: true });
-  if (bakeryError) throw new Error("LIVE_CATALOG_UNAVAILABLE");
+  if (bakeryError) {
+    console.error("Public bakery query failed", bakeryError.code);
+    throw new Error("LIVE_CATALOG_UNAVAILABLE");
+  }
 
   const { data, error } = await (client.from("products") as any)
     .select(`
@@ -105,7 +108,10 @@ async function loadPublicCatalog() {
     .eq("active", true)
     .order("name", { ascending: true });
 
-  if (error) throw new Error("LIVE_CATALOG_UNAVAILABLE");
+  if (error) {
+    console.error("Public product query failed", error.code);
+    throw new Error("LIVE_CATALOG_UNAVAILABLE");
+  }
   const products: CatalogProduct[] = [];
   const bakeryMap = new Map<string, CatalogBakery>();
   for (const row of (bakeryRows ?? []) as RawBakery[]) {
