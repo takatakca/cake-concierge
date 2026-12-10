@@ -74,5 +74,7 @@ try {
   socket?.close();
   browser.kill();
   await closed;
-  await rm(profile, { recursive: true, force: true });
+  // Chrome can leave renderer/cache children alive briefly after the main process exits.
+  // Retry transient Windows/POSIX directory-busy and ENOTEMPTY cleanup errors.
+  await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 250 });
 }
