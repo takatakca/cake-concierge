@@ -35,6 +35,8 @@ const COLUMNS = [
     title: "Entreprise",
     links: [
       { to: "/about", label: "Nous connaître" },
+      { to: "/services", label: "Services" },
+      { to: "/pricing", label: "Prix" },
       { to: "/faq", label: "Conditions" },
       { to: "/confidentialite", label: "Confidentialité" },
       { to: "/faq", label: "Remboursements" },

@@ -34,12 +34,15 @@ try {
     const item = pending.get(response.id);
     if (!item) return;
     pending.delete(response.id);
+    clearTimeout(item.timer);
     if (response.error) item.reject(new Error(response.error.message));
     else item.resolve(response.result);
   };
   const call = (method, params = {}) => new Promise((resolve, reject) => {
-    pending.set(++id, { resolve, reject });
-    socket.send(JSON.stringify({ id, method, params }));
+    const messageId = ++id;
+    const timer = setTimeout(() => { pending.delete(messageId); reject(new Error("Chromium timed out: " + method)); }, 15000);
+    pending.set(messageId, { resolve, reject, timer });
+    socket.send(JSON.stringify({ id: messageId, method, params }));
   });
   const evaluate = async (expression) => {
     const result = await call("Runtime.evaluate", { expression, returnByValue: true });
@@ -52,11 +55,11 @@ try {
     await eventually(() => evaluate('document.querySelector("article h1")?.textContent'), "privacy content");
     const select = 'document.querySelector("header select")';
     await eventually(() => evaluate(select + '?.getBoundingClientRect().width'), "language selector");
-    await eventually(() => evaluate('(()=>{const s=' + select + '; s.value="es";s.dispatchEvent(new Event("change",{bubbles:true}));return document.documentElement.lang==="es"})()'), "language switch");
+    await eventually(() => evaluate('(()=>{const s=' + select + '; if(!s) return false;s.value="es";s.dispatchEvent(new Event("change",{bubbles:true}));return document.documentElement.lang==="es"})()'), "language switch");
     await call("Page.navigate", { url: origin + "/checkout" });
     await eventually(() => evaluate('document.querySelector("main h1")?.textContent==="Tu carrito está vacío"'), "persisted Spanish checkout");
     assert.equal(await evaluate(`(() => {
-      const help = document.querySelector('button[aria-label="Ouvrir le concierge"]');
+      const help = document.querySelector('button[aria-controls="storefront-concierge"]');
       const links = [...document.querySelectorAll("nav.fixed a")];
       if (!help || links.length !== 5) return false;
       const h = help.getBoundingClientRect();

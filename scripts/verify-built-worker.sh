@@ -27,7 +27,11 @@ curl --noproxy '*' --fail --silent --show-error --location --max-time 20 "$origi
 grep -q 'Tous les produits' "$workdir/catalog.html"
 curl --noproxy '*' --fail --silent --show-error --location --max-time 20 "$origin/cart" > "$workdir/cart.html"
 grep -q 'Votre panier est vide' "$workdir/cart.html"
-echo "Built Worker verified: release SHA, catalogue and empty cart."
+curl --noproxy '*' --fail --silent --show-error --max-time 20 "$origin/services" > "$workdir/services.html"
+grep -q "Estimer la livraison" "$workdir/services.html"
+curl --noproxy '*' --fail --silent --show-error --max-time 20 "$origin/pricing" > "$workdir/pricing.html"
+grep -q "Prix des gâteaux" "$workdir/pricing.html"
+echo "Built Worker verified: release SHA, catalogue, empty cart, services and pricing."
 if [[ "${2:-}" == "--mobile" ]]; then
   node scripts/verify-mobile-storefront.mjs
 fi

@@ -1,6 +1,15 @@
 import type { Language } from "./storefront-preferences";
 
 const labels: Record<string, readonly [string, string]> = {
+  "Fermer le concierge": ["Close help", "Cerrar la ayuda"],
+  "Ouvrir le concierge": ["Open help", "Abrir la ayuda"],
+  "Trouver un gâteau": ["Find a cake", "Encontrar un pastel"],
+  "Choisir la taille": ["Choose a size", "Elegir un tamaño"],
+  "Obtenir un devis": ["Request a quote", "Solicitar un presupuesto"],
+  "Centre d\'aide": ["Help centre", "Centro de ayuda"],
+  "Contacter le support": ["Contact support", "Contactar con soporte"],
+  "Services": ["Services", "Servicios"],
+  "Prix": ["Pricing", "Precios"],
   "Commander": ["Order", "Pedir"],
   "Pâtisseries": ["Bakeries", "Pastelerías"],
   "Comment ça marche": ["How it works", "Cómo funciona"],
