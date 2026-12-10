@@ -5,6 +5,8 @@ expected_sha=${1:?Pass the commit SHA embedded in the build}
 workdir=$(mktemp -d)
 origin=http://127.0.0.1:8787
 bunx --no-install wrangler dev --local --config .output/server/wrangler.json \
+  --var "SUPABASE_URL:${SUPABASE_URL:?Catalogue API URL required}" \
+  --var "SUPABASE_PUBLISHABLE_KEY:${SUPABASE_PUBLISHABLE_KEY:?Catalogue public key required}" \
   --ip 127.0.0.1 --port 8787 >"$workdir/worker.log" 2>&1 &
 worker_pid=$!
 cleanup() {
@@ -26,3 +28,6 @@ grep -q 'Tous les produits' "$workdir/catalog.html"
 curl --noproxy '*' --fail --silent --show-error --location --max-time 20 "$origin/cart" > "$workdir/cart.html"
 grep -q 'Votre panier est vide' "$workdir/cart.html"
 echo "Built Worker verified: release SHA, catalogue and empty cart."
+if [[ "${2:-}" == "--mobile" ]]; then
+  node scripts/verify-mobile-storefront.mjs
+fi

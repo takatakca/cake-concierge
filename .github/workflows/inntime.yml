@@ -39,20 +39,29 @@ jobs:
         run: bun test tests/
       - name: Audit LIVE catalog parity (read-only, non-blocking for development)
         run: node scripts/assert-live-readiness.cjs --audit
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - name: Start disposable catalogue API for the Worker
+        run: |
+          supabase start -x studio,storage-api,imgproxy,inbucket,edge-runtime,realtime,logflare,vector,supavisor,postgres-meta
+          status=$(supabase status -o json)
+          api=$(jq -er '.API_URL' <<< "$status")
+          key=$(jq -er '.ANON_KEY' <<< "$status")
+          [[ "$api" == "http://127.0.0.1:54321" ]]
+          echo "SUPABASE_URL=$api" >> "$GITHUB_ENV"
+          echo "SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_URL=$api" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
       - name: Build
         run: bun run build
         env:
-          VITE_SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.INNTIME_STRIPE_PUBLISHABLE_KEY }}
-          SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
           VITE_INNTIME_PRIVACY_EMAIL: ${{ vars.INNTIME_PRIVACY_EMAIL }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
       - name: TypeScript typecheck
         run: bunx tsc --noEmit
       - name: Verify the built Worker and customer pages
-        run: bash scripts/verify-built-worker.sh "$GITHUB_SHA"
+        run: bash scripts/verify-built-worker.sh "$GITHUB_SHA" --mobile
       - name: Upload build assets
         uses: actions/upload-artifact@v4
         with:
@@ -115,6 +124,9 @@ jobs:
           VITE_INNTIME_PRIVACY_EMAIL: ${{ vars.INNTIME_PRIVACY_EMAIL }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
       - name: Verify the production bundle before publication
+        env:
+          SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
         run: bash scripts/verify-built-worker.sh "$GITHUB_SHA"
       - name: Require deployment verification target
         env:

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+
+const origin = "http://127.0.0.1:8787";
+const profile = await mkdtemp(join(tmpdir(), "inntime-browser-"));
+const browser = spawn(process.env.CHROME_BIN || "google-chrome", [
+  "--headless", "--disable-gpu", "--disable-dev-shm-usage", "--no-first-run",
+  "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
+  "--user-data-dir=" + profile, "about:blank",
+], { stdio: "ignore" });
+const closed = new Promise((resolve, reject) => { browser.once("exit", resolve); browser.once("error", reject); });
+let socket;
+async function eventually(read, label) {
+  for (let n = 0; n < 100; n++) {
+    const value = await read();
+    if (value) return value;
+    await delay(100);
+  }
+  throw new Error("Timed out checking " + label);
+}
+try {
+  const port = await eventually(() => readFile(join(profile, "DevToolsActivePort"), "utf8").then(s => s.split("\n")[0], () => null), "Chromium startup");
+  const pages = await fetch("http://127.0.0.1:" + port + "/json/list").then(r => r.json());
+  socket = new WebSocket(pages.find(page => page.type === "page").webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+  let id = 0;
+  const pending = new Map();
+  socket.onmessage = ({ data }) => {
+    const response = JSON.parse(data);
+    const item = pending.get(response.id);
+    if (!item) return;
+    pending.delete(response.id);
+    if (response.error) item.reject(new Error(response.error.message));
+    else item.resolve(response.result);
+  };
+  const call = (method, params = {}) => new Promise((resolve, reject) => {
+    pending.set(++id, { resolve, reject });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  const evaluate = async (expression) => {
+    const result = await call("Runtime.evaluate", { expression, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    return result.result.value;
+  };
+  for (const width of [320, 390]) {
+    await call("Emulation.setDeviceMetricsOverride", { width, height: 740, deviceScaleFactor: 1, mobile: true });
+    await call("Page.navigate", { url: origin + "/confidentialite" });
+    await eventually(() => evaluate('document.querySelector("article h1")?.textContent'), "privacy content");
+    const select = 'document.querySelector("header select")';
+    await eventually(() => evaluate(select + '?.getBoundingClientRect().width'), "language selector");
+    await eventually(() => evaluate('(()=>{const s=' + select + '; s.value="es";s.dispatchEvent(new Event("change",{bubbles:true}));return document.documentElement.lang==="es"})()'), "language switch");
+    await call("Page.navigate", { url: origin + "/checkout" });
+    await eventually(() => evaluate('document.querySelector("main h1")?.textContent==="Tu carrito está vacío"'), "persisted Spanish checkout");
+    assert.equal(await evaluate(`(() => {
+      const help = document.querySelector('button[aria-label="Ouvrir le concierge"]');
+      const links = [...document.querySelectorAll("nav.fixed a")];
+      if (!help || links.length !== 5) return false;
+      const h = help.getBoundingClientRect();
+      return h.width >= 44 && h.height >= 44 && h.right <= innerWidth &&
+        links.every(link => link.getBoundingClientRect().right <= h.left) &&
+        document.elementFromPoint(h.x+h.width/2,h.y+h.height/2)?.closest("button") === help;
+    })()`), true, "Help overlaps a navigation action at " + width + "px");
+    assert.equal(await evaluate('localStorage.getItem("sucre:analytics")'), null);
+    console.log("Mobile checkout, language and help verified at " + width + "px");
+  }
+} finally {
+  socket?.close();
+  browser.kill();
+  await closed;
+  await rm(profile, { recursive: true, force: true });
+}
