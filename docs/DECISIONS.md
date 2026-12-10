@@ -1,5 +1,14 @@
 # INNTIME.CA — Decision log
 
+## 2026-12-10 — Domain intention vs production release authority
+
+- The 2026-12-08 owner note in `docs/DOMAIN_CONFLICT.md` records Matt's choice that **Cake Concierge** is the intended app for `inntime.ca`, rather than the separate Pizza Inntime repository. This resolves the intended-project question only.
+- It is not approval to displace the currently running WooCommerce cake store, change DNS, migrate data, modify production DB, deploy, or alter operational providers. Require an independent restorable backup, verified rollback, actual catalogue/business promise parity, authorized host/database and an exact-SHA production release approval.
+- Keep the production workflow manual-only and continue to require a SHA that matches the owner-approved value and a protected environment. A PR CI pass is not live readiness or cutover authority.
+- Session code change: the mobile verification script now retries transient Chromium profile cleanup failures after the browser exit. Latest exact-head run must be checked before the branch can be considered CI-green.
+- No real orders, charges/refunds, courier bookings, customer/vendor messages, external provider operations, secret changes, production writes, DNS or deployment were initiated.
+
+
 ## 2026-12-06 — LIVE only; domain owner and individually authorized external operations
 
 - The 2026-12-06 instruction by Matt prohibits **agent-initiated** purchases, provider charges/refunds, courier dispatches and messages or other external sends without his explicit approval for **each** action. No silent or blanket authorization. Read-only production observations and source pushes are distinct from external commercial operations.

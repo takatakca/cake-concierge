@@ -1,3 +1,41 @@
+## 2026-12-10 — Session handoff (ChatGPT GPT-6)
+
+**Repository:** `takatakca/cake-concierge` (private; direct fetch verified; PR #6 draft)  
+**Branch:** `codex/woocommerce-postgres-catalog-20261208`  
+**Current documentation commit:** `0c24ae105e34ab7817bbdb2f1534f62b8ecf0e80`  
+**Code fix:** `dc7f0675ef1d70417dc15c89c33a65c36dc5f602`  
+**Exact CI runs:** [48665227783](https://github.com/takatakca/cake-concierge/actions/runs/48665227783) failed only in mobile-browser profile cleanup after the route and mobile assertions passed; [48673485153](https://github.com/takatakca/cake-concierge/actions/runs/48673485153) was started against the code-fix SHA and was in progress at last read. This subsequent documentation-only commit may cause a newer PR run; always fetch the newest run and verify it against the exact head before declaring green.
+
+### What changed in this session
+
+- Read the current AGENTS.md requirements, existing worklog, status/queue/handoff, deployment/decision/domain notes, app workflow and setup/audit docs. Continued the active PR #6 work instead of creating a duplicate branch.
+- Diagnosed run 48665227783 from job steps/logs: install, Bun security tests, read-only catalogue audit, build, TypeScript and isolated PostgreSQL migration/tenant checks succeeded. The built Worker smoke returned 200 for health, cakes, cart, services and pricing; mobile assertions passed at 320px and 390px. Node then raised `ENOTEMPTY` deleting Chrome's `Cache/Cache_Data` while a Chromium child still held it.
+- Patched `scripts/verify-mobile-storefront.mjs` to use recursive cleanup retries (`maxRetries: 10`, `retryDelay: 250`) after the browser parent exits. Commit `dc7f0675...` triggers run 48673485153. No test result for that run is assumed here.
+- Read-only production check: `https://inntime.ca/` still serves the legacy WooCommerce cake store, not this repository's release. See `docs/PROJECT_STATUS.md` and `docs/COMPETITOR_REVIEW_2026-12-10.md` for the live claims and competitor evidence.
+- Les Glaceurs was refreshed as a direct Montréal cake competitor. Their FAQ/product page currently shows portion-size and flavour choices, select products with 24-hour turnaround, custom-order lead times, and delivery around Montréal; see the dated report.
+- Domain choice is clarified: the branch's 2026-12-08 Drive handoff citation says Matt chose Cake Concierge as the intended `inntime.ca` project. That is a product/domain intention, not a deploy, DNS, database-write or legacy-site replacement authorization.
+
+### Hard blockers / boundaries
+
+- No authentic WooCommerce product CSV or existing active bakery UUID was found. The importer remains unrun; no product/bakery data has been fabricated or imported.
+- The intended production Supabase project and database/operator path are not verified; the project references a missing/denied Supabase project. Coolify host/runtime and the current live hosting control plane remain unverified.
+- No verified offsite backup, successful restore rehearsal or rollback point for the current WooCommerce shop.
+- The new PostgreSQL migration is tested only in disposable CI; production migration and Coolify self-hosted PostgreSQL compatibility are not certified.
+- Stripe/Uber live operations, SMTP/SMS delivery, merchant/customer order acceptance and public release SHA were not tested. This session also explicitly prohibits payments, external operations and real orders.
+- No DNS, deployment, secret changes, database writes to production, email/SMS, customer contact, courier booking, purchase, payment, deletion, logout or reset occurred.
+- No Google Drive connector was available in this session; historical branch notes contain the owner decision citation, but no new Drive source was fetched.
+
+### Exact next actions
+
+1. Fetch the latest PR #6 head and newest workflow run; verify Build application and Database jobs for that exact SHA. If cleanup still fails, inspect the exact log and adjust only the test cleanup path.
+2. Keep PR #6 draft/unmerged until exact-head CI is green and the import source UUID/CSV are supplied.
+3. Obtain the authentic WooCommerce export and existing active bakery UUID; review importer dry-run only after a valid authorized development target is supplied.
+4. Confirm production host/runtime, authorized database target, backup/restore and rollback out of band. Do not alter production during this session.
+5. Any future release requires a protected, exact-SHA manual workflow and explicit release authority. No real commerce/third-party acceptance was attempted here.
+
+**Classification:** development/integration; not LIVE from this repository.  
+— ChatGPT GPT-6
+
 ## 2026-12-08 — Current detailed handoff (ChatGPT GPT-6)
 
 **Branch / PR:** `codex/woocommerce-postgres-catalog-20261208` / draft PR #6. **Exact branch head:** `23f0fe3feb70c0ab300e0669e52fda21c8551260`. **Base:** `63c998b0c26d1e5d883d29de39f5b599e2112acf`. Compare: 57 commits ahead, 0 behind. GitHub PR endpoint reported mergeable=false at the last read; re-check before any merge. No commit from this branch is in main.
