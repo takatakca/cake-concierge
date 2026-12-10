@@ -58,7 +58,7 @@ export function AssistanceMenu() {
   };
 
   return (
-    <div className="fixed bottom-16 right-4 z-30 flex flex-col items-end gap-2 sm:bottom-5">
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.125rem)] right-0.5 z-40 flex flex-col items-end gap-2 sm:bottom-5 sm:right-4">
       {open && (
         <div
           role="dialog"
@@ -138,7 +138,7 @@ export function AssistanceMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Fermer le concierge" : "Ouvrir le concierge"}
-        className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-primary p-2 sm:px-4 sm:py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         {open ? <X className="h-4 w-4" /> : <LifeBuoy className="h-4 w-4" />}
         <span className="hidden sm:inline">Concierge</span>

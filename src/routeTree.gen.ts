@@ -23,6 +23,7 @@ import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DevisRouteImport } from './routes/devis'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CakesRouteImport } from './routes/cakes'
@@ -127,6 +128,11 @@ const DevisRoute = DevisRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -324,6 +330,7 @@ export interface FileRoutesByFullPath {
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -373,6 +380,7 @@ export interface FileRoutesByTo {
   '/bakeries': typeof BakeriesRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -424,6 +432,7 @@ export interface FileRoutesById {
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -476,6 +485,7 @@ export interface FileRouteTypes {
     | '/cakes'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -525,6 +535,7 @@ export interface FileRouteTypes {
     | '/bakeries'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -575,6 +586,7 @@ export interface FileRouteTypes {
     | '/cakes'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -627,6 +639,7 @@ export interface RootRouteChildren {
   CakesRoute: typeof CakesRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
   ContactRoute: typeof ContactRoute
   DevisRoute: typeof DevisRoute
   FaqRoute: typeof FaqRoute
@@ -750,6 +763,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -1093,6 +1113,7 @@ const rootRouteChildren: RootRouteChildren = {
   CakesRoute: CakesRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
   ContactRoute: ContactRoute,
   DevisRoute: DevisRoute,
   FaqRoute: FaqRoute,

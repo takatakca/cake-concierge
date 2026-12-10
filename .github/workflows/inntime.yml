@@ -47,6 +47,7 @@ jobs:
           VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.INNTIME_STRIPE_PUBLISHABLE_KEY }}
           SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_INNTIME_PRIVACY_EMAIL: ${{ vars.INNTIME_PRIVACY_EMAIL }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
       - name: TypeScript typecheck
         run: bunx tsc --noEmit
@@ -111,6 +112,7 @@ jobs:
           VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.INNTIME_STRIPE_PUBLISHABLE_KEY }}
           SUPABASE_URL: ${{ vars.INNTIME_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.INNTIME_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_INNTIME_PRIVACY_EMAIL: ${{ vars.INNTIME_PRIVACY_EMAIL }}
           VITE_APP_COMMIT_SHA: ${{ github.sha }}
       - name: Verify the production bundle before publication
         run: bash scripts/verify-built-worker.sh "$GITHUB_SHA"

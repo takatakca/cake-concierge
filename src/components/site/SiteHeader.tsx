@@ -1,3 +1,4 @@
+import { LanguageSelector, useText } from "./StorefrontPreferences";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ShoppingBag,
@@ -112,6 +113,7 @@ const ANNOUNCEMENTS = [
 ];
 
 function AnnouncementBar() {
+  const t = useText();
   const reduced = usePrefersReducedMotion();
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -125,7 +127,7 @@ function AnnouncementBar() {
     <div className="bg-primary text-primary-foreground">
       <div className="mx-auto flex h-9 max-w-7xl items-center justify-center px-4">
         <p key={i} className="truncate text-center text-[12px] font-medium animate-fade-in" aria-live="polite">
-          {reduced ? ANNOUNCEMENTS[0] : ANNOUNCEMENTS[i]}
+          {t(reduced ? ANNOUNCEMENTS[0] : ANNOUNCEMENTS[i])}
         </p>
       </div>
     </div>
@@ -134,6 +136,7 @@ function AnnouncementBar() {
 
 /** Desktop navigation with hover/focus mega menus. Closes on Escape and blur. */
 function MegaNav() {
+  const t = useText();
   const [openId, setOpenId] = useState<string | null>(null);
   return (
     <nav
@@ -141,7 +144,7 @@ function MegaNav() {
       onMouseLeave={() => setOpenId(null)}
       onKeyDown={(e) => { if (e.key === "Escape") setOpenId(null); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenId(null); }}
-      aria-label="Navigation principale"
+      aria-label={t("Navigation principale")}
     >
       {MEGA.map((m) => (
         <div key={m.id} onMouseEnter={() => setOpenId(m.id)}>
@@ -152,14 +155,14 @@ function MegaNav() {
             className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             activeProps={{ className: "text-foreground font-medium" }}
           >
-            {m.label}
+            {t(m.label)}
           </Link>
           {openId === m.id && (
             <div className="absolute left-1/2 top-full z-50 w-[min(680px,90vw)] -translate-x-1/2 pt-4">
               <div className="grid gap-6 rounded-2xl border border-border bg-card p-6 shadow-glow sm:grid-cols-2">
                 {m.columns.map((col) => (
                   <div key={col.title}>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{col.title}</p>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t(col.title)}</p>
                     <ul className="mt-3 space-y-1">
                       {col.links.map((l) => (
                         <li key={l.label}>
@@ -169,8 +172,8 @@ function MegaNav() {
                             onClick={() => setOpenId(null)}
                             className="block rounded-lg px-2 py-2 text-sm transition hover:bg-muted"
                           >
-                            {l.label}
-                            {l.hint && <span className="block text-xs text-muted-foreground">{l.hint}</span>}
+                            {t(l.label)}
+                            {l.hint && <span className="block text-xs text-muted-foreground">{t(l.hint)}</span>}
                           </Link>
                         </li>
                       ))}
@@ -187,20 +190,21 @@ function MegaNav() {
         className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground"
         activeProps={{ className: "text-foreground font-medium" }}
       >
-        Gâteau personnalisé
+        {t("Gâteau personnalisé")}
       </Link>
       <Link
         to="/suivi"
         className="whitespace-nowrap rounded text-sm text-muted-foreground transition hover:text-foreground"
         activeProps={{ className: "text-foreground font-medium" }}
       >
-        Suivre
+        {t("Suivre")}
       </Link>
     </nav>
   );
 }
 
 export function SiteHeader() {
+  const t = useText();
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
   const { user } = useAuth();
@@ -240,7 +244,7 @@ export function SiteHeader() {
           }
         >
           <div className="mx-auto grid h-16 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4">
-            <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label="INNTIME, accueil">
+            <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2" aria-label={t("INNTIME, accueil")}>
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">
                 I
               </span>
@@ -255,16 +259,17 @@ export function SiteHeader() {
                 className="hidden max-w-[220px] items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-2 text-xs text-muted-foreground transition hover:text-foreground xl:inline-flex"
               >
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
-                <span className="truncate">{address ?? "Adresse de livraison"}</span>
+                <span className="truncate">{address ?? t("Adresse de livraison")}</span>
               </Link>
               <MegaNav />
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              <LanguageSelector />
               <Link
                 to="/recherche"
                 className="hidden rounded-full border border-border bg-card p-2 text-muted-foreground transition hover:text-foreground md:inline-flex"
-                aria-label="Recherche intelligente"
+                aria-label={t("Recherche intelligente")}
               >
                 <Search className="h-4 w-4" />
               </Link>
@@ -273,20 +278,20 @@ export function SiteHeader() {
                 to="/cakes"
                 className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:inline-flex"
               >
-                Commander
+                {t("Commander")}
               </Link>
               <Link
                 to={user ? "/account" : "/login"}
                 className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium sm:inline-flex"
-                aria-label={user ? "Mon compte" : "Se connecter"}
+                aria-label={user ? t("Mon compte") : t("Se connecter")}
               >
                 <User className="h-4 w-4" />
-                <span className="hidden md:inline">{user ? "Compte" : "Connexion"}</span>
+                <span className="hidden md:inline">{user ? t("Compte") : t("Connexion")}</span>
               </Link>
               <button
                 onClick={() => setOpen(true)}
                 className="relative inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium transition hover:shadow-card"
-                aria-label={`Ouvrir le panier${count ? ` (${count} article${count > 1 ? "s" : ""})` : ""}`}
+                aria-label={t("Ouvrir le panier") + (count ? " (" + count + ")" : "")}
               >
                 <ShoppingBag className="h-4 w-4" />
                 {count > 0 && (
@@ -310,28 +315,28 @@ export function SiteHeader() {
             <div className="border-t border-border/60 bg-background lg:hidden">
               <nav className="mx-auto flex max-w-7xl flex-col p-4">
                 <Link to="/cakes" onClick={() => setMobile(false)} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm hover:bg-muted">
-                  <MapPin className="h-4 w-4 text-primary" /> {address ?? "Choisir une adresse de livraison"}
+                  <MapPin className="h-4 w-4 text-primary" /> {address ?? t("Choisir une adresse de livraison")}
                 </Link>
                 {nav.map((n) => (
                   <Link key={n.to} to={n.to} onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
-                    {n.label}
+                    {t(n.label)}
                   </Link>
                 ))}
                 <Link to="/zones" onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
-                  Zones de livraison
+                  {t("Zones de livraison")}
                 </Link>
                 <Link to="/faq" onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
                   FAQ
                 </Link>
                 <Link to="/contact" onClick={() => setMobile(false)} className="rounded-lg px-3 py-3 text-sm hover:bg-muted">
-                  Contact
+                  {t("Contact")}
                 </Link>
                 <Link
                   to={user ? "/account" : "/login"}
                   onClick={() => setMobile(false)}
                   className="mt-2 rounded-lg bg-primary px-3 py-3 text-center text-sm font-semibold text-primary-foreground"
                 >
-                  {user ? "Mon compte" : "Connexion"}
+                  {user ? t("Mon compte") : t("Connexion")}
                 </Link>
               </nav>
             </div>
@@ -342,9 +347,9 @@ export function SiteHeader() {
       {/* Mobile sticky bottom navigation */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border/60 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
-        aria-label="Navigation principale mobile"
+        aria-label={t("Navigation principale mobile")}
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-5 pr-12">
           {[
             { to: "/", label: "Accueil", Icon: Home },
             { to: "/recherche", label: "Recherche", Icon: Search },
@@ -361,7 +366,7 @@ export function SiteHeader() {
               activeProps={{ className: "text-primary font-medium" }}
             >
               <Icon className="h-4 w-4" />
-              {label}
+              {t(label)}
             </Link>
           ))}
         </div>

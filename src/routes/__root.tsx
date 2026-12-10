@@ -1,3 +1,4 @@
+import { LanguageProvider } from "@/components/site/StorefrontPreferences";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import {
   Outlet,
@@ -80,9 +81,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -122,6 +120,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
       <AuthStateBridge />
       <div className="flex min-h-screen flex-col">
         <SiteHeader />
@@ -135,6 +134,7 @@ function RootComponent() {
 
       </div>
       <Toaster position="top-center" richColors closeButton />
+    </LanguageProvider>
     </QueryClientProvider>
   );
 }
