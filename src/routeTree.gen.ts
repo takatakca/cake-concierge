@@ -44,7 +44,7 @@ import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
-import { Route as AdminSystemCheckoutTestRouteImport } from './routes/admin.system.checkout-test'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AuthenticatedOrdersOrderIdRouteImport } from './routes/_authenticated.orders.$orderId'
 import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated.admin.webhooks'
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
@@ -235,9 +235,9 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AdminSystemCheckoutTestRoute = AdminSystemCheckoutTestRouteImport.update({
-  id: '/admin/system/checkout-test',
-  path: '/admin/system/checkout-test',
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedOrdersOrderIdRoute =
@@ -359,7 +359,7 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
@@ -407,7 +407,7 @@ export interface FileRoutesByTo {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
@@ -459,7 +459,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/_authenticated/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
@@ -511,7 +511,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/orders/$orderId'
-    | '/admin/system/checkout-test'
+    | '/api/public/health'
     | '/admin/'
     | '/admin/deliveries/$deliveryId'
     | '/admin/orders/$orderId'
@@ -559,7 +559,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/orders/$orderId'
-    | '/admin/system/checkout-test'
+    | '/api/public/health'
     | '/admin'
     | '/admin/deliveries/$deliveryId'
     | '/admin/orders/$orderId'
@@ -610,7 +610,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/security'
     | '/_authenticated/admin/webhooks'
     | '/_authenticated/orders/$orderId'
-    | '/admin/system/checkout-test'
+    | '/api/public/health'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/deliveries/$deliveryId'
     | '/_authenticated/admin/orders/$orderId'
@@ -647,7 +647,7 @@ export interface RootRouteChildren {
   GuidesTaillesDeGateauxRoute: typeof GuidesTaillesDeGateauxRoute
   TrackTokenRoute: typeof TrackTokenRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
-  AdminSystemCheckoutTestRoute: typeof AdminSystemCheckoutTestRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
   ApiPublicWebhooksUberRoute: typeof ApiPublicWebhooksUberRoute
 }
@@ -899,11 +899,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/admin/system/checkout-test': {
-      id: '/admin/system/checkout-test'
-      path: '/admin/system/checkout-test'
-      fullPath: '/admin/system/checkout-test'
-      preLoaderRoute: typeof AdminSystemCheckoutTestRouteImport
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/orders/$orderId': {
@@ -1113,7 +1113,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesTaillesDeGateauxRoute: GuidesTaillesDeGateauxRoute,
   TrackTokenRoute: TrackTokenRoute,
   GuidesIndexRoute: GuidesIndexRoute,
-  AdminSystemCheckoutTestRoute: AdminSystemCheckoutTestRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
   ApiPublicWebhooksUberRoute: ApiPublicWebhooksUberRoute,
 }
