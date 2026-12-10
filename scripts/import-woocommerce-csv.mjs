@@ -92,8 +92,9 @@ const priceFor = (row, label, allowEmpty = false) => {
 const stockFor = (row) => {
   const stockStatus = String(row["Stock status"] ?? "").trim().toLowerCase()
     || (String(row["In stock?"] ?? "").trim() ? (flag(row["In stock?"]) ? "instock" : "outofstock") : null);
-  const manageStock = flag(row["Manage stock?"]);
   const quantityText = String(row.Stock ?? "").trim();
+  const managed = String(row["Manage stock?"] ?? "").trim();
+  const manageStock = managed ? flag(managed) : quantityText !== "";
   const stockQuantity = quantityText ? Number(quantityText) : null;
   if (stockQuantity !== null && (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
     throw new Error(`Invalid stock quantity for WooCommerce row ${row.ID}`);
@@ -163,17 +164,40 @@ const productByWooId = new Map(products.map((row) => [Number(row.ID), {
   type: String(row.Type).toLowerCase(),
   slug: String(row.Slug || slugify(row.Name)).slice(0, 180),
 }]));
+const parentBySku = new Map();
+for (const product of productByWooId.values()) {
+  const sku = String(product.row.SKU ?? "").trim();
+  if (!sku) continue;
+  if (parentBySku.has(sku)) throw new Error("Duplicate parent product SKU: " + sku);
+  parentBySku.set(sku, product.id);
+}
+const variationParents = new Map();
 for (const row of variations) {
-  const parentId = parseId(row.Parent, "variation parent ID");
+  const reference = String(row.Parent).trim();
+  const explicitId = /^id:(\d+)$/i.exec(reference);
+  const parentId = explicitId ? parseId(explicitId[1], "variation parent ID")
+    : parentBySku.get(reference) ?? (/^\d+$/.test(reference) ? parseId(reference, "variation parent ID") : null);
   if (!productByWooId.has(parentId)) {
-    throw new Error(`Variation ${row.ID} references parent ${parentId}, which is absent from the CSV`);
+    throw new Error(`Variation ${row.ID} references parent ${reference}, which is absent from the CSV`);
   }
+  variationParents.set(row.ID, parentId);
   if (productByWooId.get(parentId).type !== "variable") {
     throw new Error(`Variation ${row.ID} belongs to non-variable product ${parentId}`);
   }
 }
 
-const statements = ["BEGIN;"];
+const statements = [
+  "BEGIN;",
+  "SELECT pg_advisory_xact_lock(hashtext('inntime:woocommerce-import'));",
+];
+const importedIds = [...seenIds].join(",");
+statements.push(`DO $$ BEGIN
+  PERFORM 1 FROM public.bakeries WHERE id=${sqlLiteral(bakeryId)}::uuid AND active FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Bakery missing or inactive'; END IF;
+  IF EXISTS (SELECT 1 FROM public.product_variants v JOIN public.products p ON p.id=v.product_id
+    WHERE v.woo_variation_id = ANY(ARRAY[${importedIds}]::bigint[]) AND p.bakery_id <> ${sqlLiteral(bakeryId)}::uuid)
+  THEN RAISE EXCEPTION 'A WooCommerce variant is already linked to another bakery'; END IF;
+END $$;`);
 const wooProductIds = [...productByWooId.keys()];
 const idArray = wooProductIds.length ? "ARRAY[" + wooProductIds.join(",") + "]::bigint[]" : "ARRAY[]::bigint[]";
 statements.push(`DO $$ BEGIN
@@ -232,13 +256,16 @@ for (const product of productByWooId.values()) {
 
 for (const row of variations) {
   const variationId = parseId(row.ID, "variation ID");
-  const parentId = parseId(row.Parent, "variation parent ID");
+  const parentId = variationParents.get(row.ID);
   const stock = stockFor(row);
   const published = row.Published === "" ? flag(productByWooId.get(parentId).row.Published) : flag(row.Published);
   const active = published && stock.available;
-  const attributes = {};
-  for (let index = 1; index <= 3; index += 1) {
-    const name = row[`Attribute ${index} name`];
+  const attributes = Object.create(null);
+  for (const column of Object.keys(row)) {
+    const match = /^Attribute (\d+) name$/.exec(column);
+    if (!match) continue;
+    const index = match[1];
+    const name = row[column];
     const value = row[`Attribute ${index} value(s)`];
     if (name && value) attributes[name] = value;
   }

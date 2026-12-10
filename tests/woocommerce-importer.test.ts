@@ -28,7 +28,7 @@ process.stdin.on("end", () => fs.appendFileSync(process.env.PSQL_CAPTURE, input)
   chmodSync(fakePsql, 0o755);
   writeFileSync(csv, [
     "ID,Type,Name,Published,Regular price,Sale price,Stock status,Manage stock?,Stock,Backorders allowed?,Parent,Attribute 1 name,Attribute 1 value(s),SKU,Slug",
-    '101,simple,"Gâteau vanille",1,36.00,,instock,0,,,"Format","Standard",VAN-101,gateau-vanille',
+    '101,simple,"Gâteau vanille",1,36.00,,instock,0,,,,"Format","Standard",VAN-101,gateau-vanille',
     '200,variable,"Gâteau chocolat",1,,,instock,0,,,,"Format","6 po,8 po",CHO-200,gateau-chocolat',
     '201,variation,"Gâteau chocolat - 6 po",1,24.00,,instock,1,2,no,200,"Format","6 po",CHO-201,',
     '202,variation,"Gâteau chocolat - 8 po",1,32.00,,instock,1,0,no,200,"Format","8 po",CHO-202,',
@@ -75,6 +75,18 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     expect(sql).toContain(",202,");
     expect(sql).not.toContain("INSERT INTO public.bakeries");
     expect(sql).not.toContain("INSERT INTO public.product_option_groups");
+  });
+
+  test("resolves WooCommerce parent SKUs and prefixed IDs from the supplied CSV", () => {
+    const f = fixture();
+    const csv = readFileSync(f.csv, "utf8")
+      .replace(",2,no,200,", ",2,no,CHO-200,")
+      .replace(",0,no,200,", ",0,no,id:200,");
+    writeFileSync(f.csv, csv);
+    expect(runImporter(f, false).status).toBe(0);
+    writeFileSync(f.csv, csv.replace(",no,CHO-200,", ",no,missing,"));
+    expect(runImporter(f, true).stderr).toContain("absent from the CSV");
+    expect(() => readFileSync(f.capture, "utf8")).toThrow();
   });
 
   test("rejects unsupported product types before writing", () => {

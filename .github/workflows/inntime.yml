@@ -97,6 +97,9 @@ jobs:
           PGDATABASE: postgres
           PGPASSWORD: postgres
 
+      - name: Verify importer against disposable PostgreSQL
+        run: bash scripts/verify-woocommerce-import.sh
+
   deploy-cloudflare:
     name: Deploy Cloudflare (only when explicitly enabled)
     needs: [build, database]
