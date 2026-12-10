@@ -2,15 +2,15 @@
 
 **Repository:** `takatakca/cake-concierge` (private; direct fetch verified; PR #6 draft)  
 **Branch:** `codex/woocommerce-postgres-catalog-20261208`  
-**Current documentation commit:** `0c24ae105e34ab7817bbdb2f1534f62b8ecf0e80`  
+**Current documentation commit:** `3171a01a5dfa7ae7d21d6bf6f3b9edd62c2c9936`  
 **Code fix:** `dc7f0675ef1d70417dc15c89c33a65c36dc5f602`  
-**Exact CI runs:** [48665227783](https://github.com/takatakca/cake-concierge/actions/runs/48665227783) failed only in mobile-browser profile cleanup after the route and mobile assertions passed; [48673485153](https://github.com/takatakca/cake-concierge/actions/runs/48673485153) was started against the code-fix SHA and was in progress at last read. This subsequent documentation-only commit may cause a newer PR run; always fetch the newest run and verify it against the exact head before declaring green.
+**Exact CI runs:** [48665227783](https://github.com/takatakca/cake-concierge/actions/runs/48665227783) failed only in mobile-browser profile cleanup after the route and mobile assertions passed; [48673485153](https://github.com/takatakca/cake-concierge/actions/runs/48673485153) was started against the code-fix SHA and completed with Build application and Database jobs successful, built Worker/mobile checks passing and Cloudflare deployment skipped. Subsequent documentation-only commits have new PR checks queued; fetch the newest run and verify it against the exact head before declaring that final head green.
 
 ### What changed in this session
 
 - Read the current AGENTS.md requirements, existing worklog, status/queue/handoff, deployment/decision/domain notes, app workflow and setup/audit docs. Continued the active PR #6 work instead of creating a duplicate branch.
 - Diagnosed run 48665227783 from job steps/logs: install, Bun security tests, read-only catalogue audit, build, TypeScript and isolated PostgreSQL migration/tenant checks succeeded. The built Worker smoke returned 200 for health, cakes, cart, services and pricing; mobile assertions passed at 320px and 390px. Node then raised `ENOTEMPTY` deleting Chrome's `Cache/Cache_Data` while a Chromium child still held it.
-- Patched `scripts/verify-mobile-storefront.mjs` to use recursive cleanup retries (`maxRetries: 10`, `retryDelay: 250`) after the browser parent exits. Commit `dc7f0675...` triggers run 48673485153. No test result for that run is assumed here.
+- Patched `scripts/verify-mobile-storefront.mjs` to use recursive cleanup retries (`maxRetries: 10`, `retryDelay: 250`) after the browser parent exits. Commit `dc7f0675...` triggered run 48673485153, which completed successfully for both required jobs. The later docs-only branch head is separately queued for checks.
 - Read-only production check: `https://inntime.ca/` still serves the legacy WooCommerce cake store, not this repository's release. See `docs/PROJECT_STATUS.md` and `docs/COMPETITOR_REVIEW_2026-12-10.md` for the live claims and competitor evidence.
 - Les Glaceurs was refreshed as a direct Montréal cake competitor. Their FAQ/product page currently shows portion-size and flavour choices, select products with 24-hour turnaround, custom-order lead times, and delivery around Montréal; see the dated report.
 - Domain choice is clarified: the branch's 2026-12-08 Drive handoff citation says Matt chose Cake Concierge as the intended `inntime.ca` project. That is a product/domain intention, not a deploy, DNS, database-write or legacy-site replacement authorization.

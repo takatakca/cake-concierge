@@ -1,5 +1,12 @@
 # INNTIME.CA — Decision log
 
+## 2026-12-10 — CI repair validation
+
+- The Chromium temporary-profile cleanup fix in `scripts/verify-mobile-storefront.mjs` was validated by Actions run [48673485153](https://github.com/takatakca/cake-concierge/actions/runs/48673485153) on code SHA `dc7f0675ef1d70417dc15c89c33a65c36dc5f602`: Build application and isolated Database jobs both succeeded, including Worker/mobile verification and artifact upload; Cloudflare production deploy was skipped.
+- Follow-on commits only update the worklog/status/queue/handoff/runbooks/competitor record; the latest docs-only branch head still requires its own queued run to finish before claiming exact-head CI green.
+- This does not change the release decision: no production deploy, live order/payment/courier operation, external message, production SQL write, DNS or secret change was permitted or performed.
+
+
 ## 2026-12-10 — Domain intention vs production release authority
 
 - The 2026-12-08 owner note in `docs/DOMAIN_CONFLICT.md` records Matt's choice that **Cake Concierge** is the intended app for `inntime.ca`, rather than the separate Pizza Inntime repository. This resolves the intended-project question only.
