@@ -1,3 +1,31 @@
+## 2026-12-11 — Final exact-head verification and owner-gated LIVE queue
+
+| Priority | State | Required work / acceptance |
+| --- | --- | --- |
+| P0 | **Exact PR-head CI complete** | [Run 48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) on `0d284360f45f67be350d348c0b1df8b7444c15fc`: 53 tests, build, TypeScript, no preview imports in public routes/components, Worker/customer-page and 320/390px mobile checks, disposable Postgres migration/tenant/checkout/importer tests and artifact upload all SUCCESS. Deploy job SKIPPED. PR #6 remains draft/unmerged. |
+| P0 | **Owner data missing** | Supply authentic WordPress/WooCommerce Products export (all columns/types/variations/categories) and the UUID of an existing active bakery. Targeted Gmail search found no matching CSV or UUID. Do not invent catalogue or bakery rows. |
+| P0 | **Production DB/host access missing** | Identify and authorize the INNTIME production database/project and actual host/runtime. Code currently uses Supabase/PostgreSQL and Cloudflare Worker build; confirm approved production architecture and service access. Do not substitute another TAKATAK project's database. |
+| P0 | **Backup/rollback evidence missing** | Locate the current WooCommerce host, create an independent restorable backup of files/database/media/orders/customer records, perform a restore rehearsal and document rollback before touching the existing shop. |
+| P0 | **Business/catalogue parity not verified** | Reconcile real products, SKUs/variants/options, inventory, active bakeries, price/tax, delivery zones/fees/availability, minimum order, payment-after-checkout vs online prepayment, one-hour/late-hours/Québec-wide claims and promotions. Live claims are not approval to copy them into the new app. |
+| P0 | **Release authority / public fingerprint missing** | A PR CI pass is not a release. Require Matt's explicit approval for the exact release SHA, approved destination and protected production environment; then verify public HTTPS `/api/public/health` matches the released SHA. No workflow_dispatch, DNS or deployment by this session. |
+| P0 | **Production operational acceptance incomplete** | Stripe LIVE signed payment/retry/refund, Uber Direct quote/dispatch/reconciliation, SMTP receipts and real merchant acceptance are not verified. This session's no-purchase/no-payment/no-real-order/no-email instruction forbids running commercial E2E; arrange a separately authorized acceptance plan. |
+| P1 | **Language implementation partial** | FR/EN/ES selector, browser fallback, persistence and Spanish mobile persistence exist and pass CI. Translation map currently has 122 explicit labels; missing labels fall back to French. Complete and QA the remaining page/form/error translations. |
+| P1 | **Mobile help base done; support acceptance partial** | AssistanceMenu/help bubble is mounted globally and its button geometry/no-overlap passes at 320px and 390px. Verify the actual production knowledge/AI endpoint and support handoff only with approved provider configuration. |
+| P1 | **Privacy/Loi 25 partial** | Privacy page presents data use, rights and optional-storage opt-in/withdrawal in FR/EN/ES. `VITE_INNTIME_PRIVACY_EMAIL` still needs an owner-approved value; the page otherwise says contact address is pending. Complete legal review, cookie/category inventory, retention, processor list and operational rights workflow before claiming compliance. |
+| P1 | **Promo popup not implemented** | No registration discount popup exists in the reviewed branch. Requires owner-approved discount amount, eligibility, dates and terms; do not infer values from cached legacy-site copy. |
+| P1 | **Custom quote/notifications disabled** | `/devis` form intentionally prevents submission and explicitly states no request was sent; action button is disabled. SMTP/transactional mail and merchant receipt channel need owner-approved setup before sending. |
+| P1 | **Other product scope incomplete** | Delivery time-slot booking, corporate/repeat-order workflow and gift cards have no verified end-to-end implementation/data. Define requirements and real business rules first. |
+
+**CI evidence:** Run 48674239289; Build job 149610788390 and Database job 149610787932 SUCCESS; deploy job 149612830102 SKIPPED. Artifact `inntime-build` ID 16467669610 (1,617,621 bytes, SHA-256 `db13cd5c5bd69cf766bd6e664d246ed1097d4eb734a9c8dbfb26568dd08aa830`). The importer test used only three synthetic CSV rows in disposable PostgreSQL; no live rows were written.
+
+**Drive note:** Google Drive connector was disabled by the workspace administrator in this session and the browser context was unavailable; no Drive content was changed. Keep this explicit rather than claiming synchronization.
+
+**Live:** Last positively observed in the prior read-only check (2026-12-10), the public site was the legacy WooCommerce store. The 2026-12-11 web-fetch/DNS attempt could not retrieve the hostname from this runtime, so current public health/SHA remains unverified. Keep issue #5 open.
+
+No email, payment, purchase, refund, order, courier, SMTP/SMS, production migration, DNS, deployment, secret edit, deletion, logout or reset was performed.
+
+
+
 ## 2026-12-10 — Exact code CI passed; release blockers remain
 
 | Priority | State | Work / acceptance |
@@ -113,31 +141,3 @@ Update this list after every significant change. Mark a task complete only with 
 | P0 | Blocked: production prerequisites | Deploy on approved adapter and verify live domain | Added `/api/public/health` with SHA; still requires HTTPS/host/DNS identification, rollback and actual order test |
 
 **Independent next work:** restore CI runner; verify refund/webhook and merchant-payment-state regressions, then implement operational notifications and real-provider testing without modifying production DNS or accounts. Avoid shipping placeholder values as real business information.
-
-
-## 2026-12-11 — Final exact-head verification and owner-gated LIVE queue
-
-| Priority | State | Required work / acceptance |
-| --- | --- | --- |
-| P0 | **Exact PR-head CI complete** | [Run 48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) on `0d284360f45f67be350d348c0b1df8b7444c15fc`: 53 tests, build, TypeScript, no preview imports in public routes/components, Worker/customer-page and 320/390px mobile checks, disposable Postgres migration/tenant/checkout/importer tests and artifact upload all SUCCESS. Deploy job SKIPPED. PR #6 remains draft/unmerged. |
-| P0 | **Owner data missing** | Supply authentic WordPress/WooCommerce Products export (all columns/types/variations/categories) and the UUID of an existing active bakery. Targeted Gmail search found no matching CSV or UUID. Do not invent catalogue or bakery rows. |
-| P0 | **Production DB/host access missing** | Identify and authorize the INNTIME production database/project and actual host/runtime. Code currently uses Supabase/PostgreSQL and Cloudflare Worker build; confirm approved production architecture and service access. Do not substitute another TAKATAK project's database. |
-| P0 | **Backup/rollback evidence missing** | Locate the current WooCommerce host, create an independent restorable backup of files/database/media/orders/customer records, perform a restore rehearsal and document rollback before touching the existing shop. |
-| P0 | **Business/catalogue parity not verified** | Reconcile real products, SKUs/variants/options, inventory, active bakeries, price/tax, delivery zones/fees/availability, minimum order, payment-after-checkout vs online prepayment, one-hour/late-hours/Québec-wide claims and promotions. Live claims are not approval to copy them into the new app. |
-| P0 | **Release authority / public fingerprint missing** | A PR CI pass is not a release. Require Matt's explicit approval for the exact release SHA, approved destination and protected production environment; then verify public HTTPS `/api/public/health` matches the released SHA. No workflow_dispatch, DNS or deployment by this session. |
-| P0 | **Production operational acceptance incomplete** | Stripe LIVE signed payment/retry/refund, Uber Direct quote/dispatch/reconciliation, SMTP receipts and real merchant acceptance are not verified. This session's no-purchase/no-payment/no-real-order/no-email instruction forbids running commercial E2E; arrange a separately authorized acceptance plan. |
-| P1 | **Language implementation partial** | FR/EN/ES selector, browser fallback, persistence and Spanish mobile persistence exist and pass CI. Translation map currently has 122 explicit labels; missing labels fall back to French. Complete and QA the remaining page/form/error translations. |
-| P1 | **Mobile help base done; support acceptance partial** | AssistanceMenu/help bubble is mounted globally and its button geometry/no-overlap passes at 320px and 390px. Verify the actual production knowledge/AI endpoint and support handoff only with approved provider configuration. |
-| P1 | **Privacy/Loi 25 partial** | Privacy page presents data use, rights and optional-storage opt-in/withdrawal in FR/EN/ES. `VITE_INNTIME_PRIVACY_EMAIL` still needs an owner-approved value; the page otherwise says contact address is pending. Complete legal review, cookie/category inventory, retention, processor list and operational rights workflow before claiming compliance. |
-| P1 | **Promo popup not implemented** | No registration discount popup exists in the reviewed branch. Requires owner-approved discount amount, eligibility, dates and terms; do not infer values from cached legacy-site copy. |
-| P1 | **Custom quote/notifications disabled** | `/devis` form intentionally prevents submission and explicitly states no request was sent; action button is disabled. SMTP/transactional mail and merchant receipt channel need owner-approved setup before sending. |
-| P1 | **Other product scope incomplete** | Delivery time-slot booking, corporate/repeat-order workflow and gift cards have no verified end-to-end implementation/data. Define requirements and real business rules first. |
-
-**CI evidence:** Run 48674239289; Build job 149610788390 and Database job 149610787932 SUCCESS; deploy job 149612830102 SKIPPED. Artifact `inntime-build` ID 16467669610 (1,617,621 bytes, SHA-256 `db13cd5c5bd69cf766bd6e664d246ed1097d4eb734a9c8dbfb26568dd08aa830`). The importer test used only three synthetic CSV rows in disposable PostgreSQL; no live rows were written.
-
-**Drive note:** Google Drive connector was disabled by the workspace administrator in this session and the browser context was unavailable; no Drive content was changed. Keep this explicit rather than claiming synchronization.
-
-**Live:** Last positively observed in the prior read-only check (2026-12-10), the public site was the legacy WooCommerce store. The 2026-12-11 web-fetch/DNS attempt could not retrieve the hostname from this runtime, so current public health/SHA remains unverified. Keep issue #5 open.
-
-No email, payment, purchase, refund, order, courier, SMTP/SMS, production migration, DNS, deployment, secret edit, deletion, logout or reset was performed.
-

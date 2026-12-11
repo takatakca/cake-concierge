@@ -1,3 +1,15 @@
+## 2026-12-11 — Exact-head CI and production status
+
+- PR #6 `0d284360f45f67be350d348c0b1df8b7444c15fc` exact-head Actions [48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) is **SUCCESS**. Build + 53 tests + audit + build + TypeScript + Worker/page smoke + 320/390px mobile checks + artifact upload all succeeded; disposable database migration/tenant/checkout/importer job succeeded.
+- Cloudflare production deploy job 149612830102 is **SKIPPED**. No deployment, DNS change, production database migration or production data write took place. The exact build artifact is `inntime-build` ID 16467669610 (1.62 MB; SHA-256 `db13cd5c5bd69cf766bd6e664d246ed1097d4eb734a9c8dbfb26568dd08aa830`).
+- The current workflow requires a manual `workflow_dispatch` on main with the explicit SHA and approval reference, owner-controlled matching release SHA/domain-decision variables, Cloudflare target and credentials, protected production environment, plus a post-deploy HTTPS `/api/public/health` response matching that SHA. A PR green check or push is not deploy authority.
+- Matt's 2026-12-08 project intention is recorded in `docs/DOMAIN_CONFLICT.md`: Cake Concierge is the intended app for `inntime.ca`. That does not authorize replacing the existing WooCommerce shop.
+- Last verified site observation (2026-12-10) was the legacy WooCommerce page; the fresh 2026-12-11 fetch and environment DNS attempt could not verify the live hostname/health endpoint. No public SHA-matching Worker release is confirmed.
+- Production prerequisites remain: authentic WooCommerce CSV + active bakery UUID; authorized production DB/project and host/runtime; verified host ownership; restorable offsite WooCommerce backup, restore rehearsal and rollback; actual product/price/inventory/zone/payment-policy parity; explicit exact-SHA owner release approval.
+- Do not enable Stripe LIVE, Uber Direct, SMTP/SMS or other commercial providers as an agent action. This instruction excludes email, payment, purchase and real-order operations. No external action is authorized.
+
+
+
 ## 2026-12-10 — Current production release status
 
 - Main deployment workflow remains manual-only for Cloudflare production: exact approved SHA, owner approval reference, owner-controlled release SHA/domain variables, configured production environment and public HTTPS health check are required. A push or green PR workflow never deploys.
@@ -116,15 +128,3 @@ On the final server, verify Supabase Auth site/callback origins, webhook endpoin
 
 **Actual deployment status (2026-10-15):** GitHub code is pushed; public domain cutover is NOT confirmed and must not be marked done. The public storefront still displays the legacy INNTIME checkout promises, and `/api/public/health` did not return a verifiable release fingerprint during the public check.
 See `docs/INNTIME_DEPLOYMENT.md` for the earlier detailed handover.
-
-
-## 2026-12-11 — Exact-head CI and production status
-
-- PR #6 `0d284360f45f67be350d348c0b1df8b7444c15fc` exact-head Actions [48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) is **SUCCESS**. Build + 53 tests + audit + build + TypeScript + Worker/page smoke + 320/390px mobile checks + artifact upload all succeeded; disposable database migration/tenant/checkout/importer job succeeded.
-- Cloudflare production deploy job 149612830102 is **SKIPPED**. No deployment, DNS change, production database migration or production data write took place. The exact build artifact is `inntime-build` ID 16467669610 (1.62 MB; SHA-256 `db13cd5c5bd69cf766bd6e664d246ed1097d4eb734a9c8dbfb26568dd08aa830`).
-- The current workflow requires a manual `workflow_dispatch` on main with the explicit SHA and approval reference, owner-controlled matching release SHA/domain-decision variables, Cloudflare target and credentials, protected production environment, plus a post-deploy HTTPS `/api/public/health` response matching that SHA. A PR green check or push is not deploy authority.
-- Matt's 2026-12-08 project intention is recorded in `docs/DOMAIN_CONFLICT.md`: Cake Concierge is the intended app for `inntime.ca`. That does not authorize replacing the existing WooCommerce shop.
-- Last verified site observation (2026-12-10) was the legacy WooCommerce page; the fresh 2026-12-11 fetch and environment DNS attempt could not verify the live hostname/health endpoint. No public SHA-matching Worker release is confirmed.
-- Production prerequisites remain: authentic WooCommerce CSV + active bakery UUID; authorized production DB/project and host/runtime; verified host ownership; restorable offsite WooCommerce backup, restore rehearsal and rollback; actual product/price/inventory/zone/payment-policy parity; explicit exact-SHA owner release approval.
-- Do not enable Stripe LIVE, Uber Direct, SMTP/SMS or other commercial providers as an agent action. This instruction excludes email, payment, purchase and real-order operations. No external action is authorized.
-

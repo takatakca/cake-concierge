@@ -1,3 +1,14 @@
+## 2026-12-11 — Reconfirm domain intention; production ownership/cutover still unverified
+
+- Owner's 2026-12-08 Drive handoff decision, previously read and recorded, identifies Cake Concierge as the intended project for `inntime.ca`. It does not authorize replacing the current live WooCommerce shop.
+- The prior 2026-12-10 read-only observation recorded the public hostname serving the old WooCommerce cake storefront. On 2026-12-11 this session could not fetch the hostname via web retrieval; the runtime DNS lookup also failed locally, which does not prove the public domain is down. Search-index page cache from last month still shows the legacy 1-hour delivery / Québec-wide / 3 a.m. / GPS / pay-after-checkout marketing claims. Do not treat cache as current acceptance evidence.
+- No matching Worker `/api/public/health` release SHA verified. No DNS edit, host cutover, deploy, production database migration or restore was performed.
+- Current PR #6 exact HEAD `0d284360f45f67be350d348c0b1df8b7444c15fc` passes CI run 48674239289; the deployment job was skipped. App CI is not proof of production readiness.
+- Current blocker list: authentic WooCommerce CSV + active bakery UUID; authorized production database and runtime; hosting owner; independent backup/restore/rollback; product/pricing/delivery/payment-policy reconciliation; explicit exact-SHA release approval and protected environment.
+- Google Drive integration is currently disabled by the administrator in this ChatGPT session, so no Drive file update could be made. The historical owner-intent note is only retained here as previously recorded evidence; do not claim it was refreshed today.
+
+
+
 ## 2026-12-10 — Owner intention confirmed; live cutover not proven
 
 The branch contains the 2026-12-08 Drive handoff decision that Cake Concierge is the intended project for `inntime.ca`. Treat this as the selected product/repository, not as permission to replace the existing storefront or alter DNS.
@@ -34,14 +45,3 @@ A read-only homepage open on 2026-12-10 still showed the live WooCommerce cake s
 The dedicated Cake Concierge Drive handoff note (Google Doc ID `16lBzBzrWD3mIN2-jOyQFkDlbsmTJNPM4_J9uEK8TC5Q`) records that Matt confirmed **Cake Concierge is the project intended for `inntime.ca`**. This clarifies which application the owner intends to use; it is **not** authorization to change DNS, overwrite the current WooCommerce storefront, or perform the production cutover.
 
 Still required before any public switch: identify the current hosting account/runtime, obtain the authorized production database and operator access, produce and verify a restorable WooCommerce backup and rollback plan, reconcile the actual catalogue and business promises, and obtain Matt's explicit cutover approval. Keep issue #5 open. The separate `takatakca/INNTIME.CA` Pizza Inntime repository still exists; do not deploy it to this hostname.
-
-
-## 2026-12-11 — Reconfirm domain intention; production ownership/cutover still unverified
-
-- Owner's 2026-12-08 Drive handoff decision, previously read and recorded, identifies Cake Concierge as the intended project for `inntime.ca`. It does not authorize replacing the current live WooCommerce shop.
-- The prior 2026-12-10 read-only observation recorded the public hostname serving the old WooCommerce cake storefront. On 2026-12-11 this session could not fetch the hostname via web retrieval; the runtime DNS lookup also failed locally, which does not prove the public domain is down. Search-index page cache from last month still shows the legacy 1-hour delivery / Québec-wide / 3 a.m. / GPS / pay-after-checkout marketing claims. Do not treat cache as current acceptance evidence.
-- No matching Worker `/api/public/health` release SHA verified. No DNS edit, host cutover, deploy, production database migration or restore was performed.
-- Current PR #6 exact HEAD `0d284360f45f67be350d348c0b1df8b7444c15fc` passes CI run 48674239289; the deployment job was skipped. App CI is not proof of production readiness.
-- Current blocker list: authentic WooCommerce CSV + active bakery UUID; authorized production database and runtime; hosting owner; independent backup/restore/rollback; product/pricing/delivery/payment-policy reconciliation; explicit exact-SHA release approval and protected environment.
-- Google Drive integration is currently disabled by the administrator in this ChatGPT session, so no Drive file update could be made. The historical owner-intent note is only retained here as previously recorded evidence; do not claim it was refreshed today.
-

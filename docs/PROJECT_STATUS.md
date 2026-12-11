@@ -1,3 +1,25 @@
+## 2026-12-11 — Exact-head CI verified; remaining LIVE blockers reconciled
+
+- Repository: `takatakca/cake-concierge`; private repository direct access confirmed. Draft PR [#6](https://github.com/takatakca/cake-concierge/pull/6) remains open and mergeable. CI-verified application-source head: `0d284360f45f67be350d348c0b1df8b7444c15fc`; subsequent documentation-only commits do not change that tested application tree; base `ff30627028da0e38e1734c53cef651c955947953`; comparison: 82 commits ahead / 0 behind. No open inline review threads were returned.
+- Exact-head GitHub Actions [run 48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) completed **SUCCESS** on `0d284360f45f67be350d348c0b1df8b7444c15fc`:
+  - Build job 149610788390: locked Bun install, **53 tests passed**, read-only source audit reported no preview-catalog imports in public routes/components, Vite/Nitro build, TypeScript, built Worker/page smoke, mobile language/help checks at 320px and 390px, and build artifact upload all succeeded.
+  - Database job 149610787932: isolated Supabase migrations, webhook leases, order visibility, atomic checkout, tenant isolation and WooCommerce importer verification against disposable PostgreSQL all succeeded. The importer used a three-row test fixture; dry-run confirmed zero writes and repeatable import was verified only in the disposable database. This is not a production catalogue import.
+  - Cloudflare deploy job 149612830102 was **SKIPPED** by the manual/owner-only release guard, as intended.
+  - Artifact `inntime-build`, ID `16467669610`, 1,617,621 bytes, SHA-256 `db13cd5c5bd69cf766bd6e664d246ed1097d4eb734a9c8dbfb26568dd08aa830`, created 2026-12-10 23:46 UTC; expires 2026-12-17 23:46 UTC.
+- The Chrome profile cleanup repair `dc7f0675ef1d70417dc15c89c33a65c36dc5f602` is included in the CI-tested tree. It retries transient recursive removal failures. The previous ENOTEMPTY failure is resolved on the exact final PR head.
+- **Not production deployed:** the PR remains draft/unmerged. The deploy job was skipped and no public SHA-matching Worker release or production DB acceptance is proven. Green CI and disposable Postgres are not live acceptance.
+- Current project tree contains a FR/EN/ES selector with browser-language fallback and persistence, a privacy/settings opt-in control, a mobile help/AssistanceMenu component and a three-language privacy page. The tests verify Spanish persistence and no mobile overlap at 320/390px. Translation is partial (122 explicit string mappings; untranslated labels fall back to French); mark it as a foundation, not full trilingual coverage.
+- Loi 25/privacy UX is partial: access/correction/deletion/withdrawal rights and optional-storage withdrawal are described, but the contact address is conditional on `VITE_INNTIME_PRIVACY_EMAIL`; UI explicitly says it is pending if not configured. Legal review/contact publication and full compliance are not certified.
+- No discount-registration popup was found. The custom-cake quote form is deliberately disabled and truthfully says no request was sent. SMTP/customer/vendor notifications, time slots, corporate/repeat orders and gift cards remain incomplete.
+- Targeted Gmail searches on 2026-12-11 found no authentic WooCommerce CSV attachment or active bakery UUID. No CSV import or production migration was performed.
+- Google Drive connector discovery returned `google-drive` as `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; this session could not modify Drive. The connected-browser tab reader also lacked an originating browser context. Do not claim Drive was updated in this continuation. The previous 2026-12-08 Drive decision citation remains recorded in `docs/DOMAIN_CONFLICT.md`.
+- Live verification attempt on 2026-12-11: the web fetch could not retrieve `inntime.ca` endpoints, and this runtime's DNS lookup returned `Could not resolve host` (an execution-environment limitation, not proof of public DNS failure). The previous 2026-12-10 read-only check recorded the legacy WooCommerce shop; the search index still carries a last-month page result showing its old one-hour/Québec-wide delivery, late-hours, tracking, post-checkout payment and price/promotion claims. A fresh public release SHA is not verified.
+- Competitor check refreshed 2026-12-11 against Les Glaceurs' FAQ and product page; see `docs/COMPETITOR_REVIEW_2026-12-11.md`.
+- No email was sent or modified. No purchase, payment, refund, real order, courier dispatch, customer/vendor message, secret change, production DB write, DNS change, deployment, deletion, logout or reset occurred.
+- Classification: **source / isolated-CI complete for PR #6; project is not 100% LIVE**. Exact owner blockers and next actions are in `docs/TASK_QUEUE.md` and `docs/AGENT_HANDOFF.md`.
+
+
+
 ## 2026-12-10 — CI repair verified; final documentation-head run pending
 
 - Active work remains on draft PR [#6](https://github.com/takatakca/cake-concierge/pull/6), branch `codex/woocommerce-postgres-catalog-20261208`. Current branch HEAD at this note update: `8f24e130ea0031711b56a62d09eb17e826117829`; the most recent compare before docs updates showed 77 commits ahead of main and 0 behind.
@@ -152,25 +174,3 @@ Prior handover: `WORKLOG.md`, `docs/INNTIME_DEPLOYMENT.md`. Check newer commits 
 ## Release classification
 
 **Development / integration — not production cutover-ready.** A green GitHub build is a necessary check, not proof of payment readiness or live deployment. See `docs/TASK_QUEUE.md` for executable next steps and `docs/DEPLOYMENT.md` for deployment prerequisites.
-
-
-## 2026-12-11 — Exact-head CI verified; remaining LIVE blockers reconciled
-
-- Repository: `takatakca/cake-concierge`; private repository direct access confirmed. Draft PR [#6](https://github.com/takatakca/cake-concierge/pull/6) remains open and mergeable. Current code/docs HEAD at readback: `0d284360f45f67be350d348c0b1df8b7444c15fc`; base `ff30627028da0e38e1734c53cef651c955947953`; comparison: 82 commits ahead / 0 behind. No open inline review threads were returned.
-- Exact-head GitHub Actions [run 48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) completed **SUCCESS** on `0d284360f45f67be350d348c0b1df8b7444c15fc`:
-  - Build job 149610788390: locked Bun install, **53 tests passed**, read-only source audit reported no preview-catalog imports in public routes/components, Vite/Nitro build, TypeScript, built Worker/page smoke, mobile language/help checks at 320px and 390px, and build artifact upload all succeeded.
-  - Database job 149610787932: isolated Supabase migrations, webhook leases, order visibility, atomic checkout, tenant isolation and WooCommerce importer verification against disposable PostgreSQL all succeeded. The importer used a three-row test fixture; dry-run confirmed zero writes and repeatable import was verified only in the disposable database. This is not a production catalogue import.
-  - Cloudflare deploy job 149612830102 was **SKIPPED** by the manual/owner-only release guard, as intended.
-  - Artifact `inntime-build`, ID `16467669610`, 1,617,621 bytes, SHA-256 `db13cd5c5bd69cf766bd6e664d246ed1097d4eb734a9c8dbfb26568dd08aa830`, created 2026-12-10 23:46 UTC; expires 2026-12-17 23:46 UTC.
-- The Chrome profile cleanup repair `dc7f0675ef1d70417dc15c89c33a65c36dc5f602` is included in the CI-tested tree. It retries transient recursive removal failures. The previous ENOTEMPTY failure is resolved on the exact final PR head.
-- **Not production deployed:** the PR remains draft/unmerged. The deploy job was skipped and no public SHA-matching Worker release or production DB acceptance is proven. Green CI and disposable Postgres are not live acceptance.
-- Current project tree contains a FR/EN/ES selector with browser-language fallback and persistence, a privacy/settings opt-in control, a mobile help/AssistanceMenu component and a three-language privacy page. The tests verify Spanish persistence and no mobile overlap at 320/390px. Translation is partial (122 explicit string mappings; untranslated labels fall back to French); mark it as a foundation, not full trilingual coverage.
-- Loi 25/privacy UX is partial: access/correction/deletion/withdrawal rights and optional-storage withdrawal are described, but the contact address is conditional on `VITE_INNTIME_PRIVACY_EMAIL`; UI explicitly says it is pending if not configured. Legal review/contact publication and full compliance are not certified.
-- No discount-registration popup was found. The custom-cake quote form is deliberately disabled and truthfully says no request was sent. SMTP/customer/vendor notifications, time slots, corporate/repeat orders and gift cards remain incomplete.
-- Targeted Gmail searches on 2026-12-11 found no authentic WooCommerce CSV attachment or active bakery UUID. No CSV import or production migration was performed.
-- Google Drive connector discovery returned `google-drive` as `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`; this session could not modify Drive. The connected-browser tab reader also lacked an originating browser context. Do not claim Drive was updated in this continuation. The previous 2026-12-08 Drive decision citation remains recorded in `docs/DOMAIN_CONFLICT.md`.
-- Live verification attempt on 2026-12-11: the web fetch could not retrieve `inntime.ca` endpoints, and this runtime's DNS lookup returned `Could not resolve host` (an execution-environment limitation, not proof of public DNS failure). The previous 2026-12-10 read-only check recorded the legacy WooCommerce shop; the search index still carries a last-month page result showing its old one-hour/Québec-wide delivery, late-hours, tracking, post-checkout payment and price/promotion claims. A fresh public release SHA is not verified.
-- Competitor check refreshed 2026-12-11 against Les Glaceurs' FAQ and product page; see `docs/COMPETITOR_REVIEW_2026-12-11.md`.
-- No email was sent or modified. No purchase, payment, refund, real order, courier dispatch, customer/vendor message, secret change, production DB write, DNS change, deployment, deletion, logout or reset occurred.
-- Classification: **source / isolated-CI complete for PR #6; project is not 100% LIVE**. Exact owner blockers and next actions are in `docs/TASK_QUEUE.md` and `docs/AGENT_HANDOFF.md`.
-
