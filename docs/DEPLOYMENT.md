@@ -1,3 +1,11 @@
+## 2026-12-11 — Localization-only continuation; no production state change
+
+- New Cart/Devis FR/EN/ES source changes at `18c52dd9de5f1d093fd599ecb260ee98f9703700` are awaiting Actions run 48859173896; the previous green run is on older source 0d284360. No deployment job was requested or dispatched.
+- Existing manual-only production release requirements remain unchanged: exact owner-approved SHA, authorized target/environment, real catalogue and active bakery UUID, verified backup/restore/rollback, product/pricing/delivery/payment-policy parity, and post-release public HTTPS SHA verification.
+- No public production release, production data operation, DNS change, payment, order, courier operation, email or other external notification occurred.
+
+**Signed — ChatGPT GPT-6.**
+
 ## 2026-12-11 — Exact-head CI and production status
 
 - PR #6 `0d284360f45f67be350d348c0b1df8b7444c15fc` exact-head Actions [48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) is **SUCCESS**. Build + 53 tests + audit + build + TypeScript + Worker/page smoke + 320/390px mobile checks + artifact upload all succeeded; disposable database migration/tenant/checkout/importer job succeeded.
