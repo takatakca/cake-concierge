@@ -1,6 +1,6 @@
 ## 2026-12-11 — Localization-only continuation; no production state change
 
-- New Cart/Devis FR/EN/ES source changes at `18c52dd9de5f1d093fd599ecb260ee98f9703700` are awaiting Actions run 48859173896; the previous green run is on older source 0d284360. No deployment job was requested or dispatched.
+- New Cart/Devis FR/EN/ES source changes at `5bb92f0e839a7743b7d260b138898a920f391312` are awaiting Actions run 48859650551; the previous green run is on older source 0d284360. No deployment job was requested or dispatched; source-only release status is unchanged.
 - Existing manual-only production release requirements remain unchanged: exact owner-approved SHA, authorized target/environment, real catalogue and active bakery UUID, verified backup/restore/rollback, product/pricing/delivery/payment-policy parity, and post-release public HTTPS SHA verification.
 - No public production release, production data operation, DNS change, payment, order, courier operation, email or other external notification occurred.
 
