@@ -2,7 +2,7 @@
 
 | Priority | State | Required work / acceptance |
 | --- | --- | --- |
-| P0 | **Latest translation source awaiting CI** | Branch source/test head `18c52dd9de5f1d093fd599ecb260ee98f9703700` adds FR/EN/ES Cart and disabled-Devis copy, accessible cart quantity controls and one translation regression test. Run [48859173896](https://github.com/takatakca/cake-concierge/actions/runs/48859173896) was pending with no jobs at readback. Run 48674239289 is green only on prior source `0d284360...`; do not transfer that green status to the newer code. |
+| P0 | **Latest translation source awaiting CI** | Branch source/test head `5bb92f0e839a7743b7d260b138898a920f391312` adds FR/EN/ES Cart and disabled-Devis copy, accessible cart quantity controls and one translation regression test. Run [48859650551](https://github.com/takatakca/cake-concierge/actions/runs/48859650551) was pending with no jobs at readback; static translation check found 154 unique keys, no duplicates and 41/41 Cart/Devis calls mapped. Run 48674239289 is green only on prior source `0d284360...`; do not transfer that green status to the newer code. |
 | P1 | **Implemented in this continuation** | Shared translation dictionary now covers Cart and disabled custom-quote labels/feedback in EN/ES; cart remove/decrement/increment buttons have localized accessible names. Devis remains disabled and sends nothing. |
 
 ## 2026-12-11 — Final exact-head verification and owner-gated LIVE queue
