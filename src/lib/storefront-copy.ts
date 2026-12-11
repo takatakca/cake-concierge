@@ -138,7 +138,6 @@ const labels: Record<string, readonly [string, string]> = {
   "Courriel": ["Email", "Correo electrónico"],
   "Date de l'événement": ["Event date", "Fecha del evento"],
   "Mode": ["Method", "Modalidad"],
-  "Livraison": ["Delivery", "Entrega"],
   "Cueillette": ["Pickup", "Recogida"],
   "Nombre d'invités": ["Number of guests", "Número de invitados"],
   "Format souhaité": ["Preferred size", "Tamaño deseado"],
@@ -156,6 +155,7 @@ const labels: Record<string, readonly [string, string]> = {
   "Détails / message": ["Details / message", "Detalles / mensaje"],
   "Décrivez votre vision du gâteau...": ["Describe your cake idea...", "Describe tu idea para el pastel..."],
   "Demande en ligne indisponible": ["Online requests unavailable", "Solicitudes en línea no disponibles"],
+  "ex: 100 $": ["e.g. CAD 100", "p. ej., 100 CAD"],
 };
 
 export function translate(language: Language, french: string) {
