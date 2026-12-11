@@ -71,7 +71,7 @@ function QuotePage() {
           <Label>{t("Photo d'inspiration (optionnel)")}</Label>
           <input type="file" accept="image/*" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2 text-sm" />
         </div>
-        <Field label={t("Budget approximatif")} name="budget" placeholder="ex: 100 $" />
+        <Field label={t("Budget approximatif")} name="budget" placeholder={t("ex: 100 $")} />
         <div>
           <Label>{t("Succursale préférée")}</Label>
           <select name="bakery" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary">
