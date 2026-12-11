@@ -1,3 +1,30 @@
+## 2026-12-11 — Continuation handoff: localized Cart/Devis; exact CI pending
+
+**Repository:** `takatakca/cake-concierge` (private, direct access verified)  
+**PR:** [#6](https://github.com/takatakca/cake-concierge/pull/6) — open, draft, mergeable, not merged  
+**Branch:** `codex/woocommerce-postgres-catalog-20261208`  
+**Source/test head at this checkpoint:** `18c52dd9de5f1d093fd599ecb260ee98f9703700`  
+**Earlier green source:** `0d284360f45f67be350d348c0b1df8b7444c15fc`, Actions [48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) SUCCESS; this is not the newer source.  
+**Newer source CI:** [48859173896](https://github.com/takatakca/cake-concierge/actions/runs/48859173896) pending, no jobs available at readback.
+
+### Continuation changes
+- Extended the shared FR/EN/ES translation dictionary for the Cart and disabled custom quote route.
+- Localized Cart headings, empty state, checkout call-to-action, totals explanation and controls; added localized accessible names for remove, decrement and increment actions.
+- Localized the Devis route labels, selectors, placeholders and honest unavailable notice. The button remains disabled; no submission, collection or external send is enabled.
+- Added a regression test asserting English and Spanish translations for key Cart/Devis strings.
+- Refreshed the PR description so prior green CI and current pending source are not conflated.
+
+### Verification boundary
+- Latest readback found 48859173896 pending and no jobs yet; wait for Build + Database job conclusions before certifying this source. Do not report code/CI as 100% complete while pending.
+- Exact prior CI run 48674239289 passed the previous application tree on 0d284360; source changes in this continuation were not part of that run.
+- The earlier 53-test count applies to the prior run. The new test should increase the suite after CI confirms.
+
+### Drive and side-effect audit
+- Google Drive connector search returned `google-drive` with `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`, `installed=false`; no Drive functions are exposed. No Drive note was changed or falsely reported as signed.
+- PR #6 remains draft/open; issue #5 remains open. No email, quote, payment, purchase, order, courier, production DB write/migration, DNS, deployment, secret change, logout, deletion or reset.
+
+**Signed — ChatGPT GPT-6.**
+
 ## 2026-12-11 — Continuation handoff (ChatGPT GPT-6)
 
 **Repo:** `takatakca/cake-concierge` (private, direct access verified)  
