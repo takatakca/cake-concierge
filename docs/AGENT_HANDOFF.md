@@ -3,19 +3,19 @@
 **Repository:** `takatakca/cake-concierge` (private, direct access verified)  
 **PR:** [#6](https://github.com/takatakca/cake-concierge/pull/6) — open, draft, mergeable, not merged  
 **Branch:** `codex/woocommerce-postgres-catalog-20261208`  
-**Source/test head at this checkpoint:** `18c52dd9de5f1d093fd599ecb260ee98f9703700`  
+**Source/test head at this checkpoint:** `5bb92f0e839a7743b7d260b138898a920f391312`  
 **Earlier green source:** `0d284360f45f67be350d348c0b1df8b7444c15fc`, Actions [48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) SUCCESS; this is not the newer source.  
-**Newer source CI:** [48859173896](https://github.com/takatakca/cake-concierge/actions/runs/48859173896) pending, no jobs available at readback.
+**Newer source CI:** [48859650551](https://github.com/takatakca/cake-concierge/actions/runs/48859650551) pending, no jobs available at readback.
 
 ### Continuation changes
 - Extended the shared FR/EN/ES translation dictionary for the Cart and disabled custom quote route.
 - Localized Cart headings, empty state, checkout call-to-action, totals explanation and controls; added localized accessible names for remove, decrement and increment actions.
 - Localized the Devis route labels, selectors, placeholders and honest unavailable notice. The button remains disabled; no submission, collection or external send is enabled.
-- Added a regression test asserting English and Spanish translations for key Cart/Devis strings.
+- Added a regression test asserting English and Spanish translations for key Cart/Devis strings; static check reports 154 unique dictionary keys, no duplicates and 41/41 Cart/Devis calls mapped. The budget example is localized too.
 - Refreshed the PR description so prior green CI and current pending source are not conflated.
 
 ### Verification boundary
-- Latest readback found 48859173896 pending and no jobs yet; wait for Build + Database job conclusions before certifying this source. Do not report code/CI as 100% complete while pending.
+- Latest readback found 48859650551 pending and no jobs yet; wait for Build + Database job conclusions before certifying this source. Do not report code/CI as 100% complete while pending.
 - Exact prior CI run 48674239289 passed the previous application tree on 0d284360; source changes in this continuation were not part of that run.
 - The earlier 53-test count applies to the prior run. The new test should increase the suite after CI confirms.
 
