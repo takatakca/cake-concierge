@@ -1,3 +1,10 @@
+## 2026-12-11 — Current source-head verification gate
+
+| Priority | State | Required work / acceptance |
+| --- | --- | --- |
+| P0 | **Latest translation source awaiting CI** | Branch source/test head `18c52dd9de5f1d093fd599ecb260ee98f9703700` adds FR/EN/ES Cart and disabled-Devis copy, accessible cart quantity controls and one translation regression test. Run [48859173896](https://github.com/takatakca/cake-concierge/actions/runs/48859173896) was pending with no jobs at readback. Run 48674239289 is green only on prior source `0d284360...`; do not transfer that green status to the newer code. |
+| P1 | **Implemented in this continuation** | Shared translation dictionary now covers Cart and disabled custom-quote labels/feedback in EN/ES; cart remove/decrement/increment buttons have localized accessible names. Devis remains disabled and sends nothing. |
+
 ## 2026-12-11 — Final exact-head verification and owner-gated LIVE queue
 
 | Priority | State | Required work / acceptance |
