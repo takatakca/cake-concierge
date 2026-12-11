@@ -50,6 +50,7 @@ test("cart and custom quote copy is translated in English and Spanish", () => {
     ["Taxes, frais de service et livraison sont calculés par le serveur à la caisse; aucun montant estimatif n’est ajouté ici.", "Taxes, service fees and delivery are calculated by the server at checkout; no estimated amounts are added here.", "Los impuestos, cargos de servicio y entrega se calculan en el servidor al finalizar el pedido; aquí no se añaden importes estimados."],
     ["Courriel", "Email", "Correo electrónico"],
     ["Date de l'événement", "Event date", "Fecha del evento"],
+    ["ex: 100 $", "e.g. CAD 100", "p. ej., 100 CAD"],
     ["Demande en ligne indisponible", "Online requests unavailable", "Solicitudes en línea no disponibles"],
   ] as const;
   for (const [french, english, spanish] of samples) {
