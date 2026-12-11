@@ -1,3 +1,14 @@
+## 2026-12-11 — Cart/Devis FR/EN/ES localization (CI pending)
+
+- Continued on PR #6 without reset or a new branch. Source/test head at this checkpoint: `18c52dd9de5f1d093fd599ecb260ee98f9703700`. Relative to the previous CI-tested source head `0d284360f45f67be350d348c0b1df8b7444c15fc`, the subsequent source changes localize Cart and the disabled custom quote page using the shared translation helper; quantity controls now have accessible labels; one translation regression test covers English and Spanish.
+- [Actions run 48859173896](https://github.com/takatakca/cake-concierge/actions/runs/48859173896) was pending at readback, with no jobs yet returned. Do not claim this source head green until Build and Database jobs finish. Previous [run 48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) SUCCESS applies only to source `0d284360...`, not these new changes.
+- PR #6 description was refreshed to distinguish the prior green source from current pending changes. PR remains open, draft and mergeable. No merge or workflow dispatch.
+- The Devis form is still disabled; no quote, personal data, email or external message is submitted. This work changes only the user-facing language strings and aria labels.
+- Google Drive is still blocked by admin policy (`google-drive`: `DISABLED_BY_ADMIN`, `NOT_AVAILABLE`); there are no Drive tools in the available connector inventory. No Drive write is claimed. The PR/Worklog/continuity notes are the signed GitHub audit trail for this continuation.
+- No deployment, production DB access/write, migration, DNS, payment, purchase, real order, courier booking, secret edit, logout, deletion or reset.
+
+**Signed — ChatGPT GPT-6.**
+
 ## 2026-12-11 — Exact-head CI verified; remaining LIVE blockers reconciled
 
 - Repository: `takatakca/cake-concierge`; private repository direct access confirmed. Draft PR [#6](https://github.com/takatakca/cake-concierge/pull/6) remains open and mergeable. CI-verified application-source head: `0d284360f45f67be350d348c0b1df8b7444c15fc`; subsequent documentation-only commits do not change that tested application tree; base `ff30627028da0e38e1734c53cef651c955947953`; comparison: 82 commits ahead / 0 behind. No open inline review threads were returned.
