@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { preferredLanguage, optionalStorageAllowed, setOptionalStorage } from "../src/lib/storefront-preferences";
 import { readAnalyticsBuffer, track } from "../src/lib/analytics";
+import { translate } from "../src/lib/storefront-copy";
 
 const original = Object.getOwnPropertyDescriptor(globalThis, "window");
 afterEach(() => {
@@ -39,4 +40,20 @@ test("tracking requires opt-in and withdrawal clears optional data only", () => 
   expect(items.has("sucre:recent")).toBe(false);
   expect(items.get("cart")).toBe("keep");
   expect(events.filter((name) => name === "sucre:analytics")).toHaveLength(1);
+});
+
+
+test("cart and custom quote copy is translated in English and Spanish", () => {
+  const samples = [
+    ["Mon panier", "My cart", "Mi carrito"],
+    ["Commander en ligne", "Order online", "Pedir en línea"],
+    ["Taxes, frais de service et livraison sont calculés par le serveur à la caisse; aucun montant estimatif n’est ajouté ici.", "Taxes, service fees and delivery are calculated by the server at checkout; no estimated amounts are added here.", "Los impuestos, cargos de servicio y entrega se calculan en el servidor al finalizar el pedido; aquí no se añaden importes estimados."],
+    ["Courriel", "Email", "Correo electrónico"],
+    ["Date de l'événement", "Event date", "Fecha del evento"],
+    ["Demande en ligne indisponible", "Online requests unavailable", "Solicitudes en línea no disponibles"],
+  ] as const;
+  for (const [french, english, spanish] of samples) {
+    expect(translate("en", french)).toBe(english);
+    expect(translate("es", french)).toBe(spanish);
+  }
 });
