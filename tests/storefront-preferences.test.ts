@@ -224,3 +224,66 @@ test("bakery, tracking and footer copy is localized in English and Spanish", () 
     expect(translate("es", french)).toBe(spanish);
   }
 });
+
+test("public FAQ, process, zones, about, guides and bakery listing pages are translated", () => {
+  const samples = [
+    ["Foire aux questions", "Frequently asked questions", "Preguntas frecuentes"],
+    ["Comment fonctionne la livraison le jour même ?", "How does same-day delivery work?", "¿Cómo funciona la entrega el mismo día?"],
+    ["Une fois votre commande payée et acceptée par la pâtisserie, nous demandons un devis Uber Direct en temps réel. Quand le gâteau est prêt, un livreur Uber est dépêché. Vous recevez un lien de suivi en direct.", "Once your order is paid and accepted by the bakery, we request a real-time Uber Direct quote. When the cake is ready, an Uber courier is dispatched. You receive a live tracking link.", "Una vez que la pastelería acepta tu pedido pagado, solicitamos una cotización en tiempo real de Uber Direct. Cuando el pastel está listo, se asigna un repartidor de Uber. Recibes un enlace de seguimiento en directo."],
+    ["Combien coûte la livraison ?", "How much does delivery cost?", "¿Cuánto cuesta la entrega?"],
+    ["Le tarif dépend de votre adresse et est calculé par Uber Direct au moment du paiement. Vous voyez le prix exact avant de confirmer.", "The fee depends on your address and is calculated by Uber Direct at checkout. You see the exact price before confirming.", "El precio depende de tu dirección y Uber Direct lo calcula al finalizar el pedido. Verás el importe exacto antes de confirmar."],
+    ["Mon gâteau va-t-il arriver intact ?", "Will my cake arrive intact?", "¿Llegará mi pastel intacto?"],
+    ["Oui. Tous nos gâteaux sont emballés dans des boîtes rigides. Le livreur reçoit la consigne explicite : « Gâteau fragile. Garder droit. Ne pas incliner. »", "Yes. All our cakes are packed in rigid boxes. The courier receives explicit handling instructions: “Fragile cake. Keep upright. Do not tilt.”", "Sí. Todos nuestros pasteles se empacan en cajas rígidas. El repartidor recibe instrucciones claras: «Pastel frágil. Mantener en posición vertical. No inclinar»."],
+    ["Puis-je commander pour plus tard ?", "Can I schedule an order for later?", "¿Puedo programar un pedido para más tarde?"],
+    ["Oui — sélectionnez une date et une heure de livraison à la caisse. Les commandes peuvent être passées jusqu'à 30 jours à l'avance.", "Yes — select a delivery date and time at checkout. Orders can be placed up to 30 days in advance.", "Sí: selecciona una fecha y hora de entrega al finalizar el pedido. Puedes hacer pedidos con hasta 30 días de antelación."],
+    ["Puis-je personnaliser mon gâteau ?", "Can I customize my cake?", "¿Puedo personalizar mi pastel?"],
+    ["Vous pouvez ajouter un message, des bougies, un topper et d'autres extras sur la page produit. Pour un gâteau entièrement sur mesure, utilisez la page Obtenir un devis.", "You can add a message, candles, a topper and other extras on the product page. For a fully custom cake, use the Get a quote page.", "Puedes añadir un mensaje, velas, un adorno y otros extras en la página del producto. Para un pastel totalmente personalizado, utiliza la página Solicitar presupuesto."],
+    ["Quels sont vos modes de paiement ?", "What payment methods do you accept?", "¿Qué métodos de pago aceptan?"],
+    ["Toutes les principales cartes de crédit via Stripe : Visa, Mastercard, American Express.", "All major credit cards through Stripe: Visa, Mastercard and American Express.", "Todas las principales tarjetas de crédito a través de Stripe: Visa, Mastercard y American Express."],
+    ["Puis-je annuler ou modifier ma commande ?", "Can I cancel or change my order?", "¿Puedo cancelar o modificar mi pedido?"],
+    ["Oui, tant que la pâtisserie n'a pas commencé à préparer votre commande. Contactez-nous rapidement.", "Yes, as long as the bakery has not started preparing your order. Contact us promptly.", "Sí, siempre que la pastelería no haya empezado a preparar tu pedido. Contáctanos cuanto antes."],
+    ["Vos gâteaux contiennent-ils des allergènes ?", "Do your cakes contain allergens?", "¿Sus pasteles contienen alérgenos?"],
+    ["Tous nos gâteaux sont préparés dans une cuisine qui manipule blé, produits laitiers, œufs et noix. Consultez la fiche produit pour les détails.", "All our cakes are prepared in a kitchen that handles wheat, dairy, eggs and nuts. Check the product listing for details.", "Todos nuestros pasteles se preparan en una cocina donde se manipulan trigo, lácteos, huevos y frutos secos. Consulta la ficha del producto para más detalles."],
+    ["Comment INNTIME fonctionne", "How INNTIME works", "Cómo funciona INNTIME"],
+    ["Nous vous connectons aux meilleures pâtisseries locales et envoyons un livreur Uber dès que votre gâteau est prêt.", "We connect you with local bakeries and dispatch an Uber courier as soon as your cake is ready.", "Te conectamos con pastelerías locales y enviamos un repartidor de Uber en cuanto tu pastel está listo."],
+    ["Vous commandez un gâteau", "You order a cake", "Pides un pastel"],
+    ["Choisissez parmi les pâtisseries locales, personnalisez format, saveur, garniture, message, et payez en ligne.", "Choose from local bakeries, customize the size, flavour, filling and message, then pay online.", "Elige entre las pastelerías locales, personaliza el tamaño, sabor, relleno y mensaje, y paga en línea."],
+    ["La pâtisserie accepte", "The bakery accepts", "La pastelería acepta"],
+    ["Votre pâtisserie confirme la commande et commence la préparation. Vous voyez les statuts en direct.", "Your bakery confirms the order and starts preparing it. You can see status updates live.", "La pastelería confirma el pedido y comienza a prepararlo. Puedes ver las actualizaciones en directo."],
+    ["Devis de livraison", "Delivery quote", "Cotización de entrega"],
+    ["Avant de payer, nous obtenons un devis Uber Direct en temps réel — vous voyez le coût exact et l'ETA.", "Before you pay, we obtain a real-time Uber Direct quote — you see the exact cost and ETA.", "Antes de pagar, obtenemos una cotización en tiempo real de Uber Direct: verás el costo exacto y la hora estimada."],
+    ["Dispatch Uber Direct", "Uber Direct dispatch", "Asignación de Uber Direct"],
+    ["Quand le gâteau est prêt, INNTIME réserve un livreur Uber, avec instructions de manipulation fragile.", "When the cake is ready, INNTIME dispatches an Uber courier with fragile-item handling instructions.", "Cuando el pastel está listo, INNTIME asigna un repartidor de Uber con instrucciones para manipular artículos frágiles."],
+    ["Suivi en direct", "Live tracking", "Seguimiento en directo"],
+    ["Suivez votre livreur en temps réel. Mises à jour par texto et courriel, preuve de livraison à l'arrivée.", "Track your courier in real time. Text and email updates, plus proof of delivery on arrival.", "Sigue al repartidor en tiempo real. Recibirás actualizaciones por SMS y correo electrónico, y una prueba de entrega al llegar."],
+    ["Commander en ligne", "Order online", "Pedir en línea"],
+    ["Zones de livraison", "Delivery areas", "Zonas de entrega"],
+    ["Nous livrons partout dans le Grand Montréal. Le coût et le délai exacts sont calculés en temps réel par Uber Direct au moment du paiement.", "We deliver throughout Greater Montréal. The exact cost and delivery time are calculated in real time by Uber Direct at checkout.", "Entregamos en todo el Gran Montreal. Uber Direct calcula el costo y el plazo exactos en tiempo real al finalizar el pedido."],
+    ["Vous ne voyez pas votre quartier ?", "Don't see your neighbourhood?", "¿No encuentras tu barrio?"],
+    ["Contactez-nous", "Contact us", "Contáctanos"],
+    ["nous étendons régulièrement nos zones.", "we regularly expand our service areas.", "ampliamos nuestras zonas de servicio con regularidad."],
+    ["Nous connaître", "About us", "Sobre nosotros"],
+    ["INNTIME est née d'une frustration simple : commander un gâteau de qualité à la dernière minute est anormalement compliqué. Les chaînes ont toutes le même goût, et les meilleures pâtisseries indépendantes ne livrent pas. Nous avons donc construit une marketplace qui les connecte à votre quartier — et un réseau de livraison qui transporte les gâteaux fragiles en sécurité.", "INNTIME was born from a simple frustration: ordering a quality cake at the last minute is unnecessarily complicated. Chain stores all taste the same, and the best independent bakeries do not deliver. So we built a marketplace that connects them with your neighbourhood — and a delivery network that transports delicate cakes safely.", "INNTIME nació de una frustración sencilla: pedir un pastel de calidad a última hora es innecesariamente complicado. Las cadenas ofrecen sabores parecidos y las mejores pastelerías independientes no hacen entregas. Por eso creamos un mercado que las conecta con tu barrio y una red de reparto que transporta pasteles delicados de forma segura."],
+    ["Chaque livraison est dispatchée via Uber Direct, le service de coursiers qu'Uber a conçu pour les commerces. Cela donne à nos pâtissiers une flotte qu'ils n'auraient jamais les moyens d'avoir, et vous offre un suivi en direct du début à la fin.", "Every delivery is dispatched through Uber Direct, Uber's courier service for businesses. It gives our bakers access to a fleet they could not operate on their own and provides you with live tracking from start to finish.", "Cada entrega se coordina a través de Uber Direct, el servicio de repartidores de Uber para comercios. Así, nuestras pastelerías acceden a una flota que no podrían mantener por sí solas y tú puedes seguir el pedido en directo de principio a fin."],
+    ["Nous sommes une petite équipe basée à Montréal, passionnée de pâtisserie.", "We are a small Montréal-based team passionate about baking.", "Somos un pequeño equipo de Montreal apasionado por la pastelería."],
+    ["Bien choisir votre gâteau", "Choose the right cake", "Elige el pastel adecuado"],
+    ["Des repères clairs pour choisir la bonne taille, commander à temps et conserver votre gâteau. Les portions indiquées sont approximatives.", "Clear guidance to help you choose the right size, order on time and store your cake. Serving counts are approximate.", "Consejos claros para elegir el tamaño adecuado, pedir a tiempo y conservar tu pastel. Las porciones indicadas son aproximadas."],
+    ["6\", 8\" ou 10\" — portions approximatives et repères simples.", "6\", 8\" or 10\" — approximate servings and simple guidance.", "6, 8 o 10 pulgadas: porciones aproximadas y consejos sencillos."],
+    ["Heures limites, préparation, cueillette et suivi du livreur.", "Cut-off times, preparation, pickup and courier tracking.", "Horarios límite, preparación, recogida y seguimiento del repartidor."],
+    ["Comment décrire votre idée et obtenir une proposition.", "How to describe your idea and receive a proposal.", "Cómo describir tu idea y recibir una propuesta."],
+    ["Réfrigération, température de service et manipulation fragile.", "Refrigeration, serving temperature and careful handling.", "Refrigeración, temperatura de servicio y manipulación cuidadosa."],
+    ["Lire le guide", "Read the guide", "Leer la guía"],
+    ["Succursales", "Bakeries", "Pastelerías"],
+    ["Nos pâtissiers, près de chez vous.", "Our bakers, near you.", "Nuestras pastelerías, cerca de ti."],
+    ["Commerces partenaires et informations publiés dans le catalogue.", "Partner bakeries and information published in the catalogue.", "Pastelerías asociadas e información publicada en el catálogo."],
+    ["Photo non fournie par le commerce", "No photo provided by the bakery", "La pastelería no ha proporcionado una foto"],
+    ["Adresse non publiée", "Address not listed", "Dirección no publicada"],
+    ["Jour même", "Same day", "El mismo día"],
+    ["préparation", "preparation", "preparación"],
+    ["Aucun commerce partenaire actif n'est actuellement publié.", "No active partner bakeries are currently listed.", "Actualmente no hay pastelerías asociadas activas publicadas."]
+  ] as const;
+  for (const [french, english, spanish] of samples) {
+    expect(translate("en", french)).toBe(english);
+    expect(translate("es", french)).toBe(spanish);
+  }
+});
