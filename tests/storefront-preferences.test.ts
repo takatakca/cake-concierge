@@ -209,3 +209,18 @@ test("need shortcut captions are translated and preserve their filter labels", (
     expect(translate("es", french)).toBe(spanish);
   }
 });
+
+test("bakery, tracking and footer copy is localized in English and Spanish", () => {
+  const samples = [
+    ["Un cheesecake", "A cheesecake", "Una tarta de queso"],
+    ["Pâtisseries locales", "Local bakeries", "Pastelerías locales"],
+    ["FAQ", "FAQ", "Preguntas frecuentes"],
+    ["La marketplace de gâteaux artisanaux du Grand Montréal — commandez auprès de pâtisseries locales, suivez votre livraison, ou passez en succursale.", "The artisanal cake marketplace for Greater Montréal — order from local bakeries, track your delivery or pick up in store.", "El mercado de pasteles artesanales del Gran Montreal: pide a pastelerías locales, sigue tu entrega o recoge en tienda."],
+    ["Suivi de livraison", "Delivery tracking", "Seguimiento de la entrega"],
+    ["Livraison assurée par Uber Direct · Frais et délais confirmés au paiement", "Delivery powered by Uber Direct · Fees and timing confirmed at checkout", "Entrega a cargo de Uber Direct · Gastos y plazos confirmados al finalizar el pedido"]
+  ] as const;
+  for (const [french, english, spanish] of samples) {
+    expect(translate("en", french)).toBe(english);
+    expect(translate("es", french)).toBe(spanish);
+  }
+});
