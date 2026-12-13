@@ -79,7 +79,7 @@ export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProp
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Format")}</legend>
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{translate("Format")}</legend>
         <div className="flex flex-wrap gap-2">
           {SIZE_OPTIONS.map((s) => (
             <button key={s} type="button" onClick={() => onChange({ size: filters.size === s ? undefined : s })} className={chip(filters.size === s)}>
@@ -90,7 +90,7 @@ export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProp
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Type")}</legend>
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{translate("Type")}</legend>
         <div className="flex flex-wrap gap-2">
           {TYPE_OPTIONS.map((t) => (
             <button key={t.value} type="button" onClick={() => onChange({ type: filters.type === t.value ? undefined : t.value })} className={chip(filters.type === t.value)}>

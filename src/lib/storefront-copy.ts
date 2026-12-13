@@ -264,6 +264,8 @@ const labels: Record<string, readonly [string, string]> = {
   "Prix max": ["Max price", "Precio máx."],
   "Prix maximum": ["Maximum price", "Precio máximo"],
   "Effacer les filtres": ["Clear filters", "Borrar filtros"],
+  "Du chocolat": ["Chocolate", "Chocolate"],
+  "Des fruits": ["Fruit", "Frutas"],
 };
 
 export function translate(language: Language, french: string) {

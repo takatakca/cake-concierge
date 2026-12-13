@@ -198,3 +198,14 @@ test("catalogue browse and filter controls are translated in English and Spanish
     expect(translate("es", french)).toBe(spanish);
   }
 });
+
+test("need shortcut captions are translated and preserve their filter labels", () => {
+  const samples = [
+    ["Du chocolat", "Chocolate", "Chocolate"],
+    ["Des fruits", "Fruit", "Frutas"]
+  ] as const;
+  for (const [french, english, spanish] of samples) {
+    expect(translate("en", french)).toBe(english);
+    expect(translate("es", french)).toBe(spanish);
+  }
+});
