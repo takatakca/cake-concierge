@@ -10,6 +10,7 @@ import {
 import { HomeSearch } from "@/components/home/HomeSearch";
 import { NeedsNav } from "@/components/home/NeedsNav";
 import { Reveal } from "@/lib/motion";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 export const Route = createFileRoute("/")({
   loader: () => getPublicCatalog(),
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { products, bakeries, categories } = Route.useLoaderData();
+  const t = useText();
   return (
     <>
       <Hero />
@@ -51,8 +53,8 @@ function Index() {
       <section className="mx-auto max-w-7xl px-4 py-14">
         <Reveal>
           <div className="flex items-end justify-between">
-            <h2 className="font-display text-3xl">Nos succursales</h2>
-            <Link to="/bakeries" className="text-sm font-medium text-primary hover:underline">Toutes →</Link>
+            <h2 className="font-display text-3xl">{t("Nos succursales")}</h2>
+            <Link to="/bakeries" className="text-sm font-medium text-primary hover:underline">{t("Toutes")} →</Link>
           </div>
         </Reveal>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
@@ -62,7 +64,7 @@ function Index() {
               <div className="aspect-[3/2] overflow-hidden bg-muted">
                 {bakery.cover ? <img src={bakery.cover} alt={bakery.name} loading="lazy"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  : <div className="grid h-full w-full place-items-center text-xs text-muted-foreground">Photo non fournie</div>}
+                  : <div className="grid h-full w-full place-items-center text-xs text-muted-foreground">{t("Photo non fournie")}</div>}
               </div>
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2">
@@ -71,16 +73,16 @@ function Index() {
                     <Star className="h-3.5 w-3.5 fill-primary text-primary" />{bakery.rating.toFixed(1)}
                   </span>}
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{bakery.area || "Adresse non publiée"}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{bakery.area || t("Adresse non publiée")}</p>
                 {bakery.blurb && <p className="mt-3 text-sm text-muted-foreground">{bakery.blurb}</p>}
                 <p className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="h-3 w-3" /> {bakery.prepMins < 60 ? `${bakery.prepMins} min` : `${Math.round(bakery.prepMins / 60)} h`} préparation
+                  <Clock className="h-3 w-3" /> {bakery.prepMins < 60 ? `${bakery.prepMins} min` : `${Math.round(bakery.prepMins / 60)} h`} {t("préparation")}
                 </p>
               </div>
             </Link>
           ))}
         </div>
-        {bakeries.length === 0 && <p className="mt-6 text-sm text-muted-foreground">Aucun commerce partenaire actif n'est publié.</p>}
+        {bakeries.length === 0 && <p className="mt-6 text-sm text-muted-foreground">{t("Aucun commerce partenaire actif n'est publié.")}</p>}
       </section>
       <VendorSection />
     </>

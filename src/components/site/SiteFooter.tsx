@@ -56,13 +56,12 @@ export function SiteFooter() {
             <span className="font-display text-xl">INNTIME<span className="text-primary">.</span></span>
           </div>
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
-            La marketplace de gâteaux artisanaux du Grand Montréal — commandez auprès de pâtisseries locales, suivez
-            votre livraison, ou passez en succursale.
+            {t("La marketplace de gâteaux artisanaux du Grand Montréal — commandez auprès de pâtisseries locales, suivez votre livraison, ou passez en succursale.")}
           </p>
           <ul className="mt-4 space-y-1.5 text-xs text-muted-foreground">
             <li className="flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-primary" /> {t("Paiement sécurisé")}</li>
-            <li className="flex items-center gap-2"><Truck className="h-3.5 w-3.5 text-primary" /> Suivi de livraison</li>
-            <li className="flex items-center gap-2"><Store className="h-3.5 w-3.5 text-primary" /> Pâtisseries locales</li>
+            <li className="flex items-center gap-2"><Truck className="h-3.5 w-3.5 text-primary" /> {t("Suivi de livraison")}</li>
+            <li className="flex items-center gap-2"><Store className="h-3.5 w-3.5 text-primary" /> {t("Pâtisseries locales")}</li>
           </ul>
         </div>
 
@@ -89,7 +88,7 @@ export function SiteFooter() {
       <div className="border-t border-border/60">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} INNTIME Marketplace</p>
-          <p>Livraison assurée par Uber Direct · Frais et délais confirmés au paiement</p>
+          <p>{t("Livraison assurée par Uber Direct · Frais et délais confirmés au paiement")}</p>
         </div>
       </div>
     </footer>
