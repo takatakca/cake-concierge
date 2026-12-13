@@ -4,6 +4,7 @@ import { MapPin, LocateFixed, Search, Truck, ArrowRight, CheckCircle2, AlertCirc
 import heroHands from "@/assets/hero-hands-cake.jpg";
 import { checkZone, saveDeliveryAddress } from "@/lib/delivery-address";
 import { MOTION, usePrefersReducedMotion, useActiveInView } from "@/lib/motion";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 type Status =
   | { kind: "idle" }
@@ -20,6 +21,7 @@ const OPS = [
 ];
 
 export function Hero() {
+  const t = useText();
   const [value, setValue] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const reduced = usePrefersReducedMotion();
@@ -69,15 +71,15 @@ export function Hero() {
         <div className="flex min-w-0 flex-col justify-center">
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium">
             <Sparkles className="h-3 w-3 text-primary" />
-            Pâtisseries locales · Grand Montréal
+            {t("Pâtisseries locales · Grand Montréal")}
           </span>
           <h1 className="mt-4 font-display text-[2.1rem] leading-[1.05] sm:text-5xl md:text-6xl">
-            Le bon gâteau.
+            {t("Le bon gâteau.")}
             <br />
-            <span className="italic text-primary">Au bon moment.</span>
+            <span className="italic text-primary">{t("Au bon moment.")}</span>
           </h1>
           <p className="mt-5 max-w-md text-base text-muted-foreground">
-            Commandez auprès de pâtisseries locales, personnalisez votre gâteau et recevez-le le jour même.
+            {t("Commandez auprès de pâtisseries locales, personnalisez votre gâteau et recevez-le le jour même.")}
           </p>
 
           <form
@@ -90,17 +92,17 @@ export function Hero() {
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
               <label className="flex min-w-0 items-center gap-2 px-3">
                 <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="sr-only">Adresse de livraison ou code postal</span>
+                <span className="sr-only">{t("Adresse de livraison ou code postal")}</span>
                 <input
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="Adresse ou code postal"
+                  placeholder={t("Adresse ou code postal")}
                   autoComplete="street-address"
                   className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-muted-foreground"
                 />
               </label>
               <button className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
-                <Search className="h-4 w-4" /> <span className="hidden sm:inline">Vérifier</span>
+                <Search className="h-4 w-4" /> <span className="hidden sm:inline">{t("Vérifier")}</span>
               </button>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 px-3 pb-1">
@@ -116,11 +118,11 @@ export function Hero() {
                 }}
                 className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
               >
-                <LocateFixed className="h-3.5 w-3.5" /> Utiliser ma position
+                <LocateFixed className="h-3.5 w-3.5" /> {t("Utiliser ma position")}
               </button>
               {message && (
                 <p className={`inline-flex items-center gap-1.5 text-xs ${message.tone}`} aria-live="polite">
-                  {message.icon} {message.text}
+                  {message.icon} {t(message.text)}
                 </p>
               )}
             </div>
@@ -132,16 +134,16 @@ export function Hero() {
               search={{ q: "" }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 active:scale-[0.99]"
             >
-              <Search className="h-4 w-4" /> Trouver mon gâteau
+              <Search className="h-4 w-4" /> {t("Trouver un gâteau")}
             </Link>
             <Link
               to="/cakes"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:shadow-card"
             >
-              Commander maintenant <ArrowRight className="h-4 w-4" />
+              {t("Commander maintenant")} <ArrowRight className="h-4 w-4" />
             </Link>
             <Link to="/suivi" className="inline-flex min-h-11 items-center gap-1.5 px-2 py-3 text-sm font-medium text-primary underline-offset-4 hover:underline">
-              <Truck className="h-4 w-4" /> Suivre ma commande
+              <Truck className="h-4 w-4" /> {t("Suivre ma commande")}
             </Link>
           </div>
         </div>
@@ -150,7 +152,7 @@ export function Hero() {
           <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-accent/60 blur-2xl" />
           <img
             src={heroHands}
-            alt="Pâtissière déposant des framboises fraîches sur un gâteau à étages"
+            alt={t("Pâtissière déposant des framboises fraîches sur un gâteau à étages")}
             width={1280}
             height={1536}
             fetchPriority="high"
@@ -180,13 +182,13 @@ export function Hero() {
                         }
                   }
                 >
-                  <p className="text-[11px] font-semibold">{o.t}</p>
-                  <p className="text-[11px] text-muted-foreground">{o.d}</p>
+                  <p className="text-[11px] font-semibold">{t(o.t)}</p>
+                  <p className="text-[11px] text-muted-foreground">{t(o.d)}</p>
                 </div>
               );
             })}
           </div>
-          <p className="mt-3 text-center text-[11px] text-muted-foreground">Illustration du parcours de commande — aucune donnée client réelle.</p>
+          <p className="mt-3 text-center text-[11px] text-muted-foreground">{t("Illustration du parcours de commande — aucune donnée client réelle.")}</p>
         </div>
       </div>
     </section>

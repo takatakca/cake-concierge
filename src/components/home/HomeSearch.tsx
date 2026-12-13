@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { SmartSearchBar } from "@/components/search/SmartSearchBar";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 const CHIPS = [
-  "Chocolat",
-  "Pour 12 personnes",
-  "Aujourd'hui",
-  "Moins de 80 $",
-  "Anniversaire",
+  { label: "Chocolat", query: "Chocolat" },
+  { label: "Pour 12 personnes", query: "Pour 12 personnes" },
+  { label: "Aujourd'hui", query: "Aujourd'hui" },
+  { label: "Moins de 80 $", query: "Moins de 80 $" },
+  { label: "Anniversaire", query: "Anniversaire" },
 ];
 
 /** Homepage entry point to the intelligent (and optionally vocal) search. */
 export function HomeSearch() {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
+  const t = useText();
   const go = (value: string) => {
     const clean = value.trim();
     if (!clean) return;
@@ -21,9 +23,9 @@ export function HomeSearch() {
   };
   return (
     <section className="mx-auto max-w-3xl px-4 pt-10">
-      <h2 className="text-center font-display text-2xl sm:text-3xl">Qu'est-ce qui vous ferait plaisir?</h2>
+      <h2 className="text-center font-display text-2xl sm:text-3xl">{t("Qu'est-ce qui vous ferait plaisir?")}</h2>
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        Décrivez votre occasion, votre budget ou le nombre de personnes — nous cherchons dans le catalogue réel.
+        {t("Décrivez votre occasion, votre budget ou le nombre de personnes — nous cherchons dans le catalogue réel.")}
       </p>
       <div className="mt-5">
         <SmartSearchBar value={q} onChange={setQ} onSubmit={go} />
@@ -31,11 +33,11 @@ export function HomeSearch() {
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         {CHIPS.map((c) => (
           <button
-            key={c}
-            onClick={() => go(c)}
+            key={c.label}
+            onClick={() => go(c.query)}
             className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition hover:text-foreground"
           >
-            {c}
+            {t(c.label)}
           </button>
         ))}
       </div>
