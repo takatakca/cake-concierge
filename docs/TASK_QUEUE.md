@@ -1,3 +1,16 @@
+## Contrôle CI — 2026-12-13 11:14 EST
+
+- Run exact source [48859650551](https://github.com/takatakca/cake-concierge/actions/runs/48859650551) pour `5bb92f0e839a7743b7d260b138898a920f391312` : `completed / success`.
+- Build job `150248341141` : SUCCESS. Bun tests **54 pass / 0 fail**, LIVE catalogue source audit, Vite/Nitro build, TypeScript, built Worker/customer pages, mobile checks 320px et 390px et artefact upload tous réussis. Le log contient deux refus curl initiaux sur 127.0.0.1:8787, suivis du message `Built Worker verified: release SHA, catalogue, empty cart, services and pricing.` et des deux validations mobiles réussies.
+- Database job `150248340454` : SUCCESS. Migrations Supabase jetables, webhook leases, visibilité des commandes, checkout atomique, isolation tenant et tests importeur sur PostgreSQL jetable réussis. Aucun import de catalogue réel ni écriture de production.
+- Déploiement Cloudflare `150250643758` : SKIPPED. Aucun déploiement, aucune migration de production, aucune preuve LIVE.
+- Artefact `inntime-build` : ID `16562033374`, 1 619 803 octets, SHA-256 `e259c2373032aa795a4b1cb9f4598ecbde8af1b807bc920c04f26a0c89bef269`.
+- La PR #6 reste OPEN / DRAFT / non fusionnée, mergeable; HEAD documentaire actuel `8a21e9e7d7a2f08c868fe004f3feaa668ea0de58`, base `ff30627028da0e38e1734c53cef651c955947953`, 103 commits ahead / 0 behind. Le compare entre la source testée `5bb92f0e...` et le HEAD PR `8a21e9e7...` montre 6 commits d'avance, uniquement sur `WORKLOG.md`, `docs/AGENT_HANDOFF.md`, `docs/DEPLOYMENT.md`, `docs/PROJECT_STATUS.md` et `docs/TASK_QUEUE.md`; aucun code applicatif supplémentaire après la source testée.
+
+**Toujours non-LIVE :** export WooCommerce authentique + UUID de boulangerie active absents; DB/host/runtime de production et backup/restauration/rollback non vérifiés; rapprochement catalogue/prix/taxes/livraison/politique de paiement manquant; approbation exacte de release, acceptation Stripe/Uber/SMTP et preuve SHA publique absentes. Garder la PR en brouillon et l'issue #5 ouverte.
+
+---
+
 ## 2026-12-11 — Current source-head verification gate
 
 | Priority | State | Required work / acceptance |
