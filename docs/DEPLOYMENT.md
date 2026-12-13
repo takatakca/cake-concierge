@@ -1,3 +1,12 @@
+## Contrôle de publication — 2026-12-13 11:14 EST
+
+- Exact source CI run 48859650551 SUCCESS on `5bb92f0e839a7743b7d260b138898a920f391312` (Build 54/0, TypeScript, Worker/customer pages, mobile and disposable Postgres checks passed). Cloudflare deploy job `150250643758` SKIPPED.
+- PR #6 current HEAD `8a21e9e7d7a2f08c868fe004f3feaa668ea0de58` is six docs-only commits after that tested application source; no app source changed in those six commits. PR remains open/draft/unmerged.
+- Artifact `inntime-build` ID `16562033374`, 1,619,803 bytes, SHA-256 `e259c2373032aa795a4b1cb9f4598ecbde8af1b807bc920c04f26a0c89bef269`.
+- No public release SHA verified. No deploy, database write/migration, DNS, payment, order, courier operation or email. Keep manual owner-controlled release gates unchanged.
+
+---
+
 ## 2026-12-11 — Localization-only continuation; no production state change
 
 - New Cart/Devis FR/EN/ES source changes at `5bb92f0e839a7743b7d260b138898a920f391312` are awaiting Actions run 48859650551; the previous green run is on older source 0d284360. No deployment job was requested or dispatched; source-only release status is unchanged.
