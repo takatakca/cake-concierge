@@ -1,4 +1,5 @@
 import type { CatalogProduct } from "@/lib/catalogue.functions";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 export type Filters = {
   q: string;
@@ -69,6 +70,7 @@ type PanelProps = {
 };
 
 export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProps) {
+  const translate = useText();
   const chip = (active: boolean) =>
     `rounded-full border px-3 py-1.5 text-xs transition ${
       active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"
@@ -77,22 +79,22 @@ export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProp
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Format</legend>
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Format")}</legend>
         <div className="flex flex-wrap gap-2">
           {SIZE_OPTIONS.map((s) => (
             <button key={s} type="button" onClick={() => onChange({ size: filters.size === s ? undefined : s })} className={chip(filters.size === s)}>
-              {s}
+              {translate(s)}
             </button>
           ))}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Type</legend>
+        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Type")}</legend>
         <div className="flex flex-wrap gap-2">
           {TYPE_OPTIONS.map((t) => (
             <button key={t.value} type="button" onClick={() => onChange({ type: filters.type === t.value ? undefined : t.value })} className={chip(filters.type === t.value)}>
-              {t.label}
+              {translate(t.label)}
             </button>
           ))}
         </div>
@@ -100,7 +102,7 @@ export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProp
 
       <fieldset>
         <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Prix max&nbsp;: {(filters.maxPrice ?? priceMax).toFixed(0)} $
+          {translate("Prix max")} : {(filters.maxPrice ?? priceMax).toFixed(0)} $
         </legend>
         <input
           type="range"
@@ -108,7 +110,7 @@ export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProp
           max={priceMax}
           step={5}
           value={filters.maxPrice ?? priceMax}
-          aria-label="Prix maximum"
+          aria-label={translate("Prix maximum")}
           onChange={(e) => {
             const v = Number(e.target.value);
             onChange({ maxPrice: v >= priceMax ? undefined : v });
@@ -124,11 +126,11 @@ export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProp
           onChange={(e) => onChange({ sameDay: e.target.checked ? true : undefined })}
           className="h-4 w-4 rounded border-border"
         />
-        Livraison le jour même
+        {t("Livraison le jour même")}
       </label>
 
       <button type="button" onClick={onClear} className="w-full rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted">
-        Effacer les filtres
+        {t("Effacer les filtres")}
       </button>
     </div>
   );

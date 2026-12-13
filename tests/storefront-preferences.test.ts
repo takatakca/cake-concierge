@@ -169,3 +169,32 @@ test("homepage supporting sections and bakery list copy is translated in English
     expect(translate("es", french)).toBe(spanish);
   }
 });
+
+test("catalogue browse and filter controls are translated in English and Spanish", () => {
+  const samples = [
+    ["Produits actuellement publiés par nos commerces partenaires.", "Products currently published by our partner bakeries.", "Productos publicados actualmente por nuestras pastelerías asociadas."],
+    ["Rechercher un gâteau, une saveur, une catégorie…", "Search for a cake, flavour or category…", "Busca un pastel, un sabor o una categoría…"],
+    ["Rechercher un produit", "Search products", "Buscar productos"],
+    ["Effacer la recherche", "Clear search", "Borrar búsqueda"],
+    ["Filtres", "Filters", "Filtros"],
+    ["Fermer les filtres", "Close filters", "Cerrar filtros"],
+    ["Tout", "All", "Todo"],
+    ["produit", "product", "producto"],
+    ["produits", "products", "productos"],
+    ["Aucun produit actif et disponible ne correspond à cette recherche.", "No active, available products match this search.", "Ningún producto activo y disponible coincide con esta búsqueda."],
+    ["Voir", "View", "Ver"],
+    ["Format", "Size", "Tamaño"],
+    ["Type", "Type", "Tipo"],
+    ["Fruits", "Fruit", "Frutas"],
+    ["Prix max", "Max price", "Precio máx."],
+    ["Prix maximum", "Maximum price", "Precio máximo"],
+    ["Livraison le jour même", "Same-day delivery", "Entrega el mismo día"],
+    ["Effacer les filtres", "Clear filters", "Borrar filtros"],
+    ["Commander", "Order", "Pedir"],
+    ["Tous les produits", "All products", "Todos los productos"]
+  ] as const;
+  for (const [french, english, spanish] of samples) {
+    expect(translate("en", french)).toBe(english);
+    expect(translate("es", french)).toBe(spanish);
+  }
+});

@@ -248,6 +248,22 @@ const labels: Record<string, readonly [string, string]> = {
   "Adresse non publiée": ["Address not listed", "Dirección no publicada"],
   "préparation": ["prep", "preparación"],
   "Aucun commerce partenaire actif n'est publié.": ["No active partner bakeries are listed.", "No hay pastelerías asociadas activas publicadas."],
+  "Produits actuellement publiés par nos commerces partenaires.": ["Products currently published by our partner bakeries.", "Productos publicados actualmente por nuestras pastelerías asociadas."],
+  "Rechercher un gâteau, une saveur, une catégorie…": ["Search for a cake, flavour or category…", "Busca un pastel, un sabor o una categoría…"],
+  "Rechercher un produit": ["Search products", "Buscar productos"],
+  "Effacer la recherche": ["Clear search", "Borrar búsqueda"],
+  "Filtres": ["Filters", "Filtros"],
+  "Fermer les filtres": ["Close filters", "Cerrar filtros"],
+  "Tout": ["All", "Todo"],
+  "produit": ["product", "producto"],
+  "produits": ["products", "productos"],
+  "Aucun produit actif et disponible ne correspond à cette recherche.": ["No active, available products match this search.", "Ningún producto activo y disponible coincide con esta búsqueda."],
+  "Voir": ["View", "Ver"],
+  "Format": ["Size", "Tamaño"],
+  "Type": ["Type", "Tipo"],
+  "Prix max": ["Max price", "Precio máx."],
+  "Prix maximum": ["Maximum price", "Precio máximo"],
+  "Effacer les filtres": ["Clear filters", "Borrar filtros"],
 };
 
 export function translate(language: Language, french: string) {

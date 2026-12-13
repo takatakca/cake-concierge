@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { CakeCard } from "@/components/site/CakeCard";
 import { getPublicCatalog } from "@/lib/catalogue.functions";
 import { FiltersPanel, matches, minPrice, type Filters } from "@/components/site/ProductFilters";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 const search = z.object({
   category: z.string().optional(),
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/cakes/")({
 
 function CakesPage() {
   const { products, categories } = Route.useLoaderData();
+  const t = useText();
   const sp = Route.useSearch();
   const navigate = useNavigate({ from: "/cakes" });
   const [drawer, setDrawer] = useState(false);
@@ -64,10 +66,10 @@ function CakesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <div>
-        <p className="text-sm text-muted-foreground">Commander</p>
-        <h1 className="mt-1 font-display text-4xl">{active ? active.name : "Tous les produits"}</h1>
+        <p className="text-sm text-muted-foreground">{t("Commander")}</p>
+        <h1 className="mt-1 font-display text-4xl">{active ? active.name : t("Tous les produits")}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          {active?.blurb || "Produits actuellement publiés par nos commerces partenaires."}
+          {active?.blurb || t("Produits actuellement publiés par nos commerces partenaires.")}
         </p>
       </div>
 
@@ -77,12 +79,12 @@ function CakesPage() {
           <input
             value={filters.q}
             onChange={(e) => patch({ q: e.target.value })}
-            placeholder="Rechercher un gâteau, une saveur, une catégorie…"
-            aria-label="Rechercher un produit"
+            placeholder={t("Rechercher un gâteau, une saveur, une catégorie…")}
+            aria-label={t("Rechercher un produit")}
             className="w-full bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
           />
           {filters.q && (
-            <button onClick={() => patch({ q: "" })} aria-label="Effacer la recherche">
+            <button onClick={() => patch({ q: "" })} aria-label={t("Effacer la recherche")}>
               <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
             </button>
           )}
@@ -92,7 +94,7 @@ function CakesPage() {
           onClick={() => setDrawer(true)}
           className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium md:hidden"
         >
-          <SlidersHorizontal className="h-4 w-4" /> Filtres{activeCount > 0 && ` (${activeCount})`}
+          <SlidersHorizontal className="h-4 w-4" /> {t("Filtres")}{activeCount > 0 && ` (${activeCount})`}
         </button>
       </div>
 
@@ -103,7 +105,7 @@ function CakesPage() {
             search={(prev: S) => ({ ...prev, category: undefined })}
             className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${!sp.category ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-foreground/30"}`}
           >
-            Tout
+            {t("Tout")}
           </Link>
           {categories.map((c) => (
             <Link
@@ -125,7 +127,7 @@ function CakesPage() {
 
         <div>
           <p className="mb-3 text-xs text-muted-foreground">
-            {filtered.length} produit{filtered.length > 1 ? "s" : ""}
+            {filtered.length} {t(filtered.length === 1 ? "produit" : "produits")}
           </p>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((c) => (
@@ -134,9 +136,9 @@ function CakesPage() {
           </div>
           {filtered.length === 0 && (
             <div className="mt-12 text-center">
-              <p className="text-sm text-muted-foreground">Aucun produit actif et disponible ne correspond à cette recherche.</p>
+              <p className="text-sm text-muted-foreground">{t("Aucun produit actif et disponible ne correspond à cette recherche.")}</p>
               <button onClick={clear} className="mt-3 rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
-                Effacer les filtres
+                {t("Effacer les filtres")}
               </button>
             </div>
           )}
@@ -144,12 +146,12 @@ function CakesPage() {
       </div>
 
       {drawer && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Filtres">
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label={t("Filtres")}>
           <div className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl border-t border-border bg-background p-5">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-xl">Filtres</h2>
-              <button onClick={() => setDrawer(false)} aria-label="Fermer les filtres">
+              <h2 className="font-display text-xl">{t("Filtres")}</h2>
+              <button onClick={() => setDrawer(false)} aria-label={t("Fermer les filtres")}>
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -158,7 +160,7 @@ function CakesPage() {
               onClick={() => setDrawer(false)}
               className="mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
             >
-              Voir {filtered.length} produits
+              {t("Voir")} {filtered.length} {t(filtered.length === 1 ? "produit" : "produits")}
             </button>
           </div>
         </div>
