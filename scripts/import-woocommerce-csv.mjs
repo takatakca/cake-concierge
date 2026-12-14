@@ -92,18 +92,42 @@ const priceFor = (row, label, allowEmpty = false) => {
   if (result === null && !allowEmpty) throw new Error(`Missing ${label} for WooCommerce row ${row.ID}`);
   return result;
 };
-const stockFor = (row) => {
-  const stockStatus = String(row["Stock status"] ?? "").trim().toLowerCase()
-    || (String(row["In stock?"] ?? "").trim() ? (flag(row["In stock?"]) ? "instock" : "outofstock") : null);
-  const quantityText = String(row.Stock ?? "").trim();
-  const managed = String(row["Manage stock?"] ?? "").trim();
-  const manageStock = managed ? flag(managed) : quantityText !== "";
+const stockField = (row, fallbackRow, key) =>
+  String(row[key] ?? "").trim() || String(fallbackRow?.[key] ?? "").trim();
+const parseWooBoolean = (value, label) => {
+  const text = String(value ?? "").trim().toLowerCase();
+  if (["1", "yes", "true"].includes(text)) return true;
+  if (["0", "no", "false"].includes(text)) return false;
+  throw new Error(`Invalid WooCommerce ${label}: ${value}`);
+};
+const stockFor = (row, fallbackRow = null) => {
+  const rawStatus = stockField(row, fallbackRow, "Stock status").toLowerCase();
+  const legacyInStock = stockField(row, fallbackRow, "In stock?");
+  const stockStatus = rawStatus || (legacyInStock
+    ? (parseWooBoolean(legacyInStock, "In stock? flag") ? "instock" : "outofstock")
+    : null);
+  if (stockStatus && !["instock", "outofstock", "onbackorder"].includes(stockStatus)) {
+    throw new Error(`Unsupported WooCommerce stock status "${stockStatus}" for row ${row.ID}`);
+  }
+  const quantityText = stockField(row, fallbackRow, "Stock");
+  const managed = stockField(row, fallbackRow, "Manage stock?");
+  const manageStock = managed
+    ? parseWooBoolean(managed, "Manage stock? flag")
+    : quantityText !== "";
   const stockQuantity = quantityText ? Number(quantityText) : null;
-  if (stockQuantity !== null && (!/^\d+$/.test(quantityText) || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
+  if (stockQuantity !== null && (!/^\\d+$/.test(quantityText) || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
     throw new Error(`Invalid stock quantity for WooCommerce row ${row.ID}`);
   }
-  const backorders = String(row["Backorders allowed?"] ?? "").trim().toLowerCase();
-  const available = stockStatus !== "outofstock" && !(manageStock && stockQuantity === 0 && !["yes", "notify"].includes(backorders));
+  const backorders = stockField(row, fallbackRow, "Backorders allowed?").toLowerCase();
+  if (backorders && !["no", "notify", "yes"].includes(backorders)) {
+    throw new Error(`Invalid WooCommerce backorder policy for row ${row.ID}: ${backorders}`);
+  }
+  if (stockStatus === "onbackorder" && backorders === "no") {
+    throw new Error(`WooCommerce row ${row.ID} is on backorder but forbids backorders`);
+  }
+  const backordersAllowed = ["yes", "notify"].includes(backorders) || stockStatus === "onbackorder";
+  const available = ["instock", "onbackorder"].includes(stockStatus)
+    && !(manageStock && stockQuantity === 0 && !backordersAllowed);
   return { stockStatus, manageStock, stockQuantity, available };
 };
 let connection;
@@ -217,7 +241,7 @@ for (const product of productByWooId.values()) {
   const price = priceFor(row, "product price", product.type === "variable") ?? 0;
   const stock = stockFor(row);
   const published = flag(row.Published);
-  const active = published && stock.available;
+  const active = published && (product.type === "variable" || stock.available);
   const productValues = [
     bakeryId, product.slug, String(row.Name).trim(),
     row.Description || row["Short description"] || null,
@@ -260,7 +284,7 @@ for (const product of productByWooId.values()) {
 for (const row of variations) {
   const variationId = parseId(row.ID, "variation ID");
   const parentId = variationParents.get(row.ID);
-  const stock = stockFor(row);
+  const stock = stockFor(row, productByWooId.get(parentId).row);
   const published = row.Published === "" ? flag(productByWooId.get(parentId).row.Published) : flag(row.Published);
   const active = published && stock.available;
   const attributes = Object.create(null);
