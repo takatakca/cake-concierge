@@ -109,16 +109,28 @@ const stockFor = (row, fallbackRow = null) => {
   if (stockStatus && !["instock", "outofstock", "onbackorder"].includes(stockStatus)) {
     throw new Error("Unsupported WooCommerce stock status \"" + stockStatus + "\" for row " + row.ID);
   }
-  const quantityText = stockField(row, fallbackRow, "Stock");
-  const managed = stockField(row, fallbackRow, "Manage stock?");
-  const manageStock = managed
-    ? parseWooBoolean(managed, "Manage stock? flag")
-    : quantityText !== "";
+  const ownManaged = String(row["Manage stock?"] ?? "").trim();
+  const parentManaged = String(fallbackRow?.["Manage stock?"] ?? "").trim();
+  const parentManagesStock = parentManaged
+    ? parseWooBoolean(parentManaged, "Manage stock? flag")
+    : false;
+  const ownManageStock = ownManaged
+    ? parseWooBoolean(ownManaged, "Manage stock? flag")
+    : null;
+  const inheritParentManagedStock = parentManagesStock && ownManageStock !== true;
+  const quantityText = inheritParentManagedStock
+    ? String(fallbackRow?.Stock ?? "").trim()
+    : ownManageStock === true
+      ? String(row.Stock ?? "").trim()
+      : stockField(row, fallbackRow, "Stock");
+  const manageStock = inheritParentManagedStock ? true : ownManageStock ?? quantityText !== "";
   const stockQuantity = quantityText ? Number(quantityText) : null;
   if (stockQuantity !== null && (!/^\d+$/.test(quantityText) || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
     throw new Error("Invalid stock quantity for WooCommerce row " + row.ID);
   }
-  const backorders = stockField(row, fallbackRow, "Backorders allowed?").toLowerCase();
+  const backorders = (inheritParentManagedStock
+    ? String(fallbackRow?.["Backorders allowed?"] ?? "").trim()
+    : stockField(row, fallbackRow, "Backorders allowed?")).toLowerCase();
   if (backorders && !["no", "notify", "yes"].includes(backorders)) {
     throw new Error("Invalid WooCommerce backorder policy for row " + row.ID + ": " + backorders);
   }
