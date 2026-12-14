@@ -1,3 +1,14 @@
+## 2026-12-14 — Fail closed for WooCommerce inventory imports
+
+- Accept only stock states instock/outofstock/onbackorder; reject unknown stock states, invalid Manage stock? flags, invalid backorder policy and onbackorder combined with explicit no-backorders.
+- Simple products without stock status/legacy In stock? signal are inactive. Managed stock without a numeric quantity is inactive.
+- Variable product parent publication is independent of parent stock; final parent availability requires at least one active variation.
+- When the parent manages stock, variations inherit parent-managed quantity/policy even if the variation's Manage stock? flag is 0. When the parent does not manage stock, its stale quantity is not inherited as a managed variation quantity. Explicit child stock status still takes precedence.
+- Regression coverage includes parent-managed zero stock, unmanaged parent quantity, missing managed quantity, invalid statuses/flags and backorder inconsistency. Exact-source mock checks are not PostgreSQL or production acceptance. Validate these semantics against authentic WooCommerce export before import.
+- No production DB write/import, merge or deploy; PR #6 remains draft.
+
+---
+
 ## 2026-12-14 — Catalogue inventory import must fail closed
 
 - Accept only WooCommerce stock states instock/outofstock/onbackorder; reject unknown status, unknown manage-stock flags, unknown backorder policy, and onbackorder combined with an explicit no-backorders policy.

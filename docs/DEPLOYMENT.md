@@ -1,3 +1,14 @@
+## Latest release verification — 2026-12-14 08:10 EST
+
+- Current PR branch code/test SHA f35f4df806be3fef31e2a9f2422f58727d19ee02; PR #6 OPEN/DRAFT/UNMERGED. No production deployment or public SHA.
+- [49280381733](https://github.com/takatakca/cake-concierge/actions/runs/49280381733): raw jobs API Build 151621356460 + DB 151621357241 each completed FAILURE in ~2s, labels ubuntu-latest, runner_id=0, runner_name empty, runner_group_id=0, runner_group_name empty, steps=[]. Job logs_url null; steps endpoint []; log fetch 404 BlobNotFound. Workflow uses GitHub-hosted ubuntu-latest. GitHub Status on 2026-12-14 reports All Systems Operational and Actions operational ([status](https://www.githubstatus.com/)); no matching current public incident. Runner inventory endpoint is not allowed by the connected GitHub reader, and no runner administration action is available. Exact root cause beyond pre-step runner allocation remains unknown.
+- Latest exact-code run [49293726273](https://github.com/takatakca/cake-concierge/actions/runs/49293726273) PENDING with zero jobs at last check. Previous pending runs cancelled by newer pushes before job creation; the workflow's concurrency group serializes the branch. Do not call those code failures.
+- Importer hardening: 6b22f975, 7fd31288, d4b6f53, 18fe33f; tests through f35f4df. Exact fetched source mock harness 46/46; no full Bun, PostgreSQL or live data validation.
+- Public web crawl today at https://inntime.ca/ still shows the WooCommerce cake storefront/catalogue and legacy payment-after-checkout terms. Web reader cannot open /api/public/health or takatak.ca/cake-concierge/; container curl exit 6 (environment DNS resolution), so no HTTP status/title/SHA. No public DNS outage inferred; do not replace the existing shop.
+- Remaining gates: authentic WooCommerce export + active bakery UUID; authorized production DB/host; restore-tested backup/rollback; product/variant/price/tax/stock/delivery/payment parity; exact-SHA owner approval and protected environment; public health SHA and authorized commerce acceptance. No DNS, secrets, production data, payment, order, courier or email operations.
+
+---
+
 ## Latest release verification — 2026-12-14 08:03 EST
 
 - Current PR branch code/test SHA f2676a6ffe73bdc7f5a43071913ca02f579e1fef; PR #6 remains OPEN/DRAFT/UNMERGED. No production deploy or public release SHA verified.

@@ -1,3 +1,15 @@
+## Latest verified checkpoint — 2026-12-14 08:10 EST
+
+- PR #6 OPEN/DRAFT/UNMERGED, main ff306270; code/test HEAD f35f4df806be3fef31e2a9f2422f58727d19ee02. No production release or public release SHA verified.
+- Importer stock safety: strict stock status/boolean/backorder validation; unknown/missing stock fails closed; variable parent availability derives from active variations; parent-managed stock inheritance honours child flag=0; unmanaged parent quantity is not inherited as managed; managed stock with missing quantity is unavailable. Exact fetched-source mock harness passed 46/46 assertions. No full Bun, PostgreSQL or production DB execution.
+- [49280381733](https://github.com/takatakca/cake-concierge/actions/runs/49280381733): raw jobs API Build 151621356460 + DB 151621357241 each completed FAILURE in ~2s, labels ubuntu-latest, runner_id=0, runner_name empty, runner_group_id=0, runner_group_name empty, steps=[]. Job logs_url null; steps endpoint []; log fetch 404 BlobNotFound. Workflow uses GitHub-hosted ubuntu-latest. GitHub Status on 2026-12-14 reports All Systems Operational and Actions operational ([status](https://www.githubstatus.com/)); no matching current public incident. Runner inventory endpoint is not allowed by the connected GitHub reader, and no runner administration action is available. Exact root cause beyond pre-step runner allocation remains unknown.
+- Latest exact-code run [49293726273](https://github.com/takatakca/cake-concierge/actions/runs/49293726273) pending, jobs endpoint total_count=0 at last check. Older pending runs were cancelled/superseded by newer branch commits before jobs; not test failures.
+- Public web crawl today at https://inntime.ca/ still shows WooCommerce cakes/catalogue and legacy checkout terms. /api/public/health and takatak.ca/cake-concierge/ inaccessible; curl exit 6 in this environment, no HTTP code/title/SHA. GitHub Status reports all systems operational; no current global Actions incident.
+- Drive search did not locate authentic WooCommerce export. Existing public store and production data remain untouched.
+- Release gates: authentic CSV + active bakery UUID; authorized DB/host; backup/restore/rollback; commercial parity; exact-SHA owner approval and protected production environment; public SHA + authorized real commerce acceptance. NOT LIVE.
+
+---
+
 ## Latest verified checkpoint — 2026-12-14 08:03 EST
 
 - PR #6 remains OPEN/DRAFT/UNMERGED; main ff306270; current code/test HEAD f2676a6ffe73bdc7f5a43071913ca02f579e1fef. No production release or live SHA is certified.

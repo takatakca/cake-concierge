@@ -1,3 +1,18 @@
+## Priority checkpoint — 2026-12-14 08:10 EST
+
+| Priority | Current state | Required next action / acceptance |
+| --- | --- | --- |
+| P0 | GitHub Actions runner assignment unresolved | Run 49280381733 Build/DB jobs completed FAILURE in ~2s with ubuntu-latest, runner_id=0, empty runner/group, steps=[]; logs_url null and logs 404 BlobNotFound. Current exact-code run 49293726273 PENDING with zero jobs at last check. GitHub Status reports Actions operational today. No runner inventory/admin tool is available; underlying per-job runner assignment cause remains unknown. |
+| P1 | Importer inventory safety hardened | Strict stock enums/flags/backorders; missing/unknown stock fails closed; variable parent/child inheritance and parent-managed/unmanaged semantics covered; managed stock without quantity inactive. Exact fetched-source mock harness 46/46; hosted Bun/PostgreSQL CI still pending. |
+| P0 | Authentic source catalogue absent | Obtain complete WooCommerce products CSV and existing active bakery UUID. Drive searches found no authentic export; never substitute synthetic fixture or Pizza Inntime data. |
+| P0 | Production infrastructure/rollback unverified | Identify authorized host/runtime and PostgreSQL project; independently restorable WooCommerce backup, restore rehearsal and rollback target. |
+| P0 | Commercial parity and owner release approval missing | Reconcile real products/variants/options, prices/taxes/stock, delivery zones/rates/hours and payment policy; exact-SHA Matt approval and protected production environment. |
+| P0 | Public LIVE proof absent | /api/public/health no retrievable response/SHA; takatak.ca/cake-concierge/ not retrievable. After authorized release, verify HTTPS SHA and approved Stripe/Uber/SMTP/customer/merchant flows. |
+
+No purchase, payment, email, external message, order, courier dispatch, production DB operation, DNS/secret change, merge, deploy, reset or logout.
+
+---
+
 ## Priority checkpoint — 2026-12-14 08:03 EST
 
 | Priority | Current state | Required next action / acceptance |
