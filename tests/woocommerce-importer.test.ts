@@ -110,6 +110,68 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     expect(runImporter(f, false).status).toBe(0);
   });
 
+  test("fails closed on unknown stock status, stock flags and backorder policies", () => {
+    const f = fixture();
+    const source = readFileSync(f.csv, "utf8");
+    const cases = [
+      [source.replace("1,36.00,,instock,0", "1,36.00,,available,0"), "Unsupported WooCommerce stock status"],
+      [source.replace("1,36.00,,instock,0", "1,36.00,,instock,maybe"), "Invalid WooCommerce Manage stock? flag"],
+      [source.replace(",instock,1,2,no,200,", ",instock,1,2,sometimes,200,"), "Invalid WooCommerce backorder policy"],
+      [source.replace(",instock,1,2,no,200,", ",onbackorder,1,2,no,200,"), "forbids backorders"],
+    ];
+    for (const [csv, expectedError] of cases) {
+      writeFileSync(f.csv, csv);
+      const result = runImporter(f, true);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(expectedError);
+      expect(() => readFileSync(f.capture, "utf8")).toThrow();
+    }
+  });
+
+  test("fails closed on missing stock status and derives variable availability from variations", () => {
+    const f = fixture();
+    const source = readFileSync(f.csv, "utf8");
+    writeFileSync(f.csv, source.replace("1,36.00,,instock,0", "1,36.00,,,0"));
+    const missingStatus = runImporter(f, true);
+    expect(missingStatus.status).toBe(0);
+    const missingSql = readFileSync(f.capture, "utf8");
+    expect(missingSql).toContain("'gateau-vanille','Gâteau vanille',NULL,NULL,3600,NULL,false,101,");
+
+    const parentOutOfStock = fixture();
+    const lines = source.split("\n");
+    const parent = lines[2].split(",");
+    parent[6] = "outofstock";
+    lines[2] = parent.join(",");
+    writeFileSync(parentOutOfStock.csv, lines.join("\n"));
+    const parentResult = runImporter(parentOutOfStock, true);
+    expect(parentResult.status).toBe(0);
+    const parentSql = readFileSync(parentOutOfStock.capture, "utf8");
+    expect(parentSql).toContain("'gateau-chocolat','Gâteau chocolat',NULL,NULL,0,NULL,true,200,");
+    expect(parentSql).toContain("active=p.active AND EXISTS");
+  });
+
+  test("inherits parent-managed stock for variations when variation stock fields are blank", () => {
+    const f = fixture();
+    const lines = readFileSync(f.csv, "utf8").split("\n");
+    const parent = lines[2].split(",");
+    parent[6] = "instock";
+    parent[7] = "1";
+    parent[8] = "5";
+    parent[9] = "no";
+    lines[2] = parent.join(",");
+    for (const index of [3, 4]) {
+      const variation = lines[index].split(",");
+      for (const field of [6, 7, 8, 9]) variation[field] = "";
+      lines[index] = variation.join(",");
+    }
+    writeFileSync(f.csv, lines.join("\n"));
+    const result = runImporter(f, true);
+    expect(result.status).toBe(0);
+    const sql = readFileSync(f.capture, "utf8");
+    expect(sql).toContain(",201,'CHO-201','instock',5,true,true,");
+    expect(sql).toContain(",202,'CHO-202','instock',5,true,true,");
+  });
+
   test("rejects unsupported product types before writing", () => {
     const f = fixture();
     const source = readFileSync(f.csv, "utf8").replace("101,simple", "101,grouped");
