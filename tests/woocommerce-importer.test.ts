@@ -135,7 +135,7 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     const missingStatus = runImporter(f, true);
     expect(missingStatus.status).toBe(0);
     const missingSql = readFileSync(f.capture, "utf8");
-    expect(missingSql).toContain("'gateau-vanille','Gâteau vanille',NULL,NULL,3600,NULL,false,101,");
+    expect(missingSql).toContain("'gateau-vanille','Gâteau vanille',NULL,NULL,'3600',NULL,'false','101',");
 
     const parentOutOfStock = fixture();
     const lines = source.split("\n");
@@ -146,7 +146,7 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     const parentResult = runImporter(parentOutOfStock, true);
     expect(parentResult.status).toBe(0);
     const parentSql = readFileSync(parentOutOfStock.capture, "utf8");
-    expect(parentSql).toContain("'gateau-chocolat','Gâteau chocolat',NULL,NULL,0,NULL,true,200,");
+    expect(parentSql).toContain("'gateau-chocolat','Gâteau chocolat',NULL,NULL,'0',NULL,'true','200',");
     expect(parentSql).toContain("active=p.active AND EXISTS");
   });
 
@@ -168,8 +168,8 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     const result = runImporter(f, true);
     expect(result.status).toBe(0);
     const sql = readFileSync(f.capture, "utf8");
-    expect(sql).toContain(",201,'CHO-201','instock',5,true,true,");
-    expect(sql).toContain(",202,'CHO-202','instock',5,true,true,");
+    expect(sql).toContain(",'201','CHO-201','instock','5','true','true',");
+    expect(sql).toContain(",'202','CHO-202','instock','5','true','true',");
   });
 
   test("rejects unsupported product types before writing", () => {
