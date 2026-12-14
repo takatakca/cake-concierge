@@ -1,3 +1,15 @@
+## 2026-12-14 08:51 EST — Latest CI and route checkpoint
+
+- Current PR #6 HEAD 2cf39143; code/test SHA a0f3edb9; main ff306270. PR remains open/draft/unmerged.
+- Exact docs-head run [49301070109](https://github.com/takatakca/cake-concierge/actions/runs/49301070109), SHA 2cf39143: Build 151693208044 and DB 151693208639 both FAILURE, ubuntu-latest, runner_id=0, blank runner/group, steps=[]; started 13:47:57Z, completed 13:48:55Z/13:49:05Z. Deploy 151693983459 SKIPPED. Step API empty; logs 404 BlobNotFound.
+- Exact code run [49300599683](https://github.com/takatakca/cake-concierge/actions/runs/49300599683), SHA a0f3edb9: DB 151691569814 and Build 151691570429 FAILURE, runner_id=0, steps=[]; deploy 151691664103 SKIPPED. Exact prior docs run [49294057828](https://github.com/takatakca/cake-concierge/actions/runs/49294057828) same pattern. Official [GitHub Status](https://www.githubstatus.com/) shows Actions operational/no incident Dec 14; underlying per-job runner allocation cause and runner administration unavailable.
+- Detail-route work in a0f3edb9: stock helper hides inactive/outofstock/missing/unknown stock; managed instock requires positive safe integer; explicit onbackorder allowed; product JSON-LD reflects BackOrder/InStock/OutOfStock; product page remounts by product ID to reset selections; bakery route shares same hardened loader. Added tests/catalogue-availability.test.ts; exact helper harness 18/18; no Bun, TypeScript build, PostgreSQL or live DB.
+- Public root inntime.ca still legacy WooCommerce ($36–$37.25 Strawberry Shortcake, pay-after-checkout). /api/public/health and takatak.ca/cake-concierge/ not retrievable; no HTTP code/title/SHA. No DNS outage inferred; live shop untouched.
+- Drive handoff append accepted, but final readback throttled by Docs API 429. Previous write receipt confirms document update accepted; do not claim final readback verified.
+- Next P1: audit remaining public static routes. Owner gates: authentic full CSV + active bakery UUID; authorized DB/host; backup/restore/rollback; commercial parity; exact-SHA approval/protected environment; public health SHA and authorized commerce acceptance. No email, purchase, payment, order, production write, DNS/secret change, reset, logout, merge or deploy. NOT LIVE CERTIFIED.
+
+---
+
 ## Fleet supervisor continuation — 2026-12-14 08:46 EST
 
 - Scope Cake Concierge only. PR #6 OPEN/DRAFT/UNMERGED; main ff30627028da0e38e1734c53cef651c955947953; code/test HEAD a0f3edb9c0d95c043a1d4bff3478efc6cec674e9. No merge, publish, deployment or production write.
