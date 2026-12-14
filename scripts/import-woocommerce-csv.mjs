@@ -98,7 +98,7 @@ const parseWooBoolean = (value, label) => {
   const text = String(value ?? "").trim().toLowerCase();
   if (["1", "yes", "true"].includes(text)) return true;
   if (["0", "no", "false"].includes(text)) return false;
-  throw new Error(`Invalid WooCommerce ${label}: ${value}`);
+  throw new Error("Invalid WooCommerce " + label + ": " + value);
 };
 const stockFor = (row, fallbackRow = null) => {
   const rawStatus = stockField(row, fallbackRow, "Stock status").toLowerCase();
@@ -107,7 +107,7 @@ const stockFor = (row, fallbackRow = null) => {
     ? (parseWooBoolean(legacyInStock, "In stock? flag") ? "instock" : "outofstock")
     : null);
   if (stockStatus && !["instock", "outofstock", "onbackorder"].includes(stockStatus)) {
-    throw new Error(`Unsupported WooCommerce stock status "${stockStatus}" for row ${row.ID}`);
+    throw new Error("Unsupported WooCommerce stock status \"" + stockStatus + "\" for row " + row.ID);
   }
   const quantityText = stockField(row, fallbackRow, "Stock");
   const managed = stockField(row, fallbackRow, "Manage stock?");
@@ -115,15 +115,15 @@ const stockFor = (row, fallbackRow = null) => {
     ? parseWooBoolean(managed, "Manage stock? flag")
     : quantityText !== "";
   const stockQuantity = quantityText ? Number(quantityText) : null;
-  if (stockQuantity !== null && (!/^\\d+$/.test(quantityText) || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
-    throw new Error(`Invalid stock quantity for WooCommerce row ${row.ID}`);
+  if (stockQuantity !== null && (!/^\d+$/.test(quantityText) || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
+    throw new Error("Invalid stock quantity for WooCommerce row " + row.ID);
   }
   const backorders = stockField(row, fallbackRow, "Backorders allowed?").toLowerCase();
   if (backorders && !["no", "notify", "yes"].includes(backorders)) {
-    throw new Error(`Invalid WooCommerce backorder policy for row ${row.ID}: ${backorders}`);
+    throw new Error("Invalid WooCommerce backorder policy for row " + row.ID + ": " + backorders);
   }
   if (stockStatus === "onbackorder" && backorders === "no") {
-    throw new Error(`WooCommerce row ${row.ID} is on backorder but forbids backorders`);
+    throw new Error("WooCommerce row " + row.ID + " is on backorder but forbids backorders");
   }
   const backordersAllowed = ["yes", "notify"].includes(backorders) || stockStatus === "onbackorder";
   const available = ["instock", "onbackorder"].includes(stockStatus)
