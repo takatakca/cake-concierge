@@ -1,3 +1,12 @@
+## Fleet supervisor continuation — 2026-12-14 06:47 EST (start)
+
+- PR #6 remains draft, main ff306270. Retried failed jobs of [49247953214](https://github.com/takatakca/cake-concierge/actions/runs/49247953214): accepted, then Build 151617042133 and DB 151617042547 failed with zero steps, logs 404 BlobNotFound, deploy 151617066888 skipped. No source-level failure inferred from zero-step runs. Main 47995927206 logs specifically identify invalid TypeScript `export type` in .mjs, already corrected on draft.
+- Reproduced additional strict CSV bug against exact original blob 90e5bcf64b5c6a255174def374e1bc20958dce25: malformed `"Cake"junk` accepted as Cakejunk. Fix f68402948b0f8541abf17d01d9545c70f4b34237, regression ae3917b7844562184263f63d7a60152e8ac5461b, local Node syntax and 13/13 assertions passed; remote parser blob fe62f1fa31f252b0dbdee442bcc0bf0ebeafc21c matches locally tested bytes. Synthetic data only. Exact new test/source workflow [49279403330](https://github.com/takatakca/cake-concierge/actions/runs/49279403330) reports FAILURE; full hosted suite not certified. Worklog 75ba3c27.
+- Public route requested by supervisor https://takatak.ca/cake-concierge/ and without slash, plus /healthz: web unavailable, curl exit 6 HTTP 000 (no response). No page title or SHA. Prior 404 is historical, not reconfirmed. README designates inntime.ca, not the takatak.ca subpath; preserve existing INNTIME shop and do not infer an approved cutover.
+- Next: restore exact-head Build/DB runner evidence, then authorized authentic CSV/active bakery UUID, approved host and production DB, restorable backup/rollback, business parity, protected exact-SHA release approval and post-release live health/commerce acceptance. No production modification, merge, deploy, DNS, order, payment, purchase, external send, reset or logout. NOT LIVE certified.
+
+---
+
 ## Fleet supervisor pass — 2026-12-14 03:43 EST (rank 12)
 
 - Scope: Cake Concierge only. PR #6 open/draft/unmerged/mergeable, main `ff30627028da0e38e1734c53cef651c955947953`; inspected draft HEAD `dae7e296dc1821b9f462bf2321597cb95b996e19`. Compare with `49041017fac9278b25e44e51550051e0a8fadfdd` shows exactly one subsequent documentation-only commit touching five continuity files. Last application source remains that SHA.
