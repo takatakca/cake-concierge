@@ -192,8 +192,8 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     const result = runImporter(f, true);
     expect(result.status).toBe(0);
     const sql = readFileSync(f.capture, "utf8");
-    expect(sql).toContain(",'CHO-201','instock','0',\n    true,false,");
-    expect(sql).toContain(",'CHO-202','instock','0',\n    true,false,");
+    expect(sql).toContain("2400,201,\n    'CHO-201','instock','0',\n    true,false,");
+    expect(sql).toContain("3200,202,\n    'CHO-202','instock','0',\n    true,false,");
   });
 
   test("rejects unsupported product types before writing", () => {
