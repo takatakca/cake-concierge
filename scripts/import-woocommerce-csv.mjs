@@ -137,6 +137,7 @@ const stockFor = (row, fallbackRow = null) => {
   }
   const backordersAllowed = ["yes", "notify"].includes(backorders) || stockStatus === "onbackorder";
   const available = ["instock", "onbackorder"].includes(stockStatus)
+    && !(manageStock && stockQuantity === null)
     && !(manageStock && stockQuantity === 0 && !backordersAllowed);
   return { stockStatus, manageStock, stockQuantity, available };
 };
