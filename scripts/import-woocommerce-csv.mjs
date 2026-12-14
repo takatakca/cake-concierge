@@ -120,9 +120,7 @@ const stockFor = (row, fallbackRow = null) => {
   const inheritParentManagedStock = parentManagesStock && ownManageStock !== true;
   const quantityText = inheritParentManagedStock
     ? String(fallbackRow?.Stock ?? "").trim()
-    : ownManageStock === true
-      ? String(row.Stock ?? "").trim()
-      : stockField(row, fallbackRow, "Stock");
+    : String(row.Stock ?? "").trim();
   const manageStock = inheritParentManagedStock ? true : ownManageStock ?? quantityText !== "";
   const stockQuantity = quantityText ? Number(quantityText) : null;
   if (stockQuantity !== null && (!/^\d+$/.test(quantityText) || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
