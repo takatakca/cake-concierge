@@ -217,6 +217,38 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     expect(sql).toContain("3200,202,\n    'CHO-202','instock',NULL,\n    false,true,");
   });
 
+  test("fails closed when stock is managed but its quantity is missing", () => {
+    const f = fixture();
+    const source = readFileSync(f.csv, "utf8");
+    writeFileSync(f.csv, source.replace("1,36.00,,instock,0", "1,36.00,,instock,1"));
+    const simpleResult = runImporter(f, true);
+    expect(simpleResult.status).toBe(0);
+    const simpleSql = readFileSync(f.capture, "utf8");
+    expect(simpleSql).toContain("'gateau-vanille','Gâteau vanille',NULL,NULL,'3600',NULL,'false','101','VAN-101','instock',NULL,'true'");
+
+    const variable = fixture();
+    const lines = source.split("\n");
+    const parent = lines[2].split(",");
+    parent[7] = "1";
+    parent[8] = "";
+    parent[9] = "no";
+    lines[2] = parent.join(",");
+    for (const index of [3, 4]) {
+      const variation = lines[index].split(",");
+      variation[6] = "instock";
+      variation[7] = "0";
+      variation[8] = "";
+      variation[9] = "";
+      lines[index] = variation.join(",");
+    }
+    writeFileSync(variable.csv, lines.join("\n"));
+    const variableResult = runImporter(variable, true);
+    expect(variableResult.status).toBe(0);
+    const variableSql = readFileSync(variable.capture, "utf8");
+    expect(variableSql).toContain("2400,201,\n    'CHO-201','instock',NULL,\n    true,false,");
+    expect(variableSql).toContain("3200,202,\n    'CHO-202','instock',NULL,\n    true,false,");
+  });
+
   test("rejects unsupported product types before writing", () => {
     const f = fixture();
     const source = readFileSync(f.csv, "utf8").replace("101,simple", "101,grouped");
