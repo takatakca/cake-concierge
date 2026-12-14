@@ -172,6 +172,30 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     expect(sql).toContain("3200,202,\n    'CHO-202','instock','5',\n    true,true,");
   });
 
+  test("honors parent-managed stock when variations explicitly set Manage stock? to 0", () => {
+    const f = fixture();
+    const lines = readFileSync(f.csv, "utf8").split("\n");
+    const parent = lines[2].split(",");
+    parent[7] = "1";
+    parent[8] = "0";
+    parent[9] = "no";
+    lines[2] = parent.join(",");
+    for (const index of [3, 4]) {
+      const variation = lines[index].split(",");
+      variation[6] = "instock";
+      variation[7] = "0";
+      variation[8] = "";
+      variation[9] = "";
+      lines[index] = variation.join(",");
+    }
+    writeFileSync(f.csv, lines.join("\n"));
+    const result = runImporter(f, true);
+    expect(result.status).toBe(0);
+    const sql = readFileSync(f.capture, "utf8");
+    expect(sql).toContain(",'CHO-201','instock','0',\n    true,false,");
+    expect(sql).toContain(",'CHO-202','instock','0',\n    true,false,");
+  });
+
   test("rejects unsupported product types before writing", () => {
     const f = fixture();
     const source = readFileSync(f.csv, "utf8").replace("101,simple", "101,grouped");
