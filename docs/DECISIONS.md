@@ -1,3 +1,13 @@
+## 2026-12-14 — Catalogue inventory import must fail closed
+
+- Accept only WooCommerce stock states instock/outofstock/onbackorder; reject unknown status, unknown manage-stock flags, unknown backorder policy, and onbackorder combined with an explicit no-backorders policy.
+- A simple product with no stock status or legacy In stock? signal is imported inactive. Never treat unknown stock as available.
+- Variable product parent publication is retained independently of parent stock; final availability requires at least one active variation. A variation with blank stock fields may inherit parent-managed stock fields, while explicit child values take precedence.
+- Regression tests cover invalid statuses/flags/policies, missing stock state, variable-parent/variation availability and parent-managed stock inheritance. Exact-source mocked checks are not PostgreSQL or production acceptance. Validate these assumptions against the authentic WooCommerce export before import.
+- No production DB write/import, merge or deploy. PR #6 remains draft.
+
+---
+
 # INNTIME.CA — Decision log
 
 ## 2026-12-11 — CI green does not remove owner release gates
