@@ -1,3 +1,19 @@
+## Priority checkpoint — 2026-12-14 08:46 EST
+
+| Priority | Current state | Required next action / acceptance |
+| --- | --- | --- |
+| P0 | GitHub Actions jobs still fail before runner assignment | Runs 49294057828 and 49300599683 Build/DB jobs: ubuntu-latest, runner_id=0, blank runner/group, steps=[], logs 404 BlobNotFound; deploy skipped. Official status shows Actions operational/no Dec 14 incident. Internal runner cause inaccessible; no runner admin tool. |
+| P1 | Product and bakery detail routes hardened | Commit a0f3edb9 filters public variants fail-closed on stock; structured-data availability dynamic; product route keyed remount resets selections. Shared bakery route uses same loader. Exact helper harness 18/18; hosted CI remains unverified. |
+| P1 | Remaining public informational routes | Continue route-by-route static-data and dynamic-data audit; do not alter transactional checkout/cart/order, contact/partner submissions, or catalogue-owned dynamic data. |
+| P0 | Authentic source catalogue absent | Obtain full WooCommerce products CSV and existing active bakery UUID. Drive search found no authentic export; do not use synthetic fixtures or Pizza Inntime data. |
+| P0 | Production infrastructure/rollback unverified | Identify authorized host/runtime and PostgreSQL project; independent restorable backup, restore rehearsal and rollback target. |
+| P0 | Commercial parity and owner release authorization missing | Reconcile real products/variants/options, prices/taxes/stock, delivery zones/rates/hours and payment policy; exact-SHA Matt approval and protected production environment. |
+| P0 | Public LIVE proof absent | /api/public/health and Cake Concierge target subpath have no retrievable response/SHA. After authorized release, verify HTTPS SHA and approved Stripe/Uber/SMTP/customer/merchant flows. |
+
+No purchase, payment, email, external message, order, courier dispatch, production DB operation, DNS/secret change, merge, deploy, reset or logout.
+
+---
+
 ## Priority checkpoint — 2026-12-14 08:10 EST
 
 | Priority | Current state | Required next action / acceptance |

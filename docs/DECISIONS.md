@@ -1,3 +1,13 @@
+## 2026-12-14 — Public catalogue availability must fail closed
+
+- Public product/bakery catalogue reads accept only active variants with explicit `instock` or `onbackorder` status. Managed in-stock variants require a positive safe-integer quantity. Unknown/missing/outofstock states and managed zero/missing/invalid quantities are not advertised as available.
+- Explicit onbackorder variants remain visible. Product structured data reports BackOrder when all listed variants are on backorder, InStock when at least one is in stock, and OutOfStock when the list is empty.
+- Product detail state is keyed to product identity so variant/options/message/gallery selection cannot carry across navigation to another product. Bakery detail shares the same public catalogue loader.
+- Regression coverage in tests/catalogue-availability.test.ts; 18 exact-helper harness assertions passed. No Bun build, PostgreSQL or production DB acceptance. Validate against authentic WooCommerce export before import.
+- No production DB write, merge, deploy or live-store modification; PR #6 remains draft.
+
+---
+
 ## 2026-12-14 — Fail closed for WooCommerce inventory imports
 
 - Accept only stock states instock/outofstock/onbackorder; reject unknown stock states, invalid Manage stock? flags, invalid backorder policy and onbackorder combined with explicit no-backorders.

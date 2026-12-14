@@ -1,3 +1,15 @@
+## Latest release verification — 2026-12-14 08:46 EST
+
+- PR #6 branch code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9; PR remains OPEN/DRAFT/UNMERGED. No production deploy or public release SHA.
+- [run 49294057828](https://github.com/takatakca/cake-concierge/actions/runs/49294057828), exact SHA fdc6f3cbb8f38ff18fdb637a3ceae88ded6e462b: Build 151671582466 and DB 151671582686 both FAILURE, ubuntu-latest, runner_id=0, runner_name blank, runner_group_id=0, runner_group_name blank, steps=[]; started 13:15:42Z and completed 13:19:12Z/13:18:58Z. Deploy 151673908537 SKIPPED. Step API empty; logs 404 BlobNotFound.
+- [run 49300599683](https://github.com/takatakca/cake-concierge/actions/runs/49300599683), exact code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9: DB 151691569814 and Build 151691570429 both FAILURE, ubuntu-latest, runner_id=0, runner_name blank, runner_group_id=0, runner_group_name blank, steps=[]; started 13:45:32Z, completed 13:45:38Z/13:45:40Z. Deploy 151691664103 SKIPPED. Step API empty; log retrieval 404 BlobNotFound.
+- Workflow deploy remains gated to manual workflow_dispatch on main, exact approved SHA, owner approval variables and protected production environment. PR CI never deploys.
+- Public catalogue/detail route correction in a0f3edb9: fail closed on unknown/out-of-stock and managed zero/missing stock, dynamic BackOrder/InStock/OutOfStock schema, product route keyed remount. Exact helper checks 18/18; no Bun build, database or production verification.
+- Public root https://inntime.ca/ still shows the WooCommerce cake shop, $36–$37.25 Strawberry Shortcake and payment-after-checkout promise. /api/public/health and https://takatak.ca/cake-concierge/ not retrievable via web; no status/title/SHA. Do not replace current store.
+- Release gates unchanged: authentic CSV + active bakery UUID; authorized DB/host; restorable backup/rollback; real catalog/price/tax/stock/delivery/payment parity; exact-SHA owner approval and protected environment; public health SHA and authorized commerce acceptance. No DNS, secrets, production data, payment, order, courier or email operations.
+
+---
+
 ## Latest release verification — 2026-12-14 08:10 EST
 
 - Current PR branch code/test SHA f35f4df806be3fef31e2a9f2422f58727d19ee02; PR #6 OPEN/DRAFT/UNMERGED. No production deployment or public SHA.

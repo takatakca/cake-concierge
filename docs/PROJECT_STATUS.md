@@ -1,3 +1,16 @@
+## Latest verified checkpoint — 2026-12-14 08:46 EST
+
+- PR #6 OPEN/DRAFT/UNMERGED; main ff306270; code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9. No production release or public SHA verified.
+- Product/bakery detail-route safety: shared public catalogue loader rejects inactive, outofstock, missing/unknown stock; managed instock requires positive safe-integer quantity; explicit onbackorder retained. Product JSON-LD reflects BackOrder/InStock/OutOfStock. Product page remounts by product ID to reset selected variant/options/message/gallery when route product changes. Bakery detail uses same loader. Commit a0f3edb9; tests/catalogue-availability.test.ts. Exact helper harness 18/18; not Bun/TS build/PostgreSQL/live DB.
+- [run 49294057828](https://github.com/takatakca/cake-concierge/actions/runs/49294057828), exact SHA fdc6f3cbb8f38ff18fdb637a3ceae88ded6e462b: Build 151671582466 and DB 151671582686 both FAILURE, ubuntu-latest, runner_id=0, runner_name blank, runner_group_id=0, runner_group_name blank, steps=[]; started 13:15:42Z and completed 13:19:12Z/13:18:58Z. Deploy 151673908537 SKIPPED. Step API empty; logs 404 BlobNotFound.
+- [run 49300599683](https://github.com/takatakca/cake-concierge/actions/runs/49300599683), exact code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9: DB 151691569814 and Build 151691570429 both FAILURE, ubuntu-latest, runner_id=0, runner_name blank, runner_group_id=0, runner_group_name blank, steps=[]; started 13:45:32Z, completed 13:45:38Z/13:45:40Z. Deploy 151691664103 SKIPPED. Step API empty; log retrieval 404 BlobNotFound.
+- GitHub Status reports Actions operational and no Dec 14 incident; per-job runner assignment root cause remains unknown and runner administration unavailable.
+- Public web check: https://inntime.ca/ still serves the legacy WooCommerce cake store and pay-after-checkout message. /api/public/health and https://takatak.ca/cake-concierge/ not retrievable; no HTTP code/title/SHA, no DNS outage inferred.
+- Drive search did not locate authentic WooCommerce CSV. Existing storefront and production data remain untouched.
+- Remaining gates: runner/CI, audit remaining static public routes, authentic CSV + active bakery UUID, authorized DB/host, backup/restore/rollback, commercial parity, exact-SHA approval/protected environment, public SHA and authorized commerce acceptance. NOT LIVE.
+
+---
+
 ## Latest verified checkpoint — 2026-12-14 08:10 EST
 
 - PR #6 OPEN/DRAFT/UNMERGED, main ff306270; code/test HEAD f35f4df806be3fef31e2a9f2422f58727d19ee02. No production release or public release SHA verified.
