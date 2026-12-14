@@ -15,6 +15,7 @@ export function parseWooCommerceCsv(input) {
   let row = [];
   let field = "";
   let quoted = false;
+  let closedQuote = false;
 
   for (let i = 0; i < source.length; i += 1) {
     const char = source[i];
@@ -24,10 +25,15 @@ export function parseWooCommerceCsv(input) {
         i += 1;
       } else if (char === '"') {
         quoted = false;
+        closedQuote = true;
       } else {
         field += char;
       }
       continue;
+    }
+
+    if (closedQuote && char !== "," && char !== "\n" && char !== "\r") {
+      throw new Error("CSV contains characters after a closing quote");
     }
 
     if (char === '"') {
@@ -36,12 +42,14 @@ export function parseWooCommerceCsv(input) {
     } else if (char === ",") {
       row.push(field);
       field = "";
+      closedQuote = false;
     } else if (char === "\n" || char === "\r") {
       if (char === "\r" && source[i + 1] === "\n") i += 1;
       row.push(field);
       if (row.some((value) => value.length > 0)) rows.push(row);
       row = [];
       field = "";
+      closedQuote = false;
     } else {
       field += char;
     }
