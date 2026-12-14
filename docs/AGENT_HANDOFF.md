@@ -1,3 +1,12 @@
+## Fleet supervisor continuation — 2026-12-14 06:52 EST
+
+- PR #6 draft, main ff306270. Corrected ambiguous numeric CSV identifiers and stock quantities (hexadecimal, exponent, sign, decimal spelling) in c95e58d0530d95623aae95d35e240311d45d7e4f; regression 5f4c78c534e1733316511513da783a7dc80450e9. Source blob 8173488436d6c9581572edb0c90c1f94b2f76976. 33 targeted before/after JS assertions and 20 assertions against fetched importer logic with mocked URL/fs/process/psql passed. Invalid inputs generated no catalogue write SQL; valid dry-run generated none; valid simulated commit generated one transaction. No actual DB connection or full Bun suite run. Strict decimal syntax is intentional; confirm authentic CSV format before import.
+- Exact source run [49280167801](https://github.com/takatakca/cake-concierge/actions/runs/49280167801) FAILURE, Build 151620632907 and DB 151620633697 zero steps, deploy 151620660365 SKIPPED. No source-level CI result. Worklog 6db4df2c.
+- 06:52:35 EST read-only GET https://takatak.ca/cake-concierge/ and /cake-concierge/healthz: web unavailable, curl exit 6 HTTP 000, no status/title/SHA; not proof of public DNS outage. Existing INNTIME site untouched.
+- Next: recover exact-head runners; genuine CSV/active bakery UUID, approved host/DB and restore-tested backup/rollback, business parity, exact-SHA owner release approval, protected environment, live SHA and authorized operational acceptance. No production writes, merge, deploy, DNS, purchase, payment, order, external send, reset or logout. NOT LIVE certified.
+
+---
+
 ## Fleet supervisor continuation — 2026-12-14 06:47 EST (start)
 
 - PR #6 remains draft, main ff306270. Retried failed jobs of [49247953214](https://github.com/takatakca/cake-concierge/actions/runs/49247953214): accepted, then Build 151617042133 and DB 151617042547 failed with zero steps, logs 404 BlobNotFound, deploy 151617066888 skipped. No source-level failure inferred from zero-step runs. Main 47995927206 logs specifically identify invalid TypeScript `export type` in .mjs, already corrected on draft.
