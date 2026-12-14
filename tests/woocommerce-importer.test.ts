@@ -89,6 +89,27 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     expect(() => readFileSync(f.capture, "utf8")).toThrow();
   });
 
+  test("rejects non-decimal product IDs and stock quantities without writing", () => {
+    const f = fixture();
+    const source = readFileSync(f.csv, "utf8");
+    for (const id of ["0x65", "1e2", "+101", "101.0"]) {
+      writeFileSync(f.csv, source.replace("101,simple", id + ",simple"));
+      const result = runImporter(f, true);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain("Invalid WooCommerce product ID");
+      expect(() => readFileSync(f.capture, "utf8")).toThrow();
+    }
+    for (const quantity of ["0x2", "2e1", "+2", "2.0"]) {
+      writeFileSync(f.csv, source.replace(",1,2,no,200,", ",1," + quantity + ",no,200,"));
+      const result = runImporter(f, true);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain("Invalid stock quantity");
+      expect(() => readFileSync(f.capture, "utf8")).toThrow();
+    }
+    writeFileSync(f.csv, source);
+    expect(runImporter(f, false).status).toBe(0);
+  });
+
   test("rejects unsupported product types before writing", () => {
     const f = fixture();
     const source = readFileSync(f.csv, "utf8").replace("101,simple", "101,grouped");
