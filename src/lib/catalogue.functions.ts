@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { isPublicStockVariantAvailable } from "@/lib/catalogue-availability";
 import type { Database, Json } from "@/integrations/supabase/types";
 
 export type CatalogVariant = {
@@ -133,7 +134,12 @@ async function loadPublicCatalog() {
     bakeryMap.set(bakery.id, bakery);
 
     const variants = (row.product_variants ?? [])
-      .filter((variant) => variant.active && variant.stock_status !== "outofstock")
+      .filter((variant) => isPublicStockVariantAvailable({
+        active: variant.active,
+        stock_status: variant.stock_status,
+        stock_quantity: variant.stock_quantity,
+        manage_stock: variant.manage_stock,
+      }))
       .map((variant) => ({
         id: variant.id, size: variant.label, price: variant.price_cents / 100,
         sku: variant.sku, stockStatus: variant.stock_status,

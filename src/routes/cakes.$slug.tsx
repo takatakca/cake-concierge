@@ -8,6 +8,7 @@ import { similarProducts, complements } from "@/lib/recommendations";
 import { CakeCard } from "@/components/site/CakeCard";
 import { recordView } from "@/lib/recently-viewed";
 import { track } from "@/lib/analytics";
+import { schemaOfferAvailability } from "@/lib/catalogue-availability";
 
 const SITE_ORIGIN = "https://inntime.ca";
 
@@ -48,13 +49,13 @@ export const Route = createFileRoute("/cakes/$slug")({
           offers: {
             "@type": "AggregateOffer", priceCurrency: "CAD", lowPrice: minPrice.toFixed(2),
             highPrice: maxPrice.toFixed(2), offerCount: cake.variants.length,
-            availability: "https://schema.org/InStock", url,
+            availability: schemaOfferAvailability(cake.variants), url,
           },
         }),
       }],
     };
   },
-  component: ProductPage,
+  component: ProductPageRoute,
   notFoundComponent: () => (
     <div className="mx-auto max-w-md px-4 py-20 text-center">
       <h1 className="font-display text-3xl">Produit introuvable ou indisponible</h1>
@@ -63,8 +64,12 @@ export const Route = createFileRoute("/cakes/$slug")({
   ),
 });
 
-function ProductPage() {
+function ProductPageRoute() {
   const { cake, products } = Route.useLoaderData();
+  return <ProductPage key={cake.id} cake={cake} products={products} />;
+}
+
+function ProductPage({ cake, products }: { cake: CatalogProduct; products: CatalogProduct[] }) {
   const add = useCart((state) => state.add);
   const { data: imagesMap } = useProductImages();
   const snapshotImage = primaryImageFor(imagesMap, cake.slug) ?? cake.image ?? "";
