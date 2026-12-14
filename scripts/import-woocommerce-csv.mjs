@@ -41,8 +41,11 @@ const sqlLiteral = (value) => {
 const sqlJson = (value) => sqlLiteral(JSON.stringify(value)) + "::jsonb";
 const flag = (value) => ["1", "yes", "true", "publish", "published"].includes(String(value ?? "").trim().toLowerCase());
 const parseId = (value, label) => {
-  const id = Number(String(value ?? "").trim());
-  if (!Number.isSafeInteger(id) || id <= 0) throw new Error(`Invalid WooCommerce ${label}: ${value}`);
+  const text = String(value ?? "").trim();
+  const id = Number(text);
+  if (!/^\d+$/.test(text) || !Number.isSafeInteger(id) || id <= 0) {
+    throw new Error(`Invalid WooCommerce ${label}: ${value}`);
+  }
   return id;
 };
 const parseCents = (value, label, { allowEmpty = false } = {}) => {
@@ -96,7 +99,7 @@ const stockFor = (row) => {
   const managed = String(row["Manage stock?"] ?? "").trim();
   const manageStock = managed ? flag(managed) : quantityText !== "";
   const stockQuantity = quantityText ? Number(quantityText) : null;
-  if (stockQuantity !== null && (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
+  if (stockQuantity !== null && (!/^\d+$/.test(quantityText) || !Number.isSafeInteger(stockQuantity) || stockQuantity < 0)) {
     throw new Error(`Invalid stock quantity for WooCommerce row ${row.ID}`);
   }
   const backorders = String(row["Backorders allowed?"] ?? "").trim().toLowerCase();
