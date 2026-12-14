@@ -1,3 +1,13 @@
+## Latest release verification — 2026-12-14 08:54 EST
+
+- PR #6 branch latest code/test SHA 7cc0254582e23c6b4e8da48cbcb2b6f5cd50a60a; PR OPEN/DRAFT/UNMERGED. No production deployment or public SHA.
+- [49302050083](https://github.com/takatakca/cake-concierge/actions/runs/49302050083): Build 151696630487 and DB 151696630994 both FAILURE with ubuntu-latest, runner_id=0, empty runner/group, steps=[]; deploy 151696711353 SKIPPED. [49301607503](https://github.com/takatakca/cake-concierge/actions/runs/49301607503) same pre-step failure. No source test failure established. Official status Actions operational/no Dec14 incident.
+- Contact and bakery partnership forms are disabled until receiving backend exists; no success alert, no submission. a0f3edb9 hardens catalogue/detail stock availability. Static harnesses 13/13 and 18/18; no Bun build/Postgres.
+- Public inntime.ca remains WooCommerce store; /api/public/health and target subpath unavailable to web reader, no HTTP status/title/SHA. Do not replace current shop.
+- Release gates unchanged: authentic CSV + active bakery UUID; authorized DB/host; restore-tested backup/rollback; catalogue/price/tax/stock/delivery/payment parity; exact-SHA owner approval and protected environment; public health SHA and authorized commerce acceptance. No DNS, secrets, production data, payment, order, courier or email actions.
+
+---
+
 ## Latest release verification — 2026-12-14 08:46 EST
 
 - PR #6 branch code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9; PR remains OPEN/DRAFT/UNMERGED. No production deploy or public release SHA.

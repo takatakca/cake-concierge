@@ -1,3 +1,11 @@
+## 2026-12-14 — Public forms remain disabled until a real receiver exists
+
+- Contact and bakery-partnership forms must not show a success message or accept submission until an authorized receiving backend is configured and verified.
+- The current public forms now disable all fields and submit controls, prevent browser submission, and state explicitly that no message/request is sent. No external message or email is sent.
+- Static boundary tests in tests/public-submission-boundary.test.ts; exact-source static harness 13/13. This is not a full Bun build or a live form integration test.
+
+---
+
 ## 2026-12-14 — Public catalogue availability must fail closed
 
 - Public product/bakery catalogue reads accept only active variants with explicit `instock` or `onbackorder` status. Managed in-stock variants require a positive safe-integer quantity. Unknown/missing/outofstock states and managed zero/missing/invalid quantities are not advertised as available.

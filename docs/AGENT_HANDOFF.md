@@ -1,3 +1,14 @@
+## Fleet supervisor continuation — 2026-12-14 08:54 EST
+
+- PR #6 remains OPEN/DRAFT/UNMERGED; main ff306270; code/test commit 7cc0254582e23c6b4e8da48cbcb2b6f5cd50a60a. No merge/deploy.
+- New independent public-form safety fix: contact and bakery-partnership routes previously displayed a success alert despite having no receiving backend. Commit 7cc02545 disables all form fields and submit controls, prevents default submission, and displays an explicit “not sent / receiver not configured” notice. Added tests/public-submission-boundary.test.ts. Exact fetched source static harness passed 13/13 assertions; no Bun test run and no form submitted or external message sent.
+- Latest exact-code run [49302050083](https://github.com/takatakca/cake-concierge/actions/runs/49302050083), SHA 7cc02545: Build 151696630487 and DB 151696630994 both FAILURE, ubuntu-latest, runner_id=0, blank runner/group, steps=[]; deploy 151696711353 SKIPPED. Previous docs run [49301607503](https://github.com/takatakca/cake-concierge/actions/runs/49301607503) same runner_id=0/steps=[] (DB 151695087159, Build 151695087800). Earlier 49301070109, 49300599683 and 49294057828 also pre-step failures. Official GitHub Status says Actions operational/no incident Dec14; internal per-job assignment cause inaccessible; no runner-admin tool.
+- Prior product/bakery detail hardening in a0f3edb9: fail-closed stock, dynamic structured-data availability, keyed remount to reset product selections; exact helper harness 18/18. No Bun, TS build or PostgreSQL.
+- Public root inntime.ca remains legacy WooCommerce; health and Cake Concierge target routes not retrievable via web reader, no HTTP status/title/SHA. Existing shop untouched.
+- Next P1: continue audit of remaining static public routes. P0 gates remain: authentic full CSV + active bakery UUID; authorized DB/host; backup/restore/rollback; commercial parity; exact-SHA owner approval/protected environment; public SHA and authorized real commerce acceptance. No purchase, payment, order, email/external send, production write, DNS/secret, reset, logout, merge or deploy. NOT LIVE CERTIFIED.
+
+---
+
 ## 2026-12-14 08:51 EST — Latest CI and route checkpoint
 
 - Current PR #6 HEAD 2cf39143; code/test SHA a0f3edb9; main ff306270. PR remains open/draft/unmerged.

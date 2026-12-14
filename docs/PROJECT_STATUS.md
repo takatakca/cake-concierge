@@ -1,3 +1,14 @@
+## Latest verified checkpoint — 2026-12-14 08:54 EST
+
+- PR #6 OPEN/DRAFT/UNMERGED; main ff306270; latest code/test SHA 7cc0254582e23c6b4e8da48cbcb2b6f5cd50a60a. No production release.
+- Contact and bakery-partnership forms now fail closed without configured receivers: fields and buttons disabled, submit default prevented, no false success alerts, explicit not-sent status. Commit 7cc02545; static source boundary harness 13/13. Bun suite not run; no form submitted or external message sent.
+- Product/bakery detail routes in a0f3edb9: stock fail-closed, managed positive quantity, explicit backorders, dynamic schema availability, keyed product page remount. Exact helper harness 18/18; no Bun/TS build/PostgreSQL.
+- Latest run [49302050083](https://github.com/takatakca/cake-concierge/actions/runs/49302050083): Build 151696630487 + DB 151696630994 FAILURE, ubuntu-latest runner_id=0, empty runner/group, steps=[]; deploy skipped. [49301607503](https://github.com/takatakca/cake-concierge/actions/runs/49301607503) and earlier 49301070109/49300599683/49294057828 same pre-step runner failure. Official status shows Actions operational/no incident Dec14; root cause per job inaccessible.
+- Public inntime.ca still legacy WooCommerce; health and Cake Concierge subpath not retrievable, no HTTP code/title/SHA. Drive still lacks authentic WooCommerce CSV.
+- Remaining: runner, audit remaining static public routes, authentic CSV + active bakery UUID, authorized DB/host, backup/restore/rollback, commercial parity, exact-SHA approval/protected environment, public SHA and authorized commerce acceptance. NOT LIVE.
+
+---
+
 ## Latest verified checkpoint — 2026-12-14 08:46 EST
 
 - PR #6 OPEN/DRAFT/UNMERGED; main ff306270; code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9. No production release or public SHA verified.

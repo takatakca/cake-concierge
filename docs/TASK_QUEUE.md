@@ -1,3 +1,20 @@
+## Priority checkpoint — 2026-12-14 08:54 EST
+
+| Priority | Current state | Required next action / acceptance |
+| --- | --- | --- |
+| P0 | GitHub Actions runner assignment unresolved | Run 49302050083 Build/DB both fail with ubuntu-latest, runner_id=0, blank runner/group, steps=[]; deploy skipped. Runs 49301607503, 49301070109, 49300599683, 49294057828 same pre-step pattern. Status page Actions operational; internal per-job root cause inaccessible. |
+| P1 | Product/bakery detail pages hardened | a0f3edb9: fail-closed stock visibility, correct schema.org availability, product page keyed remount. 18/18 helper assertions. |
+| P1 | Contact/partner forms now fail closed | 7cc02545 disables contact and bakery-partnership forms until receiving backend exists; no false success alert; 13/13 static boundary checks. No message sent. |
+| P1 | Remaining static public routes | Continue route-by-route audit for unsupported promises and mock/static catalogue dependencies. Do not submit checkout, contact, partner, quote or order forms; do not alter catalogue-owned data. |
+| P0 | Authentic source catalogue absent | Obtain full WooCommerce products CSV + existing active bakery UUID. Drive search found no authentic export. |
+| P0 | Production infrastructure/rollback unverified | Authorized DB/host/runtime, restorable backup, restore rehearsal and rollback target. |
+| P0 | Commercial parity/owner approval missing | Reconcile real product/variant/price/tax/stock/delivery/payment data; exact-SHA Matt approval and protected production environment. |
+| P0 | Public LIVE proof absent | Health endpoint and target subpath have no retrievable response/SHA; after authorized release verify HTTPS SHA and approved real commerce flows. |
+
+No purchase, payment, email, external message, order, courier dispatch, production DB operation, DNS/secret change, merge, deploy, reset or logout.
+
+---
+
 ## Priority checkpoint — 2026-12-14 08:46 EST
 
 | Priority | Current state | Required next action / acceptance |
