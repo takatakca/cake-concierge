@@ -1,3 +1,7 @@
+## 20 décembre 2026 — formats de recherche · Codex · #6
+
+Base de travail d29055b4f30dc2119e2fea51d387bc632986705a, CI 50688989982 sans étape exécutée. Deux échecs reproduits puis sept tests réussis via Vitest avec des données synthétiques. Attendre CI de la nouvelle tête et confirmation du catalogue et du retour arrière. Aucune livraison.
+
 ## 20 décembre 2026 — filtres du catalogue public
 
 Sur `bc6d3cff`, quatre des cinq nouveaux cas reproduisent un écart de recherche. La révision de ce relevé vérifie séparément les filtres de saveur et de catégorie et conserve l’exclusion locale dans « anniversaire sans chocolat ». Les cinq tests ciblés passent sur les sources TypeScript exactes avec des produits simulés et un adaptateur Node du runner Bun. Aucun appel de fournisseur, import de catalogue réel ni déploiement. Suivre la CI du SHA exact dans la PR #6 et conserver les conditions de recette et de publication.

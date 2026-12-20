@@ -1,3 +1,7 @@
+## 20 décembre 2026 — formats de recherche · Codex · #6
+
+Une fiche sans variation est ignorée au lieu de bloquer la recherche. Le format demandé est comparé comme une mesure entière.
+
 ## 20 décembre 2026 — disponibilité des variations WooCommerce
 
 L’import utilise d’abord l’état de stock de la variation, y compris son champ historique « In stock? ». La recette synthétique reproduit la disponibilité erronée et vérifie le correctif. Aucun catalogue réel n’a été importé.

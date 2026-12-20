@@ -1,3 +1,7 @@
+## 20 décembre 2026 — formats de recherche · Codex · #6
+
+Vérifier la CI du commit de correction de recherche et les libellés de tailles d’un export WooCommerce approuvé avant recette.
+
 ## 20 décembre 2026 — exemple de stock corrigé
 
 La priorité P0 reste de confirmer le catalogue WooCommerce d’origine, une boulangerie active et une base de recette autorisée. Vérifier les exports mixtes avec le correctif de priorité du stock et la CI du SHA exact avant de préparer un import.

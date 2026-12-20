@@ -28,6 +28,25 @@ const catalogue = [chocolate, vanilla, cheesecake];
 const birthday = { ...EMPTY_CONSTRAINTS, query: "anniversaire" };
 
 describe("public catalogue refinements", () => {
+  test("an eight-inch search does not select cheaper 18 or 8.5 inch variants", () => {
+    const base = vanilla.variants[0]!;
+    const product = { ...vanilla, variants: [
+      { ...base, size: '18"', price: 10 },
+      { ...base, size: '8.5"', price: 15 },
+      { ...base, size: "8,5 po", price: 18 },
+      { ...base, size: "8 po", price: 30 },
+    ] };
+    const criteria = interpretLocally('8"');
+    const hits = searchCatalogue(criteria, [product]);
+    expect(hits.map(({ size }) => size)).toEqual(["8 po"]);
+    expect(searchCatalogue({ ...criteria, budget_max: 20 }, [product])).toEqual([]);
+  });
+
+  test("an item with no variants does not prevent other matches", () => {
+    const hits = searchCatalogue(birthday, [{ ...chocolate, variants: [] }, vanilla]);
+    expect(hits.map(({ cake }) => cake.id)).toEqual(["vanilla"]);
+  });
+
   test("a text match cannot satisfy a requested flavour", () => {
     const hits = searchCatalogue({ ...birthday, flavours: ["chocolat"] }, catalogue);
     expect(hits.map(({ cake }) => cake.id).sort()).toEqual(["cheesecake", "chocolate"]);

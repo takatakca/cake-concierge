@@ -1,3 +1,5 @@
+2026-12-20 | Codex | codex/woocommerce-postgres-catalog-20261208 → PR #6 | brouillon, 7/7 tests ciblés réussis avec Vitest | vérifier les formats numériques du catalogue et les produits sans variation | vérifier CI et export réel
+
 2026-12-20 | Codex | codex/woocommerce-postgres-catalog-20261208 → PR #6 | recette synthétique verte | Appliquer les filtres de saveur et de catégorie de la recherche publique et préserver les exclusions explicites | Suivre la CI du SHA exact. La recette commerciale et le catalogue WooCommerce réel restent à confirmer.
 
 2026-12-20 | Codex | codex/woocommerce-postgres-catalog-20261208 → PR #6 | recette synthétique verte | Utiliser la disponibilité propre à la variation avant celle du parent | Attendre la CI exacte, le CSV d’origine et la cible de recette avant un import.

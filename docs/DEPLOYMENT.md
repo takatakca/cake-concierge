@@ -1,3 +1,7 @@
+## 20 décembre 2026 — formats de recherche · Codex · #6
+
+Contrôle local du module TypeScript avec Vitest 4.1.12 et catalogue simulé. Aucune importation ni preuve de production.
+
 ## 20 décembre 2026 — état de la recette import
 
 Les contrôles de stock utilisent un export synthétique et une capture du SQL. Le workflow de publication reste manuel sur la cible autorisée. Le magasin WooCommerce actuel et les conditions de sortie figurent dans le registre du projet.

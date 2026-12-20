@@ -26,6 +26,14 @@ function haystack(product: CatalogProduct): string {
     product.categoryName ?? "", product.bakery.name].join(" ").toLowerCase();
 }
 
+function matchesSize(label: string, requested: string): boolean {
+  const size = requested.replace('"', "").trim().toLowerCase();
+  if (!size) return false;
+  if (!/^\d+$/.test(size)) return label.toLowerCase().includes(size);
+  // Compare whole measurements: 8 is not 18, 8.5 or 8,5.
+  return label.match(/\d+(?:[.,]\d+)?/g)?.includes(size) ?? false;
+}
+
 /** Deterministic search over the active PostgreSQL catalogue only. */
 export function searchCatalogue(c: SearchConstraints, catalogue: CatalogProduct[], limit = 24): SearchHit[] {
   const wantedSizes = c.sizes.length ? c.sizes : c.servings ? sizesForServings(c.servings) : [];
@@ -39,14 +47,14 @@ export function searchCatalogue(c: SearchConstraints, catalogue: CatalogProduct[
 
     let variants = cake.variants;
     if (wantedSizes.length) {
-      const filtered = variants.filter((variant) => wantedSizes.some((size) => variant.size.toLowerCase().includes(size.replace('"', "").toLowerCase())));
+      const filtered = variants.filter((variant) => wantedSizes.some((size) => matchesSize(variant.size, size)));
       if (filtered.length) variants = filtered;
       else if (c.sizes.length) continue;
     }
     if (c.budget_max != null) {
       variants = variants.filter((variant) => variant.price <= c.budget_max!);
-      if (!variants.length) continue;
     }
+    if (!variants.length) continue;
     const chosen = variants.reduce((best, variant) => best.price <= variant.price ? best : variant);
     if (c.same_day && !cake.sameDay) continue;
 
@@ -62,7 +70,7 @@ export function searchCatalogue(c: SearchConstraints, catalogue: CatalogProduct[
     let score = matchingFlavours.length * 8 + matchingCategories.length * 6;
     const reasons = [...matchingFlavours];
     for (const token of tokens) if (hay.includes(token)) score += 3;
-    if (wantedSizes.length && wantedSizes.some((size) => chosen.size.includes(size.replace('"', "")))) {
+    if (wantedSizes.length && wantedSizes.some((size) => matchesSize(chosen.size, size))) {
       score += 5; reasons.push(`format ${chosen.size}`);
     }
     if (c.budget_max != null) score += 2;

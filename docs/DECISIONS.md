@@ -1,3 +1,7 @@
+## 20 décembre 2026 — formats de recherche · Codex · #6
+
+Comparer les mesures numériques complètes dans le filtre et le classement. Une recherche de 8 pouces ne doit pas sélectionner 18, 8,5 ou 8.5.
+
 ## 20 décembre 2026 — priorité des champs WooCommerce de disponibilité
 
 Lire le champ de stock moderne, puis l’ancien indicateur sur la variation. Hériter de l’état du parent lorsque les deux champs de la variation sont absents. Les règles existantes de gestion de quantité et de réapprovisionnement continuent de s’appliquer.
