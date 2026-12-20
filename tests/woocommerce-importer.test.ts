@@ -150,6 +150,23 @@ describe("WooCommerce CSV PostgreSQL importer", () => {
     expect(parentSql).toContain("active=p.active AND EXISTS");
   });
 
+  test("prefers a variation's explicit legacy stock flag before using the parent status", () => {
+    const f = fixture();
+    const lines = readFileSync(f.csv, "utf8").split("\n");
+    lines[0] += ",In stock?";
+    lines[1] += ",";
+    lines[2] += ",";
+    lines[3] = lines[3].replace(",instock,1,2,no,200,", ",,1,2,no,200,") + ",0";
+    lines[4] = lines[4].replace(",instock,1,0,no,200,", ",,1,2,no,200,") + ",";
+    writeFileSync(f.csv, lines.join("\n"));
+
+    const result = runImporter(f, true);
+    expect(result.status).toBe(0);
+    const sql = readFileSync(f.capture, "utf8");
+    expect(sql).toContain("2400,201,\n    'CHO-201','outofstock','2',\n    true,false,");
+    expect(sql).toContain("3200,202,\n    'CHO-202','instock','2',\n    true,true,");
+  });
+
   test("inherits parent-managed stock for variations when variation stock fields are blank", () => {
     const f = fixture();
     const lines = readFileSync(f.csv, "utf8").split("\n");

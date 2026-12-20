@@ -1,3 +1,7 @@
+## 20 décembre 2026 — état de la recette import
+
+Les contrôles de stock utilisent un export synthétique et une capture du SQL. Le workflow de publication reste manuel sur la cible autorisée. Le magasin WooCommerce actuel et les conditions de sortie figurent dans le registre du projet.
+
 ## Latest release verification — 2026-12-14 08:54 EST
 
 - PR #6 branch latest code/test SHA 7cc0254582e23c6b4e8da48cbcb2b6f5cd50a60a; PR OPEN/DRAFT/UNMERGED. No production deployment or public SHA.

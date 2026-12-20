@@ -1,3 +1,7 @@
+## 20 décembre 2026 — disponibilité des variations WooCommerce
+
+L’import utilise d’abord l’état de stock de la variation, y compris son champ historique « In stock? ». La recette synthétique reproduit la disponibilité erronée et vérifie le correctif. Aucun catalogue réel n’a été importé.
+
 ## Latest verified checkpoint — 2026-12-14 08:54 EST
 
 - PR #6 OPEN/DRAFT/UNMERGED; main ff306270; latest code/test SHA 7cc0254582e23c6b4e8da48cbcb2b6f5cd50a60a. No production release.

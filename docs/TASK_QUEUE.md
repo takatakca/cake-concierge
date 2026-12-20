@@ -1,3 +1,7 @@
+## 20 décembre 2026 — exemple de stock corrigé
+
+La priorité P0 reste de confirmer le catalogue WooCommerce d’origine, une boulangerie active et une base de recette autorisée. Vérifier les exports mixtes avec le correctif de priorité du stock et la CI du SHA exact avant de préparer un import.
+
 ## Priority checkpoint — 2026-12-14 08:54 EST
 
 | Priority | Current state | Required next action / acceptance |

@@ -1,3 +1,7 @@
+## 20 décembre 2026 — priorité des champs WooCommerce de disponibilité
+
+Lire le champ de stock moderne, puis l’ancien indicateur sur la variation. Hériter de l’état du parent lorsque les deux champs de la variation sont absents. Les règles existantes de gestion de quantité et de réapprovisionnement continuent de s’appliquer.
+
 ## 2026-12-14 — Public forms remain disabled until a real receiver exists
 
 - Contact and bakery-partnership forms must not show a success message or accept submission until an authorized receiving backend is configured and verified.

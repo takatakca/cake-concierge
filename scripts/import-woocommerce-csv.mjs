@@ -100,12 +100,15 @@ const parseWooBoolean = (value, label) => {
   if (["0", "no", "false"].includes(text)) return false;
   throw new Error("Invalid WooCommerce " + label + ": " + value);
 };
+const stockStatusFor = (row) => {
+  const status = String(row?.["Stock status"] ?? "").trim().toLowerCase();
+  if (status) return status;
+  const inStock = String(row?.["In stock?"] ?? "").trim();
+  if (!inStock) return null;
+  return parseWooBoolean(inStock, "In stock? flag") ? "instock" : "outofstock";
+};
 const stockFor = (row, fallbackRow = null) => {
-  const rawStatus = stockField(row, fallbackRow, "Stock status").toLowerCase();
-  const legacyInStock = stockField(row, fallbackRow, "In stock?");
-  const stockStatus = rawStatus || (legacyInStock
-    ? (parseWooBoolean(legacyInStock, "In stock? flag") ? "instock" : "outofstock")
-    : null);
+  const stockStatus = stockStatusFor(row) ?? stockStatusFor(fallbackRow);
   if (stockStatus && !["instock", "outofstock", "onbackorder"].includes(stockStatus)) {
     throw new Error("Unsupported WooCommerce stock status \"" + stockStatus + "\" for row " + row.ID);
   }

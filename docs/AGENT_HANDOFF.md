@@ -1,3 +1,7 @@
+## 20 décembre 2026 — recette de stock WooCommerce
+
+Branche de PR #6, base code avant changement `b27e4ed7`. Un stock parent positif réactivait une variation explicitement indisponible dans un export mixte. Le test a échoué sur cette variation, puis les 19 tests du parseur et de l’import ont réussi avec le runner local Vitest et un substitut PostgreSQL capturant le SQL. Le catalogue authentique, la cible isolée et la parité publiable restent à confirmer.
+
 ## Fleet supervisor continuation — 2026-12-14 08:54 EST
 
 - PR #6 remains OPEN/DRAFT/UNMERGED; main ff306270; code/test commit 7cc0254582e23c6b4e8da48cbcb2b6f5cd50a60a. No merge/deploy.
