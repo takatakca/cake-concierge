@@ -50,18 +50,18 @@ export function searchCatalogue(c: SearchConstraints, catalogue: CatalogProduct[
     const chosen = variants.reduce((best, variant) => best.price <= variant.price ? best : variant);
     if (c.same_day && !cake.sameDay) continue;
 
-    let score = 0;
-    const reasons: string[] = [];
+    const matchingFlavours = c.flavours.filter((flavour) =>
+      (FLAVOUR_WORDS[flavour] ?? [flavour]).some((word) => hay.includes(word)),
+    );
+    if (c.flavours.length && !matchingFlavours.length) continue;
+    const matchingCategories = c.categories.filter((category) =>
+      cake.categories.includes(category) || hay.includes(category.replace(/-/g, " ")),
+    );
+    if (c.categories.length && !matchingCategories.length) continue;
+
+    let score = matchingFlavours.length * 8 + matchingCategories.length * 6;
+    const reasons = [...matchingFlavours];
     for (const token of tokens) if (hay.includes(token)) score += 3;
-    for (const flavour of c.flavours) {
-      const words = FLAVOUR_WORDS[flavour] ?? [flavour];
-      if (words.some((word) => hay.includes(word))) { score += 8; reasons.push(flavour); }
-    }
-    if (c.flavours.length && score === 0) continue;
-    for (const category of c.categories) {
-      if (cake.categories.includes(category) || hay.includes(category.replace(/-/g, " "))) score += 6;
-    }
-    if (c.categories.length && score === 0) continue;
     if (wantedSizes.length && wantedSizes.some((size) => chosen.size.includes(size.replace('"', "")))) {
       score += 5; reasons.push(`format ${chosen.size}`);
     }

@@ -1,3 +1,7 @@
+## 20 décembre 2026 — filtres du catalogue public
+
+Sur `bc6d3cff`, quatre des cinq nouveaux cas reproduisent un écart de recherche. La révision de ce relevé vérifie séparément les filtres de saveur et de catégorie et conserve l’exclusion locale dans « anniversaire sans chocolat ». Les cinq tests ciblés passent sur les sources TypeScript exactes avec des produits simulés et un adaptateur Node du runner Bun. Aucun appel de fournisseur, import de catalogue réel ni déploiement. Suivre la CI du SHA exact dans la PR #6 et conserver les conditions de recette et de publication.
+
 ## 20 décembre 2026 — recette de stock WooCommerce
 
 Branche de PR #6, base code avant changement `b27e4ed7`. Un stock parent positif réactivait une variation explicitement indisponible dans un export mixte. Le test a échoué sur cette variation, puis les 19 tests du parseur et de l’import ont réussi avec le runner local Vitest et un substitut PostgreSQL capturant le SQL. Le catalogue authentique, la cible isolée et la parité publiable restent à confirmer.
