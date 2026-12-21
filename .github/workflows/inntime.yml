@@ -91,6 +91,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/checkout_order.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/woocommerce_catalog_foundation.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/anonymous_catalogue.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/money_constraints.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/tenant_isolation_catalogue.sql
         env:
           PGHOST: 127.0.0.1

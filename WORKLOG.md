@@ -1,4 +1,5 @@
 2026-12-20 | Taktak | codex/woocommerce-postgres-catalog-20261208 → PR #6 | done | RLS fix inactive bakery + tenant isolation test; importer check re-runnable + cross-bakery guard asserted | CI rerun when Actions budget returns (no CI ran)
+2026-12-20 | Taktak | codex/woocommerce-postgres-catalog-20261208 → PR #6 | done | Migration 20261221000200: CHECK montants >= 0 (NOT VALID, données existantes intactes) + test money_constraints; 7 tests SQL ok | VALIDATE CONSTRAINT après audit des données live par Matt/TAKATAK; migration non appliquée en prod
 2026-12-20 | Taktak | codex/woocommerce-postgres-catalog-20261208 → PR #6 | done | Triage des 39 vulnérabilités npm (voir docs/DEPENDENCY_AUDIT_TRIAGE.md), RLS 22/22 bloquées | mise à niveau TanStack+Lovable config coordonnée, hors portée
 2026-12-20 | Codex | codex/woocommerce-postgres-catalog-20261208 → PR #6 | brouillon, 7/7 tests ciblés réussis avec Vitest | vérifier les formats numériques du catalogue et les produits sans variation | vérifier CI et export réel
 
