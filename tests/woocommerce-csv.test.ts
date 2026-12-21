@@ -22,6 +22,15 @@ describe("parseWooCommerceCsv", () => {
     expect(() => parseWooCommerceCsv('ID,Name\n1,un"escaped')).toThrow("quote inside an unquoted field");
   });
 
+  test("rejects characters after a closing quote without rejecting valid empty fields", () => {
+    expect(() => parseWooCommerceCsv('ID,Name\n1,"Cake"suffix')).toThrow("unexpected characters after a closing quote");
+    expect(() => parseWooCommerceCsv('ID,Name\n1,""suffix')).toThrow("unexpected characters after a closing quote");
+    expect(parseWooCommerceCsv('ID,Name,SKU\r\n1,"",ABC\r\n2,"Cake",DEF\r\n')).toEqual([
+      { ID: "1", Name: "", SKU: "ABC" },
+      { ID: "2", Name: "Cake", SKU: "DEF" },
+    ]);
+  });
+
   test("rejects empty and ambiguous headers", () => {
     expect(() => parseWooCommerceCsv("\n")).toThrow("CSV is empty");
     expect(() => parseWooCommerceCsv("ID,,Name\n1,x,y")).toThrow("empty column header");

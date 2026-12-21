@@ -1,5 +1,9 @@
 # INNTIME.CA — Deployment runbook
 
+## 2026-12-21 — PR #7 CSV correction
+
+- PR #7 parser correction is source-only; no new deployment or live SHA verification. Do not release without the exact-SHA CI and manual production gates below.
+
 ## 2026-12-06 — Hard release gates (supersedes earlier auto-deploy assumptions)
 
 1. Resolve the **domain collision** with separate `takatakca/INNTIME.CA` (Pizza Inntime). The current public `inntime.ca` serves the legacy cake-delivery WooCommerce site. Matt must choose which implementation is entitled to the hostname and approve the individual release; no DNS changes beforehand. See `docs/DOMAIN_CONFLICT.md`.

@@ -1,5 +1,9 @@
 # INNTIME.CA — Decision log
 
+## 2026-12-21 — PR #7 CSV correction
+
+- Reject non-delimiter characters after a closed quoted CSV field rather than silently changing merchant catalogue values. Valid empty quoted fields remain supported. No production data touched.
+
 ## 2026-12-06 — LIVE only; domain owner and individually authorized external operations
 
 - The 2026-12-06 instruction by Matt prohibits **agent-initiated** purchases, provider charges/refunds, courier dispatches and messages or other external sends without his explicit approval for **each** action. No silent or blanket authorization. Read-only production observations and source pushes are distinct from external commercial operations.
