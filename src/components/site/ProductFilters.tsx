@@ -126,11 +126,11 @@ export function FiltersPanel({ filters, priceMax, onChange, onClear }: PanelProp
           onChange={(e) => onChange({ sameDay: e.target.checked ? true : undefined })}
           className="h-4 w-4 rounded border-border"
         />
-        {t("Livraison le jour même")}
+        {translate("Livraison le jour même")}
       </label>
 
       <button type="button" onClick={onClear} className="w-full rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted">
-        {t("Effacer les filtres")}
+        {translate("Effacer les filtres")}
       </button>
     </div>
   );

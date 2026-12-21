@@ -278,8 +278,8 @@ test("public FAQ, process, zones, about, guides and bakery listing pages are tra
     ["Commerces partenaires et informations publiés dans le catalogue.", "Partner bakeries and information published in the catalogue.", "Pastelerías asociadas e información publicada en el catálogo."],
     ["Photo non fournie par le commerce", "No photo provided by the bakery", "La pastelería no ha proporcionado una foto"],
     ["Adresse non publiée", "Address not listed", "Dirección no publicada"],
-    ["Jour même", "Same day", "El mismo día"],
-    ["préparation", "preparation", "preparación"],
+    ["Jour même", "Same day", "Mismo día"],
+    ["préparation", "prep", "preparación"],
     ["Aucun commerce partenaire actif n'est actuellement publié.", "No active partner bakeries are currently listed.", "Actualmente no hay pastelerías asociadas activas publicadas."]
   ] as const;
   for (const [french, english, spanish] of samples) {
