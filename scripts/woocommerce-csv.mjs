@@ -1,9 +1,8 @@
-export type WooCommerceCsvRow = Record<string, string>;
 
-export function parseWooCommerceCsv(input: string): WooCommerceCsvRow[] {
+export function parseWooCommerceCsv(input) {
   const source = input.replace(/^\uFEFF/, "");
-  const rows: string[][] = [];
-  let row: string[] = [];
+  const rows = [];
+  let row = [];
   let field = "";
   let quoted = false;
 
@@ -45,7 +44,7 @@ export function parseWooCommerceCsv(input: string): WooCommerceCsvRow[] {
   }
   if (rows.length === 0) throw new Error("CSV is empty");
 
-  const headers = rows.shift()!.map((header) => header.trim());
+  const headers = rows.shift().map((header) => header.trim());
   if (headers.some((header) => header.length === 0)) {
     throw new Error("CSV contains an empty column header");
   }
