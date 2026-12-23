@@ -182,6 +182,10 @@ No catalogue CSV import, production migration, deployment, payment, courier book
 
 # INNTIME.CA — Task queue (priority order)
 
+## 2026-12-21 — PR #7 CSV correction
+
+- PR #7: local parser regression fixed; obtain green exact-head build and database checks before safe merge. Domain/approved manual release gates unchanged.
+
 ## 2026-12-06 — Current blocker-first LIVE release queue
 
 | Priority | State | Required work and acceptance |

@@ -74,6 +74,9 @@ Lire le champ de stock moderne, puis l’ancien indicateur sur la variation. Hé
 - Session code change: the mobile verification script now retries transient Chromium profile cleanup failures after the browser exit. Latest exact-head run must be checked before the branch can be considered CI-green.
 - No real orders, charges/refunds, courier bookings, customer/vendor messages, external provider operations, secret changes, production writes, DNS or deployment were initiated.
 
+## 2026-12-21 — PR #7 CSV correction
+
+- Reject non-delimiter characters after a closed quoted CSV field rather than silently changing merchant catalogue values. Valid empty quoted fields remain supported. No production data touched.
 
 ## 2026-12-06 — LIVE only; domain owner and individually authorized external operations
 
