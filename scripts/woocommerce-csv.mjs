@@ -33,7 +33,7 @@ export function parseWooCommerceCsv(input) {
     }
 
     if (closedQuote && char !== "," && char !== "\n" && char !== "\r") {
-      throw new Error("CSV contains characters after a closing quote");
+      throw new Error("CSV contains unexpected characters after a closing quote");
     }
 
     if (char === '"') {
