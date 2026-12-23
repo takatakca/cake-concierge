@@ -3,6 +3,10 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-12-21 | ChatGPT | fix/woocommerce-csv-plain-js → PR #7 | done locally, exact-head CI pending | reject malformed characters after CSV closing quote; Node adapter 7/7 vs old 6/7 | wait for Actions green, domain approval and manual release
+
+- 2026-12-21 | Claude (Haiku 5.5) | fix/woocommerce-csv-plain-js → PR open | active→done pending CI | scripts/woocommerce-csv.mjs contained TypeScript syntax (export type, annotations, non-null !) so bun test failed in Build application | merge when CI green
+
 - 2026-12-06 | ChatGPT GPT-6 | main | done (build verified; latest CI/DB pending) | Cross-check Drive master vs GitHub domain ownership, add docs/DOMAIN_CONFLICT.md; harden deploy parity audit to scan all public routes, require manual exact Matt-approved SHA | last source e1c71c8d8b930a3bfe682b20b8f63851da1c1e27; build job for 5fb42f64 succeeded, DB job in progress; no purchases, outbound messages, DNS or deployment; resolve issue #5 with Matt before production
 
 - 2026-12-06 | ChatGPT GPT-6 | main | done (code pushed; CI pending) | LIVE-only fulfillment: no synthetic Uber quotes/dispatch or demo seeding in production; concierge now reads real active Supabase products, returns zero fake suggestions, and release deploy needs explicit Matt-approved exact SHA/domain decision + parity guard | commits e5bbd758, c243544b, 779065e4, 7634590b, 5fb42f64; no provider side effects; latest CI to verify; domain conflict and public cutover blocked in docs/DOMAIN_CONFLICT.md

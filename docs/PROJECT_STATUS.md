@@ -1,5 +1,9 @@
 # INNTIME.CA — Project status
 
+## 2026-12-21 — PR #7 CSV correction
+
+- PR #7 CSV parser hardening: Node-adapted parser tests 7/7, old 6/7. Hosted CI and production SHA not verified; deployment remains NO-GO.
+
 ## 2026-12-06 — Live source validation readback
 
 - Actions run `47614252612` built source `5fb42f64...`: Bun tests, non-blocking LIVE catalogue audit, Vite build, TypeScript and Worker verification **succeeded** in the build job; isolated Supabase DB job was still running at readback. The newer parity scanner `e1c71c8d...` had not yet completed CI. Do not call this latest head fully green until its own jobs succeed.

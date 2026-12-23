@@ -1,5 +1,9 @@
 # INNTIME.CA — Agent handoff
 
+## 2026-12-21 — PR #7 CSV correction
+
+- Parent `33a03929a1545483b54039d600e9d97cb6c034bf` accepted malformed suffixes after a closing CSV quote. This commit rejects them, retains valid empty quoted fields and adds regression coverage to the existing Bun suite. Exact source tested through Node 24 adapter: old 6/7, corrected 7/7; `node --check` passed. Full Bun/build/DB and exact-head hosted CI not verified. Previous run 50736926096 failed at Actions budget gate. No merge or deployment; follow PR #7 and wait for hosted CI, then manual release and issue #5 domain decision. Signed ChatGPT / TAKATAK A–C.
+
 ## 2026-12-06 — Final session source/CI readback (latest)
 
 - **Last source SHA:** `e1c71c8d8b930a3bfe682b20b8f63851da1c1e27` — expanded LIVE parity scanner to include every public commerce route/site component. Previous source commits: `e5bbd7586989a617739ed44d6bed4cc8b309890f` (fail-closed real fulfillment), `c243544b05bb837b0bb18daa34c24a74c4a9c62a` (reject production demo catalog seeding), `779065e40d190d5169febca4814fc6767e2deb51` (verified DB catalogue-only AI suggestions), `7634590b4ee6b3623c336c34964869308d134ef3` (fail closed unless explicit development/test runtime), `5fb42f64fd7a6f807a09356bf06b4a2c931b046f` (manual approved-SHA deployment gates). Documentation revisions follow; query latest `main` HEAD.
