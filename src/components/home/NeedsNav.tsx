@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Reveal, stagger } from "@/lib/motion";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 type Need = {
   label: string;
@@ -20,12 +21,13 @@ const NEEDS: Need[] = [
 
 /** Need-based entry points — one click applies real catalogue filters. */
 export function NeedsNav() {
+  const t = useText();
   return (
     <section className="mx-auto max-w-7xl px-4 py-12">
       <Reveal>
-        <h2 className="font-display text-3xl">Qu'est-ce qu'il vous faut?</h2>
+        <h2 className="font-display text-3xl">{t("Qu'est-ce qu'il vous faut?")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Un clic applique le filtre correspondant dans le catalogue réel.
+          {t("Un clic applique le filtre correspondant dans le catalogue réel.")}
         </p>
       </Reveal>
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -36,8 +38,8 @@ export function NeedsNav() {
               search={n.search}
               className="flex h-full min-h-[92px] flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-card transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-soft motion-reduce:transition-none"
             >
-              <span className="font-display text-lg leading-tight">{n.label}</span>
-              <span className="mt-2 text-xs text-muted-foreground">{n.hint}</span>
+              <span className="font-display text-lg leading-tight">{t(n.label)}</span>
+              <span className="mt-2 text-xs text-muted-foreground">{t(n.hint)}</span>
             </Link>
           </Reveal>
         ))}
@@ -46,8 +48,8 @@ export function NeedsNav() {
             to="/devis"
             className="flex h-full min-h-[92px] flex-col justify-between rounded-2xl border border-primary/40 bg-primary/5 p-4 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-soft motion-reduce:transition-none"
           >
-            <span className="font-display text-lg leading-tight">Gâteau personnalisé</span>
-            <span className="mt-2 text-xs text-muted-foreground">Devis en 24 h</span>
+            <span className="font-display text-lg leading-tight">{t("Gâteau personnalisé")}</span>
+            <span className="mt-2 text-xs text-muted-foreground">{t("Devis en 24 h")}</span>
           </Link>
         </Reveal>
       </div>

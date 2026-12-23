@@ -1,3 +1,4 @@
+import { optionalStorageAllowed, preferenceEvent } from "./storefront-preferences";
 import { useEffect, useState } from "react";
 
 /** Recently viewed products (slugs, most recent first), stored locally. */
@@ -6,7 +7,7 @@ const EVT = "sucre:recent-changed";
 const MAX = 12;
 
 function read(): string[] {
-  if (typeof window === "undefined") return [];
+  if (!optionalStorageAllowed()) return [];
   try {
     const raw = window.localStorage.getItem(KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
@@ -17,7 +18,7 @@ function read(): string[] {
 }
 
 export function recordView(slug: string) {
-  if (typeof window === "undefined") return;
+  if (!optionalStorageAllowed()) return;
   const next = [slug, ...read().filter((s) => s !== slug)].slice(0, MAX);
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
@@ -33,7 +34,13 @@ export function useRecentlyViewed() {
     const sync = () => setSlugs(read());
     sync();
     window.addEventListener(EVT, sync);
-    return () => window.removeEventListener(EVT, sync);
+    window.addEventListener(preferenceEvent, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(EVT, sync);
+      window.removeEventListener(preferenceEvent, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
   return slugs;
 }

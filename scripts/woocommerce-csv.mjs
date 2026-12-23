@@ -1,4 +1,14 @@
+/**
+ * Strict parser for WooCommerce's exported CSV format.
+ * Supports UTF-8 BOM, CRLF, quoted commas and escaped double quotes.
+ */
 
+/** @typedef {Record<string, string>} WooCommerceCsvRow */
+
+/**
+ * @param {string} input
+ * @returns {WooCommerceCsvRow[]}
+ */
 export function parseWooCommerceCsv(input) {
   const source = input.replace(/^\uFEFF/, "");
   const rows = [];

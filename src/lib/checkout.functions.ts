@@ -5,7 +5,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertLivePaymentAllowed, isLiveStripeKey } from "@/lib/live-payment-policy";
-import { assertSimulationAllowed } from "@/lib/simulation-policy";
 import { assertPaymentMatchesOrder } from "@/lib/stripe-webhook-security";
 import { assertPersistedPaymentMatchesOrder } from "@/lib/payment-record-integrity";
 
@@ -35,78 +34,9 @@ function slog(event: string, fields: Record<string, unknown>) {
   console.log(JSON.stringify({ ts: new Date().toISOString(), scope: "checkout", event, ...fields }));
 }
 
-async function ensureMockCatalogRows(bakeryId: string, items: z.infer<typeof LineInput>[]) {
-  // Production checkout must NEVER overwrite merchant-managed inventory, pricing
-  // or activation flags from the local demonstration catalog.
-  if (process.env.INNTIME_ALLOW_MOCK_CATALOG_SEED !== "true") return;
-  // An accidental host misconfiguration must never publish demonstration
-  // inventory, prices or bakery records into a real merchant database.
-  assertSimulationAllowed(
-    process.env.INNTIME_ALLOW_MOCK_CATALOG_SEED,
-    process.env.NODE_ENV,
-  );
-  const { cakes, bakeries } = await import("@/data/mock");
-  const requestedIds = new Set(items.map((i) => i.product_id));
-  const requestedCakes = cakes.filter((cake) => requestedIds.has(cake.id));
-  if (requestedCakes.length === 0) return;
-
-  const bakery = bakeries.find((b) => b.id === bakeryId);
-  if (!bakery) throw new Error("Bakery unavailable");
-
-  for (const item of items) {
-    const cake = requestedCakes.find((c) => c.id === item.product_id);
-    if (!cake) continue;
-    if (item.variant_id && !cake.variants.some((v) => v.id === item.variant_id)) {
-      throw new Error("Invalid variant");
-    }
-  }
-
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { error: bakeryErr } = await supabaseAdmin.from("bakeries").upsert({
-    id: bakery.id,
-    slug: bakery.slug,
-    name: bakery.name,
-    area: bakery.area,
-    blurb: bakery.blurb,
-    cover_url: bakery.cover,
-    prep_minutes: bakery.prepMins,
-    same_day: bakery.sameDay,
-    active: true,
-    rating: bakery.rating,
-  }, { onConflict: "id", ignoreDuplicates: true });
-  if (bakeryErr) throw new Error(bakeryErr.message);
-
-  const { error: productErr } = await supabaseAdmin.from("products").upsert(
-    requestedCakes.map((cake) => ({
-      id: cake.id,
-      bakery_id: bakery.id,
-      slug: cake.slug,
-      name: cake.name,
-      description: cake.description ?? cake.blurb,
-      category: cake.categories[0] ?? null,
-      base_price_cents: Math.round(cake.variants[0].price * 100),
-      image_url: cake.hasRealImage ? cake.image : null,
-      active: cake.sameDay,
-    })),
-    { onConflict: "id", ignoreDuplicates: true },
-  );
-  if (productErr) throw new Error(productErr.message);
-
-  const variantRows = requestedCakes.flatMap((cake) =>
-    cake.variants.map((variant) => ({
-      id: variant.id,
-      product_id: cake.id,
-      label: variant.size,
-      price_cents: Math.round(variant.price * 100),
-    })),
-  );
-  const { error: variantErr } = await supabaseAdmin.from("product_variants").upsert(variantRows, { onConflict: "id", ignoreDuplicates: true });
-  if (variantErr) throw new Error(variantErr.message);
-}
-
 const ModifierInput = z.object({
-  id: z.string().min(1).max(60),
-  qty: z.number().int().min(1).max(500),
+  id: z.string().uuid(),
+  qty: z.literal(1),
 });
 
 const LineInput = z.object({
@@ -114,7 +44,7 @@ const LineInput = z.object({
   variant_id: z.string().uuid().nullable().optional(),
   quantity: z.number().int().min(1).max(50),
   message: z.string().max(280).nullable().optional(),
-  modifiers: z.array(ModifierInput).max(10).optional(),
+  modifiers: z.array(ModifierInput).max(10).refine((items) => new Set(items.map((item) => item.id)).size === items.length, "Duplicate product option").optional(),
 });
 
 const CheckoutInput = z.object({
@@ -201,7 +131,6 @@ export const prepareCheckout = createServerFn({ method: "POST" })
       };
     }
 
-    await ensureMockCatalogRows(data.bakery_id, data.items);
 
     // Validate bakery is active & accepts orders
     const { data: bakery, error: bErr } = await supabase
@@ -224,7 +153,8 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     if (variantIds.length) {
       const { data: variants, error: vErr } = await supabase
         .from("product_variants")
-        .select("id,product_id,price_cents,label")
+        .select("id,product_id,price_cents,label,active")
+        .eq("active", true)
         .in("id", variantIds);
       if (vErr) throw new Error(vErr.message);
       for (const v of variants ?? []) variantMap.set(v.id, v);
@@ -250,9 +180,26 @@ export const prepareCheckout = createServerFn({ method: "POST" })
     const itemRows: ItemRow[] = [];
     let subtotal = 0;
 
-    // Import server-trusted modifier prices (single source of truth, cents).
-    const { modifiers: MODIFIER_CATALOG } = await import("@/data/modifiers");
-    const modifierCatalog = new Map(MODIFIER_CATALOG.map((m) => [m.id, m]));
+    // Read product-specific add-ons from PostgreSQL. The browser sends option IDs only;
+    // names and prices are always recomputed from the authorized catalog rows.
+    const { data: optionGroups, error: optionGroupsError } = await supabase
+      .from("product_option_groups")
+      .select("id,product_id,required,min_selections,max_selections,product_options(id,name,price_delta_cents)")
+      .in("product_id", productIds);
+    if (optionGroupsError) throw new Error("Product options are unavailable.");
+    const optionCatalog = new Map<string, { id: string; name: string; priceCents: number; groupId: string; productId: string }>();
+    const groupsByProduct = new Map<string, Array<{ id: string; required: boolean; min: number; max: number }>>();
+    for (const group of optionGroups ?? []) {
+      const groups = groupsByProduct.get(group.product_id) ?? [];
+      groups.push({ id: group.id, required: group.required, min: group.min_selections, max: group.max_selections });
+      groupsByProduct.set(group.product_id, groups);
+      for (const option of group.product_options ?? []) {
+        optionCatalog.set(option.id, {
+          id: option.id, name: option.name, priceCents: option.price_delta_cents,
+          groupId: group.id, productId: group.product_id,
+        });
+      }
+    }
 
     for (const line of data.items) {
       const product = products?.find((p) => p.id === line.product_id);
@@ -268,18 +215,29 @@ export const prepareCheckout = createServerFn({ method: "POST" })
         variantLabel = v.label;
       }
 
-      // Server-recomputed modifier subtotal — client price is ignored.
+      // Validate required/max selections for every product option group.
+      const selectedOptions = (line.modifiers ?? []).map((selection) => {
+        const option = optionCatalog.get(selection.id);
+        if (!option || option.productId !== product.id) throw new Error(`Invalid product option: ${selection.id}`);
+        return { option, quantity: selection.qty };
+      });
+      for (const group of groupsByProduct.get(product.id) ?? []) {
+        const count = selectedOptions.filter((selection) => selection.option.groupId === group.id).length;
+        const requiredMinimum = group.required ? Math.max(1, group.min) : group.min;
+        if (count < requiredMinimum || count > group.max) throw new Error("Invalid product option selection");
+      }
+
+      // Server-recomputed add-on subtotal — client names and prices are ignored.
       let modCents = 0;
       const modifiers: ModifierRow[] = [];
-      for (const m of line.modifiers ?? []) {
-        const modifier = modifierCatalog.get(m.id);
-        if (!modifier) throw new Error(`Unknown modifier: ${m.id}`);
-        modCents += modifier.priceCents * m.qty;
+      for (const selection of selectedOptions) {
+        const option = selection.option;
+        modCents += option.priceCents * selection.quantity;
         modifiers.push({
-          modifier_id: modifier.id,
-          label_snapshot: modifier.label,
-          unit_price_cents: modifier.priceCents,
-          quantity: m.qty,
+          modifier_id: option.id,
+          label_snapshot: option.name,
+          unit_price_cents: option.priceCents,
+          quantity: selection.quantity,
         });
       }
 

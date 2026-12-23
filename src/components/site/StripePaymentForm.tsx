@@ -1,3 +1,4 @@
+import { useText } from "@/components/site/StorefrontPreferences";
 import { useEffect, useRef, useState } from "react";
 
 type PaymentResult = {
@@ -64,6 +65,7 @@ export function StripePaymentForm({
   orderId: string;
   onSubmitted: () => void;
 }) {
+  const t = useText();
   const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
   const mountRef = useRef<HTMLDivElement>(null);
   const stripeRef = useRef<StripeClient | null>(null);
@@ -135,22 +137,22 @@ export function StripePaymentForm({
   if (!publishableKey) {
     return (
       <p role="alert" className="mt-5 rounded-xl border border-border bg-muted p-4 text-sm">
-        Le paiement sécurisé n'est pas encore activé sur ce site. Votre commande reste en attente et aucun montant n'a été débité.
+        {t("Le paiement sécurisé n'est pas encore activé sur ce site. Votre commande reste en attente et aucun montant n'a été débité.")}
       </p>
     );
   }
 
   return (
     <form onSubmit={pay} className="mt-8 rounded-2xl border border-border bg-card p-5 text-left shadow-card">
-      <h2 className="font-display text-xl">Paiement sécurisé</h2>
+      <h2 className="font-display text-xl">{t("Paiement sécurisé")}</h2>
       <p className="mt-2 mb-4 text-xs text-muted-foreground">
-        Paiement traité par Stripe. La préparation commence seulement après confirmation du paiement.
+        {t("Paiement traité par Stripe. La préparation commence seulement après confirmation du paiement.")}
       </p>
-      <div ref={mountRef} aria-label="Options de paiement sécurisées" />
+      <div ref={mountRef} aria-label={t("Options de paiement sécurisées")} />
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       <button type="submit" disabled={!ready || paying}
         className="mt-5 w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-        {paying ? "Vérification du paiement…" : ready ? "Payer maintenant" : "Chargement du paiement…"}
+        {paying ? t("Vérification du paiement…") : ready ? t("Payer maintenant") : t("Chargement du paiement…")}
       </button>
     </form>
   );

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 const ZONES = [
   { city: "Montréal", areas: ["Centre-ville", "Plateau", "Rosemont", "Saint-Léonard", "Anjou", "Mercier", "Hochelaga", "Villeray"] },
@@ -17,11 +18,11 @@ export const Route = createFileRoute("/zones")({
       { property: "og:description", content: "Livraison le jour même dans le Grand Montréal." },
     ],
   }),
-  component: () => (
+  component: () => { const t = useText(); return (
     <div className="mx-auto max-w-5xl px-4 py-14">
-      <h1 className="font-display text-4xl">Zones de livraison</h1>
+      <h1 className="font-display text-4xl">{t("Zones de livraison")}</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        Nous livrons partout dans le Grand Montréal. Le coût et le délai exacts sont calculés en temps réel par Uber Direct au moment du paiement.
+        {t("Nous livrons partout dans le Grand Montréal. Le coût et le délai exacts sont calculés en temps réel par Uber Direct au moment du paiement.")}
       </p>
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -36,8 +37,8 @@ export const Route = createFileRoute("/zones")({
       </div>
 
       <div className="mt-10 rounded-2xl border border-border bg-accent/40 p-6">
-        <p className="text-sm">Vous ne voyez pas votre quartier ? <Link to="/contact" className="font-semibold text-primary underline">Contactez-nous</Link>, nous étendons régulièrement nos zones.</p>
+        <p className="text-sm">{t("Vous ne voyez pas votre quartier ?")} <Link to="/contact" className="font-semibold text-primary underline">{t("Contactez-nous")}</Link>, {t("nous étendons régulièrement nos zones.")}</p>
       </div>
     </div>
-  ),
+  ); },
 });

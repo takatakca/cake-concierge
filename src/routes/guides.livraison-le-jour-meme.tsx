@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 export const Route = createFileRoute("/guides/livraison-le-jour-meme")({
   head: () => ({
@@ -17,11 +18,12 @@ export const Route = createFileRoute("/guides/livraison-le-jour-meme")({
 });
 
 function Page() {
+  const t = useText();
   return (
     <article className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-display text-4xl">Commander le jour même</h1>
+      <h1 className="font-display text-4xl">{t("Commander le jour même")}</h1>
       <p className="mt-3 text-muted-foreground">
-        Les produits marqués « Jour même » sont préparés à partir du stock du jour de la pâtisserie.
+        {t("Les produits marqués « Jour même » sont préparés à partir du stock du jour de la pâtisserie.")}
       </p>
       <ol className="mt-8 space-y-4">
         {[
@@ -31,17 +33,17 @@ function Page() {
           { t: "4. Suivi", d: "Vous recevez un lien de suivi pour voir le statut jusqu'à la livraison." },
         ].map((s) => (
           <li key={s.t} className="rounded-2xl border border-border bg-card p-5 shadow-card">
-            <p className="font-semibold">{s.t}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
+            <p className="font-semibold">{t(s.t)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t(s.d)}</p>
           </li>
         ))}
       </ol>
       <p className="mt-6 text-xs text-muted-foreground">
-        La cueillette en succursale reste disponible si votre adresse n'est pas encore desservie.
+        {t("La cueillette en succursale reste disponible si votre adresse n'est pas encore desservie.")}
       </p>
       <div className="mt-8 flex flex-wrap gap-2">
-        <Link to="/cakes" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Commander</Link>
-        <Link to="/zones" className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold">Zones de livraison</Link>
+        <Link to="/cakes" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{t("Commander")}</Link>
+        <Link to="/zones" className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold">{t("Zones de livraison")}</Link>
       </div>
     </article>
   );

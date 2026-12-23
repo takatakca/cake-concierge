@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 type Props = {
   src: string;
@@ -17,17 +16,10 @@ type Props = {
  */
 export function CakeZoom({ src, alt, className = "aspect-square", representative }: Props) {
   const [errored, setErrored] = useState(false);
-  const finalSrc = !src || errored ? PLACEHOLDER_IMAGE : src;
+  const finalSrc = !src || errored ? null : src;
   return (
     <div className={`relative w-full overflow-hidden rounded-3xl bg-muted shadow-card ${className}`}>
-      <img
-        src={finalSrc}
-        alt={alt}
-        loading="eager"
-        draggable={false}
-        onError={() => setErrored(true)}
-        className="h-full w-full object-cover"
-      />
+      {finalSrc ? <img src={finalSrc} alt={alt} loading="eager" draggable={false} onError={() => setErrored(true)} className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center p-6 text-center text-xs text-muted-foreground">Photo non fournie par le commerce</div> }
       {representative && (
         <span className="absolute left-3 top-3 rounded-full bg-background/85 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-foreground shadow-sm">
           Photo représentative

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 export const Route = createFileRoute("/guides/")({
   head: () => ({
@@ -25,12 +26,12 @@ export const GUIDES = [
 ] as const;
 
 function GuidesIndex() {
+  const t = useText();
   return (
     <div className="mx-auto max-w-5xl px-4 py-14">
-      <h1 className="font-display text-4xl">Bien choisir votre gâteau</h1>
+      <h1 className="font-display text-4xl">{t("Bien choisir votre gâteau")}</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        Des repères clairs pour choisir la bonne taille, commander à temps et conserver votre gâteau. Les portions
-        indiquées sont approximatives.
+        {t("Des repères clairs pour choisir la bonne taille, commander à temps et conserver votre gâteau. Les portions indiquées sont approximatives.")}
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {GUIDES.map((g) => (
@@ -39,10 +40,10 @@ function GuidesIndex() {
             to={g.to}
             className="group rounded-2xl border border-border bg-card p-6 shadow-card transition hover:-translate-y-0.5 hover:shadow-soft"
           >
-            <h2 className="font-display text-xl">{g.t}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{g.d}</p>
+            <h2 className="font-display text-xl">{t(g.t)}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{t(g.d)}</p>
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-              Lire le guide <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              {t("Lire le guide")} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
         ))}

@@ -2,7 +2,6 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { X, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import { cartTotal, lineSubtotal, useCart } from "@/store/cart";
-import { PLACEHOLDER_IMAGE } from "@/data/mock";
 
 export function CartDrawer() {
   const { open, setOpen, lines, remove, setQty } = useCart();
@@ -45,12 +44,7 @@ export function CartDrawer() {
             <ul className="space-y-4">
               {lines.map((l) => (
                 <li key={l.id} className="flex gap-3 rounded-xl border border-border bg-card p-3">
-                  <img
-                    src={l.image || PLACEHOLDER_IMAGE}
-                    alt={l.name}
-                    onError={(e) => { (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_IMAGE; }}
-                    className="h-20 w-20 rounded-lg object-cover bg-muted"
-                  />
+                  {l.image ? <img src={l.image} alt={l.name} onError={(event) => { event.currentTarget.style.display = "none"; }} className="h-20 w-20 rounded-lg object-cover bg-muted" /> : <div className="grid h-20 w-20 place-items-center rounded-lg bg-muted p-2 text-center text-[10px] text-muted-foreground">Photo non fournie</div> }
                   <div className="flex-1">
                     <div className="flex justify-between gap-2">
                       <p className="font-medium leading-tight">{l.name}</p>
@@ -91,7 +85,7 @@ export function CartDrawer() {
               <span className="text-muted-foreground">Sous-total</span>
               <span className="font-display text-xl">{total.toFixed(2)} $</span>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">Frais de livraison calculés à la caisse via Uber Direct.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Frais de livraison confirmés à la caisse.</p>
             <Link
               to="/cart"
               onClick={() => setOpen(false)}
