@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 const FAQS = [
   ["Comment fonctionne la livraison le jour même ?", "Une fois votre commande payée et acceptée par la pâtisserie, nous demandons un devis Uber Direct en temps réel. Quand le gâteau est prêt, un livreur Uber est dépêché. Vous recevez un lien de suivi en direct."],
@@ -20,22 +21,22 @@ export const Route = createFileRoute("/faq")({
       { property: "og:description", content: "Tout ce que vous devez savoir avant de commander." },
     ],
   }),
-  component: () => (
+  component: () => { const t = useText(); return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-display text-4xl">Foire aux questions</h1>
+      <h1 className="font-display text-4xl">{t("Foire aux questions")}</h1>
       <div className="mt-8 space-y-3">
         {FAQS.map(([q, a]) => (
           <details key={q} className="group rounded-2xl border border-border bg-card p-5 shadow-card">
             <summary className="cursor-pointer list-none font-semibold marker:hidden">
               <span className="flex items-center justify-between gap-3">
-                {q}
+                {t(q)}
                 <span className="text-primary transition group-open:rotate-45">+</span>
               </span>
             </summary>
-            <p className="mt-3 text-sm text-muted-foreground">{a}</p>
+            <p className="mt-3 text-sm text-muted-foreground">{t(a)}</p>
           </details>
         ))}
       </div>
     </div>
-  ),
+  ); },
 });

@@ -34,13 +34,14 @@ export const Route = createFileRoute("/for-bakeries")({
         ))}
       </ul>
 
-      <form className="mt-12 grid gap-4 rounded-3xl border border-border bg-card p-6 shadow-card md:grid-cols-2" onSubmit={(e) => { e.preventDefault(); alert("Merci ! Nous vous contacterons bientôt."); }}>
+      <form className="mt-12 grid gap-4 rounded-3xl border border-border bg-card p-6 shadow-card md:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        <p role="status" className="text-sm text-muted-foreground md:col-span-2">Le canal de réception n’est pas configuré. Aucune demande de partenariat n’est envoyée.</p>
         <h2 className="font-display text-2xl md:col-span-2">Demande de partenariat</h2>
-        <input required placeholder="Nom de la pâtisserie" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
-        <input required placeholder="Ville" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
-        <input required type="email" placeholder="Courriel de contact" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary md:col-span-2" />
-        <textarea rows={3} placeholder="Parlez-nous de votre pâtisserie" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary md:col-span-2" />
-        <button className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground md:col-span-2">Envoyer la demande</button>
+        <input disabled required placeholder="Nom de la pâtisserie" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
+        <input disabled required placeholder="Ville" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" />
+        <input disabled required type="email" placeholder="Courriel de contact" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary md:col-span-2" />
+        <textarea disabled rows={3} placeholder="Parlez-nous de votre pâtisserie" className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary md:col-span-2" />
+        <button type="button" disabled className="cursor-not-allowed rounded-full bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground md:col-span-2">Demande de partenariat indisponible</button>
       </form>
     </div>
   ),

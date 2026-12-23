@@ -1,3 +1,4 @@
+import { useText } from "./StorefrontPreferences";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,6 +26,7 @@ type Answer = {
  * the assistant never invents prices, stock or delivery promises.
  */
 export function AssistanceMenu() {
+  const t = useText();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -58,9 +60,10 @@ export function AssistanceMenu() {
   };
 
   return (
-    <div className="fixed bottom-16 right-4 z-30 flex flex-col items-end gap-2 sm:bottom-5">
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.125rem)] right-0.5 z-40 flex flex-col items-end gap-2 sm:bottom-5 sm:right-4">
       {open && (
         <div
+          id="storefront-concierge"
           role="dialog"
           aria-label="Concierge INNTIME"
           className="max-h-[70vh] w-[min(92vw,22rem)] overflow-y-auto rounded-2xl border border-border bg-card shadow-soft animate-scale-in"
@@ -127,7 +130,7 @@ export function AssistanceMenu() {
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm hover:bg-muted"
                 >
-                  <Icon className="h-4 w-4 text-primary" /> {label}
+                  <Icon className="h-4 w-4 text-primary" /> {t(label)}
                 </Link>
               </li>
             ))}
@@ -136,9 +139,10 @@ export function AssistanceMenu() {
       )}
       <button
         onClick={() => setOpen((v) => !v)}
+        aria-controls="storefront-concierge"
         aria-expanded={open}
-        aria-label={open ? "Fermer le concierge" : "Ouvrir le concierge"}
-        className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        aria-label={t(open ? "Fermer le concierge" : "Ouvrir le concierge")}
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-primary p-2 sm:px-4 sm:py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         {open ? <X className="h-4 w-4" /> : <LifeBuoy className="h-4 w-4" />}
         <span className="hidden sm:inline">Concierge</span>

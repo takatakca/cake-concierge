@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useText } from "@/components/site/StorefrontPreferences";
 
 export const Route = createFileRoute("/guides/gateau-personnalise")({
   head: () => ({
@@ -17,12 +18,12 @@ export const Route = createFileRoute("/guides/gateau-personnalise")({
 });
 
 function Page() {
+  const t = useText();
   return (
     <article className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-display text-4xl">Commander un gâteau personnalisé</h1>
+      <h1 className="font-display text-4xl">{t("Commander un gâteau personnalisé")}</h1>
       <p className="mt-3 text-muted-foreground">
-        Mariage, anniversaire, baptême, baby shower ou événement d'entreprise : nos pâtissiers travaillent à partir de
-        votre idée.
+        {t("Mariage, anniversaire, baptême, baby shower ou événement d'entreprise : nos pâtissiers travaillent à partir de votre idée.")}
       </p>
       <ol className="mt-8 space-y-4">
         {[
@@ -31,16 +32,16 @@ function Page() {
           { t: "3. Confirmez votre création", d: "Vous validez la proposition finale avant la production." },
         ].map((s) => (
           <li key={s.t} className="rounded-2xl border border-border bg-card p-5 shadow-card">
-            <p className="font-semibold">{s.t}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
+            <p className="font-semibold">{t(s.t)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t(s.d)}</p>
           </li>
         ))}
       </ol>
       <p className="mt-6 text-xs text-muted-foreground">
-        Prévoyez plus de délai qu'une commande standard : les créations sur mesure ne sont pas garanties le jour même.
+        {t("Prévoyez plus de délai qu'une commande standard : les créations sur mesure ne sont pas garanties le jour même.")}
       </p>
       <div className="mt-8">
-        <Link to="/devis" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Obtenir un devis</Link>
+        <Link to="/devis" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{t("Obtenir un devis")}</Link>
       </div>
     </article>
   );

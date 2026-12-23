@@ -13,8 +13,10 @@ import { Route as ZonesRouteImport } from './routes/zones'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as SuiviRouteImport } from './routes/suivi'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RechercheRouteImport } from './routes/recherche'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -23,6 +25,7 @@ import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DevisRouteImport } from './routes/devis'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CakesRouteImport } from './routes/cakes'
@@ -44,7 +47,7 @@ import { Route as AuthenticatedVendorRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated.admin'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated.account'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated.admin.index'
-import { Route as AdminSystemCheckoutTestRouteImport } from './routes/admin.system.checkout-test'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AuthenticatedOrdersOrderIdRouteImport } from './routes/_authenticated.orders.$orderId'
 import { Route as AuthenticatedAdminWebhooksRouteImport } from './routes/_authenticated.admin.webhooks'
 import { Route as AuthenticatedAdminSecurityRouteImport } from './routes/_authenticated.admin.security'
@@ -79,6 +82,11 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -87,6 +95,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const RechercheRoute = RechercheRouteImport.update({
   id: '/recherche',
   path: '/recherche',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -127,6 +140,11 @@ const DevisRoute = DevisRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -235,9 +253,9 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AdminSystemCheckoutTestRoute = AdminSystemCheckoutTestRouteImport.update({
-  id: '/admin/system/checkout-test',
-  path: '/admin/system/checkout-test',
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedOrdersOrderIdRoute =
@@ -324,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -332,8 +351,10 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRouteWithChildren
+  '/pricing': typeof PricingRoute
   '/recherche': typeof RechercheRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
   '/support': typeof SupportRoute
@@ -359,7 +380,7 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
@@ -373,6 +394,7 @@ export interface FileRoutesByTo {
   '/bakeries': typeof BakeriesRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -381,8 +403,10 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRouteWithChildren
+  '/pricing': typeof PricingRoute
   '/recherche': typeof RechercheRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
   '/support': typeof SupportRoute
@@ -407,7 +431,7 @@ export interface FileRoutesByTo {
   '/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
@@ -424,6 +448,7 @@ export interface FileRoutesById {
   '/cakes': typeof CakesRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/devis': typeof DevisRoute
   '/faq': typeof FaqRoute
@@ -432,8 +457,10 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRouteWithChildren
+  '/pricing': typeof PricingRoute
   '/recherche': typeof RechercheRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/services': typeof ServicesRoute
   '/signup': typeof SignupRoute
   '/suivi': typeof SuiviRoute
   '/support': typeof SupportRoute
@@ -459,7 +486,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/security': typeof AuthenticatedAdminSecurityRoute
   '/_authenticated/admin/webhooks': typeof AuthenticatedAdminWebhooksRoute
   '/_authenticated/orders/$orderId': typeof AuthenticatedOrdersOrderIdRoute
-  '/admin/system/checkout-test': typeof AdminSystemCheckoutTestRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/deliveries/$deliveryId': typeof AuthenticatedAdminDeliveriesDeliveryIdRoute
   '/_authenticated/admin/orders/$orderId': typeof AuthenticatedAdminOrdersOrderIdRoute
@@ -476,6 +503,7 @@ export interface FileRouteTypes {
     | '/cakes'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -484,8 +512,10 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/how-it-works'
     | '/login'
+    | '/pricing'
     | '/recherche'
     | '/reset-password'
+    | '/services'
     | '/signup'
     | '/suivi'
     | '/support'
@@ -511,7 +541,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/orders/$orderId'
-    | '/admin/system/checkout-test'
+    | '/api/public/health'
     | '/admin/'
     | '/admin/deliveries/$deliveryId'
     | '/admin/orders/$orderId'
@@ -525,6 +555,7 @@ export interface FileRouteTypes {
     | '/bakeries'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -533,8 +564,10 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/how-it-works'
     | '/login'
+    | '/pricing'
     | '/recherche'
     | '/reset-password'
+    | '/services'
     | '/signup'
     | '/suivi'
     | '/support'
@@ -559,7 +592,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/webhooks'
     | '/orders/$orderId'
-    | '/admin/system/checkout-test'
+    | '/api/public/health'
     | '/admin'
     | '/admin/deliveries/$deliveryId'
     | '/admin/orders/$orderId'
@@ -575,6 +608,7 @@ export interface FileRouteTypes {
     | '/cakes'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/contact'
     | '/devis'
     | '/faq'
@@ -583,8 +617,10 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/how-it-works'
     | '/login'
+    | '/pricing'
     | '/recherche'
     | '/reset-password'
+    | '/services'
     | '/signup'
     | '/suivi'
     | '/support'
@@ -610,7 +646,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/security'
     | '/_authenticated/admin/webhooks'
     | '/_authenticated/orders/$orderId'
-    | '/admin/system/checkout-test'
+    | '/api/public/health'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/deliveries/$deliveryId'
     | '/_authenticated/admin/orders/$orderId'
@@ -627,6 +663,7 @@ export interface RootRouteChildren {
   CakesRoute: typeof CakesRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
   ContactRoute: typeof ContactRoute
   DevisRoute: typeof DevisRoute
   FaqRoute: typeof FaqRoute
@@ -635,8 +672,10 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRouteWithChildren
+  PricingRoute: typeof PricingRoute
   RechercheRoute: typeof RechercheRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ServicesRoute: typeof ServicesRoute
   SignupRoute: typeof SignupRoute
   SuiviRoute: typeof SuiviRoute
   SupportRoute: typeof SupportRoute
@@ -647,7 +686,7 @@ export interface RootRouteChildren {
   GuidesTaillesDeGateauxRoute: typeof GuidesTaillesDeGateauxRoute
   TrackTokenRoute: typeof TrackTokenRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
-  AdminSystemCheckoutTestRoute: typeof AdminSystemCheckoutTestRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
   ApiPublicWebhooksUberRoute: typeof ApiPublicWebhooksUberRoute
 }
@@ -682,6 +721,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -694,6 +740,13 @@ declare module '@tanstack/react-router' {
       path: '/recherche'
       fullPath: '/recherche'
       preLoaderRoute: typeof RechercheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -750,6 +803,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -899,11 +959,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/admin/system/checkout-test': {
-      id: '/admin/system/checkout-test'
-      path: '/admin/system/checkout-test'
-      fullPath: '/admin/system/checkout-test'
-      preLoaderRoute: typeof AdminSystemCheckoutTestRouteImport
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/orders/$orderId': {
@@ -1093,6 +1153,7 @@ const rootRouteChildren: RootRouteChildren = {
   CakesRoute: CakesRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
   ContactRoute: ContactRoute,
   DevisRoute: DevisRoute,
   FaqRoute: FaqRoute,
@@ -1101,8 +1162,10 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRouteWithChildren,
+  PricingRoute: PricingRoute,
   RechercheRoute: RechercheRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ServicesRoute: ServicesRoute,
   SignupRoute: SignupRoute,
   SuiviRoute: SuiviRoute,
   SupportRoute: SupportRoute,
@@ -1113,7 +1176,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesTaillesDeGateauxRoute: GuidesTaillesDeGateauxRoute,
   TrackTokenRoute: TrackTokenRoute,
   GuidesIndexRoute: GuidesIndexRoute,
-  AdminSystemCheckoutTestRoute: AdminSystemCheckoutTestRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
   ApiPublicWebhooksUberRoute: ApiPublicWebhooksUberRoute,
 }

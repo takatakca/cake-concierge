@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { cakes } from "@/data/mock";
+import { getPublicCatalog } from "@/lib/catalogue.functions";
 import {
   PRODUCT_IMAGES_BUCKET,
   SIGNED_URL_TTL_SECONDS,
@@ -24,13 +24,15 @@ type DiagState = {
 };
 
 export const Route = createFileRoute("/_authenticated/admin/images")({
+  loader: () => getPublicCatalog(),
   head: () => ({ meta: [{ title: "Admin — Images produits | INNTIME" }] }),
   component: AdminImagesPage,
 });
 
 function AdminImagesPage() {
+  const { products } = Route.useLoaderData();
   const { isAdmin, loading, user, roles } = useAuth();
-  const [selectedSlug, setSelectedSlug] = useState<string>(cakes[0]?.slug ?? "");
+  const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [search, setSearch] = useState("");
   const { data: imagesMap, refetch, isFetching } = useProductImages();
   const qc = useQueryClient();
@@ -38,6 +40,10 @@ function AdminImagesPage() {
   const [uploading, setUploading] = useState(false);
   const [pendingFile, setPendingFile] = useState<{ name: string; size: number; type: string } | null>(null);
   const [diag, setDiag] = useState<DiagState>({ bucket: "unknown", read: "unknown", write: "unknown" });
+
+  useEffect(() => {
+    if (!selectedSlug && products[0]) setSelectedSlug(products[0].slug);
+  }, [selectedSlug, products]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -58,13 +64,13 @@ function AdminImagesPage() {
 
   // Catalogue visual completeness — computed only from real DB rows.
   const stats = useMemo(() => {
-    const total = cakes.length;
+    const total = products.length;
     let withImage = 0;
     let onlyOne = 0;
     let gallery = 0;
     let missingAlt = 0;
     let missingPrimary = 0;
-    for (const c of cakes) {
+    for (const c of products) {
       const list = imagesMap?.[c.slug] ?? [];
       if (list.length === 0) continue;
       withImage++;
@@ -74,18 +80,18 @@ function AdminImagesPage() {
       if (!list.some((i) => i.is_primary)) missingPrimary++;
     }
     return { total, withImage, missing: total - withImage, onlyOne, gallery, missingAlt, missingPrimary };
-  }, [imagesMap]);
+  }, [products, imagesMap]);
 
   const filteredCakes = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return cakes.filter((c) => {
+    return products.filter((c) => {
       if (onlyMissing && (imagesMap?.[c.slug]?.length ?? 0) > 0) return false;
       if (!q) return true;
       return c.name.toLowerCase().includes(q) || c.slug.includes(q);
     });
-  }, [search, onlyMissing, imagesMap]);
+  }, [products, search, onlyMissing, imagesMap]);
 
-  const selectedCake = cakes.find((c) => c.slug === selectedSlug);
+  const selectedCake = products.find((c) => c.slug === selectedSlug);
   const images: ProductImage[] = imagesMap?.[selectedSlug] ?? [];
 
 

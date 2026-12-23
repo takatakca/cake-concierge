@@ -1,3 +1,4 @@
+import { optionalStorageAllowed } from "./storefront-preferences";
 /**
  * Privacy-conscious analytics events.
  * Only non-identifying, non-sensitive fields are ever recorded. Card data,
@@ -37,7 +38,7 @@ function sanitize(payload: Payload): Payload {
 
 /** Records an event locally. No third-party provider is configured yet. */
 export function track(event: AnalyticsEvent, payload: Payload = {}) {
-  if (typeof window === "undefined") return;
+  if (!optionalStorageAllowed()) return;
   const entry = { event, at: new Date().toISOString(), ...sanitize(payload) };
   try {
     const raw = window.localStorage.getItem(BUFFER_KEY);
@@ -51,7 +52,7 @@ export function track(event: AnalyticsEvent, payload: Payload = {}) {
 }
 
 export function readAnalyticsBuffer(): Array<Record<string, unknown>> {
-  if (typeof window === "undefined") return [];
+  if (!optionalStorageAllowed()) return [];
   try {
     const raw = window.localStorage.getItem(BUFFER_KEY);
     const list = raw ? (JSON.parse(raw) as unknown) : [];

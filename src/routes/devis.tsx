@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { bakeries } from "@/data/mock";
+import { useText } from "@/components/site/StorefrontPreferences";
+import { getPublicCatalog } from "@/lib/catalogue.functions";
 
 export const Route = createFileRoute("/devis")({
+  loader: () => getPublicCatalog(),
   head: () => ({
     meta: [
       { title: "Obtenir un devis — Gâteaux personnalisés INNTIME" },
@@ -15,36 +17,31 @@ export const Route = createFileRoute("/devis")({
 });
 
 function QuotePage() {
-  const [sent, setSent] = useState(false);
+  const t = useText();
+  const { bakeries } = Route.useLoaderData();
+  const [submissionNotice, setSubmissionNotice] = useState<string | null>(null);
   const [mode, setMode] = useState<"pickup" | "delivery">("delivery");
 
-  if (sent) {
-    return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <h1 className="font-display text-4xl">Demande envoyée !</h1>
-        <p className="mt-3 text-muted-foreground">Notre équipe vous reviendra par courriel sous 24 heures avec un devis personnalisé.</p>
-      </div>
-    );
-  }
+
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <p className="text-sm text-primary">Gâteau personnalisé</p>
-      <h1 className="mt-2 font-display text-4xl">Obtenir un devis</h1>
+      <p className="text-sm text-primary">{t("Gâteau personnalisé")}</p>
+      <h1 className="mt-2 font-display text-4xl">{t("Obtenir un devis")}</h1>
       <p className="mt-3 text-muted-foreground">
-        Décrivez votre événement et nos pâtissiers vous proposeront un gâteau sur mesure.
+        {t("Décrivez votre événement et nos pâtissiers vous proposeront un gâteau sur mesure.")}
       </p>
 
       <form
-        onSubmit={(e) => { e.preventDefault(); setSent(true); }}
+        onSubmit={(e) => { e.preventDefault(); setSubmissionNotice(t("Aucune demande n’a été envoyée : le canal de réception du commerce n’est pas encore configuré.")); }}
         className="mt-8 grid gap-4 rounded-3xl border border-border bg-card p-6 shadow-card md:grid-cols-2"
       >
-        <Field label="Nom complet" name="name" required />
-        <Field label="Téléphone" name="phone" type="tel" required />
-        <Field label="Courriel" name="email" type="email" required className="md:col-span-2" />
-        <Field label="Date de l'événement" name="date" type="date" required />
+        <Field label={t("Nom complet")} name="name" required />
+        <Field label={t("Téléphone")} name="phone" type="tel" required />
+        <Field label={t("Courriel")} name="email" type="email" required className="md:col-span-2" />
+        <Field label={t("Date de l'événement")} name="date" type="date" required />
         <div>
-          <Label>Mode</Label>
+          <Label>{t("Mode")}</Label>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {(["delivery", "pickup"] as const).map((m) => (
               <button
@@ -53,41 +50,42 @@ function QuotePage() {
                 onClick={() => setMode(m)}
                 className={`rounded-xl border p-2.5 text-sm transition ${mode === m ? "border-primary bg-primary/5 font-medium" : "border-border bg-background"}`}
               >
-                {m === "delivery" ? "Livraison" : "Cueillette"}
+                {m === "delivery" ? t("Livraison") : t("Cueillette")}
               </button>
             ))}
           </div>
         </div>
         {mode === "delivery" && (
-          <Field label="Adresse de livraison" name="address" required className="md:col-span-2" />
+          <Field label={t("Adresse de livraison")} name="address" required className="md:col-span-2" />
         )}
-        <Field label="Nombre d'invités" name="guests" type="number" required />
+        <Field label={t("Nombre d'invités")} name="guests" type="number" required />
         <div>
-          <Label>Format souhaité</Label>
+          <Label>{t("Format souhaité")}</Label>
           <select name="size" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary">
-            <option>6"</option><option>8"</option><option>10"</option><option>2 étages</option><option>3 étages</option><option>Autre</option>
+            <option>6"</option><option>8"</option><option>10"</option><option>{t("2 étages")}</option><option>{t("3 étages")}</option><option>{t("Autre")}</option>
           </select>
         </div>
-        <Field label="Saveur" name="flavour" placeholder="Vanille, chocolat, fruit..." />
-        <Field label="Thème" name="theme" placeholder="Princesse, sport, élégant..." />
+        <Field label={t("Saveur")} name="flavour" placeholder={t("Vanille, chocolat, fruit...")} />
+        <Field label={t("Thème")} name="theme" placeholder={t("Princesse, sport, élégant...")} />
         <div className="md:col-span-2">
-          <Label>Photo d'inspiration (optionnel)</Label>
+          <Label>{t("Photo d'inspiration (optionnel)")}</Label>
           <input type="file" accept="image/*" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2 text-sm" />
         </div>
-        <Field label="Budget approximatif" name="budget" placeholder="ex: 100 $" />
+        <Field label={t("Budget approximatif")} name="budget" placeholder={t("ex: 100 $")} />
         <div>
-          <Label>Succursale préférée</Label>
+          <Label>{t("Succursale préférée")}</Label>
           <select name="bakery" className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary">
-            <option value="">Peu importe</option>
+            <option value="">{t("Peu importe")}</option>
             {bakeries.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
           </select>
         </div>
         <div className="md:col-span-2">
-          <Label>Détails / message</Label>
-          <textarea name="details" rows={4} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" placeholder="Décrivez votre vision du gâteau..." />
+          <Label>{t("Détails / message")}</Label>
+          <textarea name="details" rows={4} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary" placeholder={t("Décrivez votre vision du gâteau...")} />
         </div>
-        <button className="mt-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground md:col-span-2">
-          Envoyer ma demande
+        {submissionNotice && <p role="alert" className="md:col-span-2 rounded-xl border border-border bg-muted p-3 text-sm text-muted-foreground">{submissionNotice}</p>}
+        <button disabled className="mt-2 cursor-not-allowed rounded-full bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground md:col-span-2">
+          {t("Demande en ligne indisponible")}
         </button>
       </form>
     </div>

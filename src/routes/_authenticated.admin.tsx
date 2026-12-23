@@ -15,7 +15,6 @@ const LINKS = [
   { to: "/admin/webhooks", label: "Webhooks" },
   { to: "/admin/security", label: "Sécurité" },
   { to: "/admin/images", label: "Images produits" },
-  { to: "/admin/system/checkout-test", label: "QA Checkout" },
 ] as const;
 
 function AdminLayout() {

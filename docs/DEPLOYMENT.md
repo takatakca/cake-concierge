@@ -1,3 +1,92 @@
+## 20 décembre 2026 — formats de recherche · Codex · #6
+
+Contrôle local du module TypeScript avec Vitest 4.1.12 et catalogue simulé. Aucune importation ni preuve de production.
+
+## 20 décembre 2026 — état de la recette import
+
+Les contrôles de stock utilisent un export synthétique et une capture du SQL. Le workflow de publication reste manuel sur la cible autorisée. Le magasin WooCommerce actuel et les conditions de sortie figurent dans le registre du projet.
+
+## Latest release verification — 2026-12-14 08:54 EST
+
+- PR #6 branch latest code/test SHA 7cc0254582e23c6b4e8da48cbcb2b6f5cd50a60a; PR OPEN/DRAFT/UNMERGED. No production deployment or public SHA.
+- [49302050083](https://github.com/takatakca/cake-concierge/actions/runs/49302050083): Build 151696630487 and DB 151696630994 both FAILURE with ubuntu-latest, runner_id=0, empty runner/group, steps=[]; deploy 151696711353 SKIPPED. [49301607503](https://github.com/takatakca/cake-concierge/actions/runs/49301607503) same pre-step failure. No source test failure established. Official status Actions operational/no Dec14 incident.
+- Contact and bakery partnership forms are disabled until receiving backend exists; no success alert, no submission. a0f3edb9 hardens catalogue/detail stock availability. Static harnesses 13/13 and 18/18; no Bun build/Postgres.
+- Public inntime.ca remains WooCommerce store; /api/public/health and target subpath unavailable to web reader, no HTTP status/title/SHA. Do not replace current shop.
+- Release gates unchanged: authentic CSV + active bakery UUID; authorized DB/host; restore-tested backup/rollback; catalogue/price/tax/stock/delivery/payment parity; exact-SHA owner approval and protected environment; public health SHA and authorized commerce acceptance. No DNS, secrets, production data, payment, order, courier or email actions.
+
+---
+
+## Latest release verification — 2026-12-14 08:46 EST
+
+- PR #6 branch code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9; PR remains OPEN/DRAFT/UNMERGED. No production deploy or public release SHA.
+- [run 49294057828](https://github.com/takatakca/cake-concierge/actions/runs/49294057828), exact SHA fdc6f3cbb8f38ff18fdb637a3ceae88ded6e462b: Build 151671582466 and DB 151671582686 both FAILURE, ubuntu-latest, runner_id=0, runner_name blank, runner_group_id=0, runner_group_name blank, steps=[]; started 13:15:42Z and completed 13:19:12Z/13:18:58Z. Deploy 151673908537 SKIPPED. Step API empty; logs 404 BlobNotFound.
+- [run 49300599683](https://github.com/takatakca/cake-concierge/actions/runs/49300599683), exact code/test SHA a0f3edb9c0d95c043a1d4bff3478efc6cec674e9: DB 151691569814 and Build 151691570429 both FAILURE, ubuntu-latest, runner_id=0, runner_name blank, runner_group_id=0, runner_group_name blank, steps=[]; started 13:45:32Z, completed 13:45:38Z/13:45:40Z. Deploy 151691664103 SKIPPED. Step API empty; log retrieval 404 BlobNotFound.
+- Workflow deploy remains gated to manual workflow_dispatch on main, exact approved SHA, owner approval variables and protected production environment. PR CI never deploys.
+- Public catalogue/detail route correction in a0f3edb9: fail closed on unknown/out-of-stock and managed zero/missing stock, dynamic BackOrder/InStock/OutOfStock schema, product route keyed remount. Exact helper checks 18/18; no Bun build, database or production verification.
+- Public root https://inntime.ca/ still shows the WooCommerce cake shop, $36–$37.25 Strawberry Shortcake and payment-after-checkout promise. /api/public/health and https://takatak.ca/cake-concierge/ not retrievable via web; no status/title/SHA. Do not replace current store.
+- Release gates unchanged: authentic CSV + active bakery UUID; authorized DB/host; restorable backup/rollback; real catalog/price/tax/stock/delivery/payment parity; exact-SHA owner approval and protected environment; public health SHA and authorized commerce acceptance. No DNS, secrets, production data, payment, order, courier or email operations.
+
+---
+
+## Latest release verification — 2026-12-14 08:10 EST
+
+- Current PR branch code/test SHA f35f4df806be3fef31e2a9f2422f58727d19ee02; PR #6 OPEN/DRAFT/UNMERGED. No production deployment or public SHA.
+- [49280381733](https://github.com/takatakca/cake-concierge/actions/runs/49280381733): raw jobs API Build 151621356460 + DB 151621357241 each completed FAILURE in ~2s, labels ubuntu-latest, runner_id=0, runner_name empty, runner_group_id=0, runner_group_name empty, steps=[]. Job logs_url null; steps endpoint []; log fetch 404 BlobNotFound. Workflow uses GitHub-hosted ubuntu-latest. GitHub Status on 2026-12-14 reports All Systems Operational and Actions operational ([status](https://www.githubstatus.com/)); no matching current public incident. Runner inventory endpoint is not allowed by the connected GitHub reader, and no runner administration action is available. Exact root cause beyond pre-step runner allocation remains unknown.
+- Latest exact-code run [49293726273](https://github.com/takatakca/cake-concierge/actions/runs/49293726273) PENDING with zero jobs at last check. Previous pending runs cancelled by newer pushes before job creation; the workflow's concurrency group serializes the branch. Do not call those code failures.
+- Importer hardening: 6b22f975, 7fd31288, d4b6f53, 18fe33f; tests through f35f4df. Exact fetched source mock harness 46/46; no full Bun, PostgreSQL or live data validation.
+- Public web crawl today at https://inntime.ca/ still shows the WooCommerce cake storefront/catalogue and legacy payment-after-checkout terms. Web reader cannot open /api/public/health or takatak.ca/cake-concierge/; container curl exit 6 (environment DNS resolution), so no HTTP status/title/SHA. No public DNS outage inferred; do not replace the existing shop.
+- Remaining gates: authentic WooCommerce export + active bakery UUID; authorized production DB/host; restore-tested backup/rollback; product/variant/price/tax/stock/delivery/payment parity; exact-SHA owner approval and protected environment; public health SHA and authorized commerce acceptance. No DNS, secrets, production data, payment, order, courier or email operations.
+
+---
+
+## Latest release verification — 2026-12-14 08:03 EST
+
+- Current PR branch code/test SHA f2676a6ffe73bdc7f5a43071913ca02f579e1fef; PR #6 remains OPEN/DRAFT/UNMERGED. No production deploy or public release SHA verified.
+- Actions 49280381733: Build/Database jobs were completed FAILURE in ~2 seconds with ubuntu-latest, runner_id=0, empty runner_name/group, steps=[]; deploy skipped. Job logs_url null; step endpoint empty; log retrieval 404 BlobNotFound. This is before checkout/build/test and does not prove a source-level test failure. Latest exact-head run 49292478934 is PENDING with zero jobs returned at last read. Workflow deploy requires workflow_dispatch on main, approved_sha matching github.sha, owner approval SHA, domain decision cake-concierge and production environment; PR CI cannot deploy.
+- Importer stock hardening: commit 6b22f975; tests through f2676a6; exact fetched-source mocked assertions 35/35. No full Bun CI, PostgreSQL, production DB or live import proof.
+- Public read-only: web crawl today at https://inntime.ca/ still shows WooCommerce cake catalogue and old payment-after-checkout terms. Web reader cannot open https://inntime.ca/api/public/health or https://takatak.ca/cake-concierge/; container curl fails DNS resolution in this environment (exit 6), so no HTTP status, title or public SHA. Do not infer public DNS failure or cut over the existing shop.
+- Release gates unchanged: authentic WooCommerce export + active bakery UUID, authorized DB/host, independent restorable backup/restore/rollback, product/variant/price/tax/stock/delivery/payment parity, Matt's exact-SHA approval, protected environment, public health SHA and authorized commerce acceptance. No DNS, secret, production data, payment, order, courier or email actions.
+
+---
+
+## Latest release checkpoint — 2026-12-13 18:18 EST\n\n- Exact latest source code on PR #6 branch: `49041017fac9278b25e44e51550051e0a8fadfdd`; PR remains OPEN/DRAFT/unmerged. The documentation update is not a release.\n- Exact-source workflow [49178040406](https://github.com/takatakca/cake-concierge/actions/runs/49178040406) concluded FAILURE. Closely preceding runs [49177280109](https://github.com/takatakca/cake-concierge/actions/runs/49177280109) and [49177508249](https://github.com/takatakca/cake-concierge/actions/runs/49177508249) showed Build/Database jobs with `runner_id=0`, zero steps, and the Cloudflare deployment SKIPPED. No full CI certification exists for `49041017fac9278b25e44e51550051e0a8fadfdd`.\n- Previous SUCCESS run 48859650551 applies to older source `5bb92f0e839a7743b7d260b138898a920f391312` only.\n- Public verification could not retrieve `https://inntime.ca/` or `https://inntime.ca/api/public/health`; no release SHA is verified at the domain. Do not claim deployed/LIVE.\n- Deployment gates are unchanged: exact-SHA owner approval, protected production environment, authorized hosting/Cloudflare and production database, authentic WooCommerce export + active bakery UUID, verified restorable backup/rehearsal/rollback, catalogue/pricing/tax/inventory/delivery/payment-policy parity; after deployment, public HTTPS health must report the exact approved SHA.\n- Cloudflare deploy remains skipped. No workflow dispatch, DNS action, deployment, production data write, charge, order, courier booking or customer email was performed.\n\n---\n\n## Live release checkpoint — 2026-12-13 18:13 EST\n\n- Current PR #6 branch HEAD: `5d21b8a16dc8a4d4dd9a14065af0c8ac9c4a23c1`; PR remains OPEN/DRAFT/unmerged. No main update or deployment was performed.\n- Exact-head Actions run [49177280109](https://github.com/takatakca/cake-concierge/actions/runs/49177280109), attempt 2: Build `151281928043` and Database `151281927696` have `runner_id=0`, `steps=0`, finish in about 2–3 seconds and expose no logs; Cloudflare deploy `151281942766` is SKIPPED. Runner/Actions availability is the immediate CI blocker; exact source is not CI-certified.\n- Earlier green run [48859650551](https://github.com/takatakca/cake-concierge/actions/runs/48859650551) proves only older SHA `5bb92f0e839a7743b7d260b138898a920f391312`; it must not be attributed to current HEAD.\n- Public verification did not retrieve `https://inntime.ca/` or `https://inntime.ca/api/public/health`; no release SHA is confirmed at the domain. Do not claim deployment or LIVE.\n- Manual release gates remain unchanged: exact SHA owner approval and matching release variables/domain decision; protected production environment; authorized hosting/Cloudflare and production database; authentic WooCommerce CSV + active bakery UUID; verified restorable backup, restore rehearsal and rollback; product/pricing/tax/inventory/delivery/payment-policy parity; deployment then public HTTPS health SHA proof. A PR CI success alone is not LIVE acceptance.\n- Cloudflare deploy stayed SKIPPED. No workflow dispatch, DNS operation, deployment, production migration/write, charge, order, courier booking or customer email occurred.\n\n---\n\n## Contrôle de publication — 2026-12-13 11:14 EST
+
+- Exact source CI run 48859650551 SUCCESS on `5bb92f0e839a7743b7d260b138898a920f391312` (Build 54/0, TypeScript, Worker/customer pages, mobile and disposable Postgres checks passed). Cloudflare deploy job `150250643758` SKIPPED.
+- PR #6 current HEAD `8a21e9e7d7a2f08c868fe004f3feaa668ea0de58` is six docs-only commits after that tested application source; no app source changed in those six commits. PR remains open/draft/unmerged.
+- Artifact `inntime-build` ID `16562033374`, 1,619,803 bytes, SHA-256 `e259c2373032aa795a4b1cb9f4598ecbde8af1b807bc920c04f26a0c89bef269`.
+- No public release SHA verified. No deploy, database write/migration, DNS, payment, order, courier operation or email. Keep manual owner-controlled release gates unchanged.
+
+---
+
+## 2026-12-11 — Localization-only continuation; no production state change
+
+- New Cart/Devis FR/EN/ES source changes at `5bb92f0e839a7743b7d260b138898a920f391312` are awaiting Actions run 48859650551; the previous green run is on older source 0d284360. No deployment job was requested or dispatched; source-only release status is unchanged.
+- Existing manual-only production release requirements remain unchanged: exact owner-approved SHA, authorized target/environment, real catalogue and active bakery UUID, verified backup/restore/rollback, product/pricing/delivery/payment-policy parity, and post-release public HTTPS SHA verification.
+- No public production release, production data operation, DNS change, payment, order, courier operation, email or other external notification occurred.
+
+**Signed — ChatGPT GPT-6.**
+
+## 2026-12-11 — Exact-head CI and production status
+
+- PR #6 `0d284360f45f67be350d348c0b1df8b7444c15fc` exact-head Actions [48674239289](https://github.com/takatakca/cake-concierge/actions/runs/48674239289) is **SUCCESS**. Build + 53 tests + audit + build + TypeScript + Worker/page smoke + 320/390px mobile checks + artifact upload all succeeded; disposable database migration/tenant/checkout/importer job succeeded.
+- Cloudflare production deploy job 149612830102 is **SKIPPED**. No deployment, DNS change, production database migration or production data write took place. The exact build artifact is `inntime-build` ID 16467669610 (1.62 MB; SHA-256 `db13cd5c5bd69cf766bd6e664d246ed1097d4eb734a9c8dbfb26568dd08aa830`).
+- The current workflow requires a manual `workflow_dispatch` on main with the explicit SHA and approval reference, owner-controlled matching release SHA/domain-decision variables, Cloudflare target and credentials, protected production environment, plus a post-deploy HTTPS `/api/public/health` response matching that SHA. A PR green check or push is not deploy authority.
+- Matt's 2026-12-08 project intention is recorded in `docs/DOMAIN_CONFLICT.md`: Cake Concierge is the intended app for `inntime.ca`. That does not authorize replacing the existing WooCommerce shop.
+- Last verified site observation (2026-12-10) was the legacy WooCommerce page; the fresh 2026-12-11 fetch and environment DNS attempt could not verify the live hostname/health endpoint. No public SHA-matching Worker release is confirmed.
+- Production prerequisites remain: authentic WooCommerce CSV + active bakery UUID; authorized production DB/project and host/runtime; verified host ownership; restorable offsite WooCommerce backup, restore rehearsal and rollback; actual product/price/inventory/zone/payment-policy parity; explicit exact-SHA owner release approval.
+- Do not enable Stripe LIVE, Uber Direct, SMTP/SMS or other commercial providers as an agent action. This instruction excludes email, payment, purchase and real-order operations. No external action is authorized.
+
+
+
+## 2026-12-10 — Current production release status
+
+- Main deployment workflow remains manual-only for Cloudflare production: exact approved SHA, owner approval reference, owner-controlled release SHA/domain variables, configured production environment and public HTTPS health check are required. A push or green PR workflow never deploys.
+- The intended project for `inntime.ca` is recorded as Cake Concierge by Matt's 2026-12-08 decision (see `docs/DOMAIN_CONFLICT.md`). This does not authorize cutting over from the current WooCommerce storefront.
+- Live root page was read-only checked on 2026-12-10 and still shows the legacy WooCommerce cake store. No matching Worker SHA was verified at the hostname. The API endpoint was not independently retrievable in this session; prior project handoff records 404. No current production release is proven.
+- Current code-only CI repair is `dc7f0675ef1d70417dc15c89c33a65c36dc5f602`; run 48673485153 passed Build application and Database jobs, with Cloudflare deploy skipped. Later continuity-note commits create a separate queued PR run for the final documentation head; verify it before asserting exact current branch-head CI is green.
+- Owner prerequisites remain: authentic WooCommerce CSV and active bakery UUID; approved production DB/project and runtime access; known hosting owner; independent backup and restore/rollback proof; parity for inventory, prices, products, delivery coverage and payment promises. Never replace current data or host without explicit authority.
+- This user task prohibits external operations and real orders, so no Stripe, Uber, email/SMS, DNS, purchase, payment, order or production migration is to be initiated as part of this session.
+
 # INNTIME.CA — Deployment runbook
 
 ## 2026-12-21 — PR #7 CSV correction

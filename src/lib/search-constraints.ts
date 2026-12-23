@@ -52,6 +52,8 @@ export function sizesForServings(servings: number): string[] {
  */
 export function interpretLocally(query: string): SearchConstraints {
   const q = query.toLowerCase();
+  const excluded = q.match(/sans ([a-zà-ÿ]+)/);
+  const requested = excluded ? q.replace(excluded[0], " ") : q;
   const flavourMap: Record<string, string[]> = {
     chocolat: ["chocolat", "chocolate", "nutella", "toblerone", "brownie", "oreo"],
     fraise: ["fraise", "strawberry"],
@@ -65,12 +67,8 @@ export function interpretLocally(query: string): SearchConstraints {
   };
   const flavours: string[] = [];
   for (const [key, words] of Object.entries(flavourMap)) {
-    if (words.some((w) => q.includes(w))) flavours.push(key);
+    if (words.some((w) => requested.includes(w))) flavours.push(key);
   }
-
-  const excl: string[] = [];
-  const noMatch = q.match(/sans ([a-zà-ÿ]+)/);
-  if (noMatch) excl.push(noMatch[1]);
 
   const peopleMatch = q.match(/(\d{1,3})\s*(personnes|pers|invit|convives|people|guests)/);
   const servings = peopleMatch ? Number(peopleMatch[1]) : null;
@@ -84,12 +82,12 @@ export function interpretLocally(query: string): SearchConstraints {
   if (/\b10\s*(po|")/.test(q)) sizes.push('10"');
 
   const categories: string[] = [];
-  if (q.includes("cheesecake") || q.includes("fromage")) categories.push("gateaux-fromage");
-  if (q.includes("cannoli")) categories.push("patisseries");
-  if (q.includes("croissant") || q.includes("viennoiserie")) categories.push("viennoiseries");
-  if (q.includes("biscotti") || q.includes("biscuit")) categories.push("biscuits-biscotti");
-  if (q.includes("pizza")) categories.push("pizza-froide");
-  if (q.includes("cupcake")) categories.push("cupcakes");
+  if (requested.includes("cheesecake") || requested.includes("fromage")) categories.push("gateaux-fromage");
+  if (requested.includes("cannoli")) categories.push("patisseries");
+  if (requested.includes("croissant") || requested.includes("viennoiserie")) categories.push("viennoiseries");
+  if (requested.includes("biscotti") || requested.includes("biscuit")) categories.push("biscuits-biscotti");
+  if (requested.includes("pizza")) categories.push("pizza-froide");
+  if (requested.includes("cupcake")) categories.push("cupcakes");
 
   const sameDay = /aujourd|today|jour même|jour meme|maintenant|asap/.test(q);
 
@@ -102,7 +100,7 @@ export function interpretLocally(query: string): SearchConstraints {
     servings,
     budget_max: budget,
     same_day: sameDay,
-    exclude: excl,
+    exclude: excluded ? [excluded[1]] : [],
     customer_message: "",
   };
 }
