@@ -27,6 +27,8 @@ describe("parseWooCommerceCsv", () => {
     expect(() => parseWooCommerceCsv('ID,Name\n1,""junk')).toThrow("unexpected characters after a closing quote");
     expect(parseWooCommerceCsv('ID,Name\n1,"Cake"')).toEqual([{ ID: "1", Name: "Cake" }]);
     expect(parseWooCommerceCsv('ID,Name\n1,""')).toEqual([{ ID: "1", Name: "" }]);
+  });
+
   test("rejects characters after a closing quote without rejecting valid empty fields", () => {
     expect(() => parseWooCommerceCsv('ID,Name\n1,"Cake"suffix')).toThrow("unexpected characters after a closing quote");
     expect(() => parseWooCommerceCsv('ID,Name\n1,""suffix')).toThrow("unexpected characters after a closing quote");
