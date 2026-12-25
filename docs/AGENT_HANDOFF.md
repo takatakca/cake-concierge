@@ -1,3 +1,7 @@
+## 2026-12-25 — PR #10 · Codex
+
+Base de travail `8a74cc6867dcae5f824c65e243e4a50213b2f1d4`. Suite CSV réparée (bloc non fermé). Les colonnes vides explicites sont acceptées et les lignes tronquées refusées. 14/14 tests locaux sous Node 24 avec adaptation des assertions Bun et psql simulé, sans import marchand. Attendre la CI Bun et PostgreSQL sur cette branche. La cible inntime.ca reste à confirmer avec Matt. Aucune mise en production par cette intervention.
+
 ## 20 décembre 2026 — formats de recherche · Codex · #6
 
 Base de travail d29055b4f30dc2119e2fea51d387bc632986705a, CI 50688989982 sans étape exécutée. Deux échecs reproduits puis sept tests réussis via Vitest avec des données synthétiques. Attendre CI de la nouvelle tête et confirmation du catalogue et du retour arrière. Aucune livraison.

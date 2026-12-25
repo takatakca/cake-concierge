@@ -71,6 +71,9 @@ export function parseWooCommerceCsv(input) {
   }
 
   return rows.map((values, index) => {
+    if (values.length < headers.length) {
+      throw new Error(`CSV row ${index + 2} has fewer values than the header`);
+    }
     if (values.length > headers.length && values.slice(headers.length).some((value) => value !== "")) {
       throw new Error(`CSV row ${index + 2} has more values than the header`);
     }
