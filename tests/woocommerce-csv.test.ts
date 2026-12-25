@@ -12,9 +12,14 @@ describe("parseWooCommerceCsv", () => {
     expect(rows).toEqual([{ ID: "2", Name: "Cake", Description: "line one\nline two", SKU: "" }]);
   });
 
-  test("skips blank lines and fills omitted trailing values", () => {
-    const rows = parseWooCommerceCsv("ID,Name,SKU\n\n3,Cake\n");
+  test("skips blank lines and preserves an explicit empty trailing value", () => {
+    const rows = parseWooCommerceCsv("ID,Name,SKU\n\n3,Cake,\n");
     expect(rows).toEqual([{ ID: "3", Name: "Cake", SKU: "" }]);
+  });
+
+  test("rejects truncated rows even after blank lines or a quoted field", () => {
+    expect(() => parseWooCommerceCsv("ID,Name,SKU\n\n3,Cake\n")).toThrow("fewer values than the header");
+    expect(() => parseWooCommerceCsv('ID,Name,SKU\r\n3,"Cake, vanilla"')).toThrow("fewer values than the header");
   });
 
   test("rejects malformed quoted fields", () => {
@@ -27,6 +32,8 @@ describe("parseWooCommerceCsv", () => {
     expect(() => parseWooCommerceCsv('ID,Name\n1,""junk')).toThrow("unexpected characters after a closing quote");
     expect(parseWooCommerceCsv('ID,Name\n1,"Cake"')).toEqual([{ ID: "1", Name: "Cake" }]);
     expect(parseWooCommerceCsv('ID,Name\n1,""')).toEqual([{ ID: "1", Name: "" }]);
+  });
+
   test("rejects characters after a closing quote without rejecting valid empty fields", () => {
     expect(() => parseWooCommerceCsv('ID,Name\n1,"Cake"suffix')).toThrow("unexpected characters after a closing quote");
     expect(() => parseWooCommerceCsv('ID,Name\n1,""suffix')).toThrow("unexpected characters after a closing quote");
