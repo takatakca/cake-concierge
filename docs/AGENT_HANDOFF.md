@@ -597,3 +597,7 @@ Hardened Stripe webhook handling in `src/routes/api/public/webhooks/stripe.ts`, 
 5. Update this handoff with the newly confirmed SHA/run/deployment evidence at the end of each session.
 
 Do not restart the project or state 100% completion before the live cutover and payment/delivery tests succeed.
+
+## 26 décembre 2026 — lane C4 (issue #12, PR #13)
+
+Dépendances montées dans les plages (`bun.lock`) : avis 84 → 39, 0 critique. Local : 88 tests, build, tsc. Aucun déploiement ; aucune preuve LIVE. Prochaine action : montées majeures restantes à planifier.
