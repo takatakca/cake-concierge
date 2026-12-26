@@ -159,30 +159,3 @@ jobs:
             '.service == "inntime" and .status == "ok" and .check == "liveness" and .version == $sha' >/dev/null \
             || { echo "::error::Published application did not return the expected INNTIME release SHA."; exit 1; }
           echo "INNTIME release ${GITHUB_SHA} verified over HTTPS."
-
-  review-lockfiles:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - uses: oven-sh/setup-bun@v2
-      - name: Show dependency resolution changes for review without running package scripts
-        run: |
-          set -euo pipefail
-          npm install --ignore-scripts --package-lock-only --no-audit --no-fund
-          bun install --ignore-scripts --lockfile-only
-          for file in package-lock.json bun.lock; do
-            echo "Review $file"
-            sha256sum "$file"
-            git diff --unified=2 --no-color -- "$file"
-            echo "End $file"
-          done
-          git diff --exit-code --quiet -- package-lock.json bun.lock

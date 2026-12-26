@@ -1,4 +1,4 @@
-- 2026-12-25 | Codex | fix/tanstack-release-20261225 → PR | active | Mise à jour TanStack isolée sur f785f5a5. | Vérifier les dépendances et la CI avant fusion.
+- 2026-12-25 | Codex | fix/tanstack-release-20261225 → PR #11 | Contrôle des dépendances TanStack, typage du composant d’erreur, npm ci en simulation hors ligne réussi. | Valider la CI complète et conserver les approbations de publication.
 
 - 2026-12-25 | Codex | klean/p0-14-csv-truncated-20261223 → PR #10 | Suite CSV réparée (bloc non fermé). Les colonnes vides explicites sont acceptées et les lignes tronquées refusées. 14/14 tests locaux sous Node 24 avec adaptation des assertions Bun et psql simulé, sans import marchand. | Attendre la CI Bun et PostgreSQL sur cette branche. La cible inntime.ca reste à confirmer avec Matt.
 

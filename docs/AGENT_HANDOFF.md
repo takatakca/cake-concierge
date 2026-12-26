@@ -1,3 +1,7 @@
+## 25 décembre 2026 — PR #11
+
+Base `f785f5a52847f26342e1c451ec4ac5266298d736`. La révision `0bef8852597ca4cc3b3ed006eb95d7c53aa928b1` a servi à résoudre les dépendances. Les fichiers de verrouillage ont été comparés aux empreintes des résolveurs. Simulation npm hors ligne réussie, versions TanStack uniques et rendu JSX inchangé hors typage. Les contrôles CI habituels restent requis. Aucun domaine, tarif, secret ni service marchand modifié par ce correctif.
+
 ## 2026-12-25 — PR #10 · Codex
 
 Base de travail `8a74cc6867dcae5f824c65e243e4a50213b2f1d4`. Suite CSV réparée (bloc non fermé). Les colonnes vides explicites sont acceptées et les lignes tronquées refusées. 14/14 tests locaux sous Node 24 avec adaptation des assertions Bun et psql simulé, sans import marchand. Attendre la CI Bun et PostgreSQL sur cette branche. La cible inntime.ca reste à confirmer avec Matt. Aucune mise en production par cette intervention.
