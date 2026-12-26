@@ -601,3 +601,7 @@ Do not restart the project or state 100% completion before the live cutover and 
 ## 26 décembre 2026 — lane C4 (issue #12, PR #13)
 
 Dépendances montées dans les plages (`bun.lock`) : avis 84 → 39, 0 critique. Local : 88 tests, build, tsc. Aucun déploiement ; aucune preuve LIVE. Prochaine action : montées majeures restantes à planifier.
+
+## 26 décembre 2026 — lane C4 (issue #14)
+
+PR #13 n'avait mis à jour que `bun.lock`. `package-lock.json` corrigé ici : 23 → 5 avis (élevés), 0 critique. `npm ci`, build, tsc et tests OK. PR non fusionnée ; aucun déploiement.
