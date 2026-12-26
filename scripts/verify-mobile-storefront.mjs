@@ -12,10 +12,20 @@ const browser = spawn(process.env.CHROME_BIN || "google-chrome", [
   "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
   "--user-data-dir=" + profile, "about:blank",
 ], { stdio: "ignore" });
-const closed = new Promise((resolve, reject) => { browser.once("exit", resolve); browser.once("error", reject); });
+let launchFailure;
+const closed = new Promise((resolve) => {
+  browser.once("error", (error) => {
+    launchFailure = error;
+    resolve();
+  });
+  browser.once("exit", (code, signal) => {
+    launchFailure = new Error("Chromium exited before startup completed (" + (signal ?? code) + ")");
+    resolve();
+  });
+});
 let socket;
-async function eventually(read, label) {
-  for (let n = 0; n < 100; n++) {
+async function eventually(read, label, attempts = 100) {
+  for (let n = 0; n < attempts; n++) {
     const value = await read();
     if (value) return value;
     await delay(100);
@@ -23,7 +33,19 @@ async function eventually(read, label) {
   throw new Error("Timed out checking " + label);
 }
 try {
-  const port = await eventually(() => readFile(join(profile, "DevToolsActivePort"), "utf8").then(s => s.split("\n")[0], () => null), "Chromium startup");
+  // The worker and the disposable database are already running on this runner.
+  // Allow up to 30 seconds for a cold launch, but fail promptly if Chrome exits.
+  const port = await eventually(async () => {
+    if (launchFailure) throw launchFailure;
+    const value = await readFile(join(profile, "DevToolsActivePort"), "utf8").catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+      return "";
+    });
+    const firstLine = value.split("\n")[0].trim();
+    return /^\d+$/.test(firstLine) && Number(firstLine) > 0 && Number(firstLine) <= 65535
+      ? firstLine
+      : null;
+  }, "Chromium startup", 300);
   const pages = await fetch("http://127.0.0.1:" + port + "/json/list").then(r => r.json());
   socket = new WebSocket(pages.find(page => page.type === "page").webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
