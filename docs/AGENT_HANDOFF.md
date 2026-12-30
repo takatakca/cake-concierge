@@ -1,3 +1,7 @@
+## 2026-12-29 — script test (issue #16) · Claude
+
+Base `14ba0a84`. Ajout de `npm test` / `bun run test` (`bun test tests/`). Local : 88/88, build, tsc, readiness audit OK. Lint : 3394 erreurs préexistantes, identiques sans le changement. Aucun déploiement. Suite : PR #15 (oui de Matt), hôte INNTIME (#5).
+
 ## 25 décembre 2026 — PR #11
 
 Base `f785f5a52847f26342e1c451ec4ac5266298d736`. La révision `0bef8852597ca4cc3b3ed006eb95d7c53aa928b1` a servi à résoudre les dépendances. Les fichiers de verrouillage ont été comparés aux empreintes des résolveurs. Simulation npm hors ligne réussie, versions TanStack uniques et rendu JSX inchangé hors typage. Les contrôles CI habituels restent requis. Aucun domaine, tarif, secret ni service marchand modifié par ce correctif.
