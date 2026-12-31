@@ -4,6 +4,7 @@
 
 - 2026-12-25 | Codex | klean/p0-14-csv-truncated-20261223 → PR #10 | Suite CSV réparée (bloc non fermé). Les colonnes vides explicites sont acceptées et les lignes tronquées refusées. 14/14 tests locaux sous Node 24 avec adaptation des assertions Bun et psql simulé, sans import marchand. | Attendre la CI Bun et PostgreSQL sur cette branche. La cible inntime.ca reste à confirmer avec Matt.
 
+2026-12-26 | Claude Sonnet 5.6, lane C4 | fix/c4-npm-lock-14 → PR (issue #14) | PR prête, NON fusionnée | package-lock.json : npm audit 23 → 5 (0 critique) ; aucun déploiement | oui de Matt pour fusionner
 2026-12-26 | Claude Sonnet 5.6, lane C4 | fix/c4-deps-12 → PR (issue #12) | done | dépendances dans les plages (bun.lock), avis 84 → 39, 0 critique ; aucun déploiement | reste : montées majeures
 2026-12-20 | Taktak | codex/woocommerce-postgres-catalog-20261208 → PR #6 | done | RLS fix inactive bakery + tenant isolation test; importer check re-runnable + cross-bakery guard asserted | CI rerun when Actions budget returns (no CI ran)
 2026-12-20 | Taktak | codex/woocommerce-postgres-catalog-20261208 → PR #6 | done | Migration 20261221000200: CHECK montants >= 0 (NOT VALID, données existantes intactes) + test money_constraints; 7 tests SQL ok | VALIDATE CONSTRAINT après audit des données live par Matt/TAKATAK; migration non appliquée en prod
